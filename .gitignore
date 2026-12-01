@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets & local state
+.env
+*.log
+pending_requests.json
+counting_state.json
