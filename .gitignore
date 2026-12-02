@@ -9,3 +9,5 @@ venv/
 *.log
 pending_requests.json
 counting_state.json
+rules_accepted.json
+ms_arc.log

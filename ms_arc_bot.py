@@ -37,6 +37,7 @@ except ImportError:
 BASE_DIR = Path(__file__).resolve().parent
 PENDING_FILE = BASE_DIR / "pending_requests.json"
 COUNTING_FILE = BASE_DIR / "counting_state.json"
+RULES_FILE = BASE_DIR / "rules_accepted.json"
 LOG_FILE = BASE_DIR / "ms_arc.log"
 
 logging.basicConfig(
@@ -49,6 +50,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("ms_arc")
 
+RULES_PANEL_TITLE = "📜 ZYRON Rules & Guidelines"
 GET_STARTED_TITLE = "✨ Welcome to ZYRON — Start Onboarding with Ms. Arc"
 ROLES_PANEL_TITLE = "🛡️ ZYRON Squad Selection"
 TICKET_PANEL_TITLE = "🎫 ZYRON Support Tickets"
@@ -438,12 +440,39 @@ async def send_team_application(
     return True
 
 
+class RulesAcceptView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+
+    @discord.ui.button(label="✅ I Accept the Rules", style=discord.ButtonStyle.success, custom_id="arc_rules_accept")
+    async def accept_rules(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        accepted = load_json(RULES_FILE, {})
+        accepted[str(interaction.user.id)] = True
+        save_json(RULES_FILE, accepted)
+        get_started_ch = discord.utils.get(interaction.guild.text_channels, name="get-started") if interaction.guild else None
+        ch_mention = get_started_ch.mention if get_started_ch else "`#get-started`"
+        await interaction.response.send_message(
+            f"Rules accepted! ✅ Now head to {ch_mention} (or click **Start Onboarding** below) to unlock **ZYRON**!",
+            view=GetStartedView(),
+            ephemeral=True,
+        )
+
+
 class GetStartedView(discord.ui.View):
     def __init__(self) -> None:
         super().__init__(timeout=None)
 
     @discord.ui.button(label="🚀 Start Onboarding", style=discord.ButtonStyle.success, custom_id="arc_onboard_start")
     async def start_onboarding(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        accepted = load_json(RULES_FILE, {})
+        if str(interaction.user.id) not in accepted:
+            rules_ch = discord.utils.get(interaction.guild.text_channels, name="rules-and-info") if interaction.guild else None
+            rules_mention = rules_ch.mention if rules_ch else "`#rules-and-info`"
+            await interaction.response.send_message(
+                f"Hold on! 👋 Please read and accept the rules in {rules_mention} first (react ✅ or click **I Accept the Rules**), then come back here.",
+                ephemeral=True,
+            )
+            return
         await interaction.response.send_modal(BasicInfoModal())
 
 
@@ -564,6 +593,7 @@ class MsArcClient(discord.Client):
         self.ai_client = genai.Client(api_key=api_key) if (genai and api_key) else None
 
     async def setup_hook(self) -> None:
+        self.add_view(RulesAcceptView())
         self.add_view(GetStartedView())
         self.add_view(SquadSelectView())
         self.add_view(TicketCreateView())
@@ -591,14 +621,23 @@ class MsArcClient(discord.Client):
 
         ch = discord.utils.get(member.guild.text_channels, name="arrival-and-departure")
         if ch:
+            rules_ch = discord.utils.get(member.guild.text_channels, name="rules-and-info")
+            get_started_ch = discord.utils.get(member.guild.text_channels, name="get-started")
+            rules_ref = rules_ch.mention if rules_ch else "`#rules-and-info`"
+            start_ref = get_started_ch.mention if get_started_ch else "`#get-started`"
             embed = discord.Embed(
-                title="✨ Someone new just landed in ZYRON!",
-                description=f"Hey {member.mention}! Welcome to **ZYRON** 👋 Head to `#get-started` to unlock the server.",
+                title="✨ Arrival — Welcome to ZYRON!",
+                description=(
+                    f"Hey {member.mention}! Glad you're here 👋\n\n"
+                    f"1. Read & accept the rules in {rules_ref}\n"
+                    f"2. Complete onboarding in {start_ref} to unlock the server!"
+                ),
                 color=discord.Color.green(),
             )
             embed.set_thumbnail(url=member.display_avatar.url)
             embed.set_footer(text=f"Member #{member.guild.member_count}")
             await ch.send(embed=embed)
+            logger.info("Arrival posted for %s", member)
 
     async def on_member_remove(self, member: discord.Member) -> None:
         if member.bot:
@@ -610,8 +649,23 @@ class MsArcClient(discord.Client):
                 description=f"**{member}** just left **ZYRON**. Hope to see you around!",
                 color=discord.Color.dark_grey(),
             )
+            embed.set_thumbnail(url=member.display_avatar.url)
             embed.set_footer(text=f"Members remaining: {member.guild.member_count}")
             await ch.send(embed=embed)
+            logger.info("Departure posted for %s", member)
+
+    async def on_raw_reaction_add(self, payload: discord.RawReactionActionEvent) -> None:
+        if self.user and payload.user_id == self.user.id:
+            return
+        if str(payload.emoji) != "✅":
+            return
+        channel = self.get_channel(payload.channel_id)
+        if isinstance(channel, discord.TextChannel) and channel.name == "rules-and-info":
+            accepted = load_json(RULES_FILE, {})
+            if str(payload.user_id) not in accepted:
+                accepted[str(payload.user_id)] = True
+                save_json(RULES_FILE, accepted)
+                logger.info("User %s accepted rules via ✅ reaction", payload.user_id)
 
     async def on_message(self, message: discord.Message) -> None:
         if message.author.bot or not message.guild or not isinstance(message.channel, discord.TextChannel):
@@ -726,19 +780,44 @@ async def ensure_panel(
     title: str,
     embed: discord.Embed,
     view: discord.ui.View,
+    reactions: tuple[str, ...] = (),
 ) -> None:
     if channel is None:
         return
     async for msg in channel.history(limit=20):
         if msg.author.id == bot_user.id and msg.embeds and msg.embeds[0].title == title:
             return
-    await channel.send(embed=embed, view=view)
+    sent = await channel.send(embed=embed, view=view)
+    for emoji in reactions:
+        try:
+            await sent.add_reaction(emoji)
+        except discord.HTTPException:
+            pass
     print(f"Posted panel '{title}' in #{channel.name}")
 
 
 async def ensure_all_panels(guild: discord.Guild, bot_user: discord.ClientUser | None) -> None:
     if bot_user is None:
         return
+    await ensure_panel(
+        discord.utils.get(guild.text_channels, name="rules-and-info"),
+        bot_user,
+        RULES_PANEL_TITLE,
+        discord.Embed(
+            title=RULES_PANEL_TITLE,
+            description=(
+                "Welcome to **ZYRON**! Please read and follow these rules:\n\n"
+                "**1. Be Respectful** — No hate speech, harassment, or toxic behavior.\n"
+                "**2. Keep Chats Clean** — No spam, NSFW, or unapproved self-promotion.\n"
+                "**3. Use the Right Channels** — Keep squad chats, counting, and bot commands in their places.\n"
+                "**4. Listen to Staff** — Respect `@Admin`, `@Moderator`, and `@Team Leader` decisions.\n\n"
+                "React with **✅** below or click **I Accept the Rules** to unlock `#get-started` onboarding!"
+            ),
+            color=discord.Color.gold(),
+        ),
+        RulesAcceptView(),
+        reactions=("✅",),
+    )
     await ensure_panel(
         discord.utils.get(guild.text_channels, name="get-started"),
         bot_user,
@@ -747,7 +826,8 @@ async def ensure_all_panels(guild: discord.Guild, bot_user: discord.ClientUser |
             title=GET_STARTED_TITLE,
             description=(
                 "Hey! I'm **Ms. Arc** ✨\n\n"
-                "Click **Start Onboarding** below to answer a few quick questions, pick your channels & color, "
+                "1. Make sure you've accepted the rules in `#rules-and-info` (✅).\n"
+                "2. Click **Start Onboarding** below to answer a few quick questions, pick your channels & color, "
                 "and unlock **ZYRON**! *(Everything stays private until you finish.)*"
             ),
             color=discord.Color.teal(),
