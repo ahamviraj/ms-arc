@@ -154,11 +154,20 @@ def make_member_overwrites(
     roles: dict[str, discord.Role],
     member_can_send: bool = True,
 ) -> dict[discord.Role, discord.PermissionOverwrite]:
-    """Hidden from unverified @everyone; visible to @Member."""
+    """Hidden from unverified @everyone; visible to @Member and @Bot."""
     ovs = make_hidden_base(everyone, roles)
     ovs[roles["Member"]] = discord.PermissionOverwrite(
         view_channel=True,
         send_messages=member_can_send,
+        add_reactions=True,
+        connect=True,
+        speak=True,
+    )
+    ovs[roles["Bot"]] = discord.PermissionOverwrite(
+        view_channel=True,
+        send_messages=True,
+        embed_links=True,
+        attach_files=True,
         add_reactions=True,
         connect=True,
         speak=True,
@@ -171,6 +180,7 @@ def make_role_locked_overwrites(
     roles: dict[str, discord.Role],
     target_role: discord.Role,
     can_send: bool = True,
+    allow_bots: bool = False,
 ) -> dict[discord.Role, discord.PermissionOverwrite]:
     """Hidden from @everyone and @Member; visible only to target_role + staff."""
     ovs = make_hidden_base(everyone, roles)
@@ -181,6 +191,16 @@ def make_role_locked_overwrites(
         connect=True,
         speak=True,
     )
+    if allow_bots:
+        ovs[roles["Bot"]] = discord.PermissionOverwrite(
+            view_channel=True,
+            send_messages=True,
+            embed_links=True,
+            attach_files=True,
+            add_reactions=True,
+            connect=True,
+            speak=True,
+        )
     return ovs
 
 
@@ -280,9 +300,9 @@ async def apply_server_setup(guild: discord.Guild) -> None:
     await ensure_text_channel(guild, pers_cat, "🎨・pf-color", member_ro_ovs, "Pick your profile name color.")
     await ensure_text_channel(guild, pers_cat, "🏆・level", member_chat_ovs, "Level-up announcements and rank checks.")
 
-    # 7. FUN & GAMES (locked to @Fun & Games)
+    # 7. FUN & GAMES (locked to @Fun & Games + @Bot)
     print("\n--- FUN & GAMES ---")
-    fun_ovs = make_role_locked_overwrites(everyone, roles, roles["Fun & Games"], can_send=True)
+    fun_ovs = make_role_locked_overwrites(everyone, roles, roles["Fun & Games"], can_send=True, allow_bots=True)
     fun_cat = await ensure_category(guild, "🎮 FUN & GAMES", fun_ovs)
     for ch_name, topic in (
         ("👾・owo", "OwO bot commands and grinding."),
@@ -295,9 +315,9 @@ async def apply_server_setup(guild: discord.Guild) -> None:
     ):
         await ensure_text_channel(guild, fun_cat, ch_name, fun_ovs, topic)
 
-    # 8. MUSIC & STREAM (locked to @Music & Stream)
+    # 8. MUSIC & STREAM (locked to @Music & Stream + @Bot)
     print("\n--- MUSIC & STREAM ---")
-    music_ovs = make_role_locked_overwrites(everyone, roles, roles["Music & Stream"], can_send=True)
+    music_ovs = make_role_locked_overwrites(everyone, roles, roles["Music & Stream"], can_send=True, allow_bots=True)
     music_cat = await ensure_category(guild, "🎵 MUSIC & STREAM", music_ovs)
     await ensure_text_channel(guild, music_cat, "🎵・music-along", music_ovs, "Music bot queue and song requests.")
     await ensure_text_channel(guild, music_cat, "▶️・watch-together", music_ovs, "Start Watch Together sessions.")
