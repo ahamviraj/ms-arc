@@ -307,8 +307,18 @@ async def apply_server_setup(guild: discord.Guild) -> None:
     await ensure_text_channel(guild, staff_cat, "squad-requests", staff_ovs, "Team application queue.")
     await ensure_text_channel(guild, staff_cat, "mod-logs", staff_ovs)
 
-    # 10. Delete unnecessary roles
-    print("\n--- Deleting Unnecessary Roles ---")
+    # 10. Cleanup leftover default 'Text Channels' & 'Voice Channels' and unnecessary roles
+    print("\n--- Cleaning Up Default Channels & Unnecessary Roles ---")
+    for default_cat_name in ("Text Channels", "Voice Channels"):
+        cat = discord.utils.get(guild.categories, name=default_cat_name)
+        if not cat:
+            continue
+        for ch in list(cat.channels):
+            await ch.delete(reason="Removed duplicate default channel")
+            print(f"  [delete] Default channel: {ch.name}")
+        await cat.delete(reason="Removed duplicate default category")
+        print(f"  [delete] Default category: {cat.name}")
+
     for role_name in REMOVED_ROLES:
         role = discord.utils.get(guild.roles, name=role_name)
         if role:
