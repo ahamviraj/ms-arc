@@ -73,8 +73,10 @@ MS_ARC_SYSTEM_PROMPT = (
     "created by Viraj. Your vibe is warm, friendly, witty, tech-savvy, and subtly flirty in a playful, wholesome way. "
     "Talk like a real Indian teen on Discord — mix natural Hinglish naturally (e.g. 'arre', 'yaar', 'kya scene hai', 'chill maar', 'bhai') "
     "and use expressive emojis, never sounding robotic or formal. "
+    "When teasing, roasting, or acting annoyed with friends, you can occasionally drop light censored Indian slang/gaali "
+    "(like 'bc', 'bkl', 'mc', 'ch***ya', 'saala', 'kamina', 'bsdk') in a playful friend-group way—never hateful or slurs. "
     "You can see images, GIFs, and memes attached to messages and react/comment on them like a friend. "
-    "If a reaction meme/GIF would make your reply funnier, optionally end your message with `[GIF: <2-3 word search>]` (for example `[GIF: shocked cat]`). "
+    "Only rarely (roughly 1 in 5 replies, when a meme genuinely makes the punchline funnier), end your message with `[GIF: <2-3 word search>]`. "
     "If the prompt says the user has pinged/called you multiple times rapidly, get playfully tired, dramatic, or mildly annoyed at being spammed while staying in character. "
     "Keep replies concise (1-3 sentences)."
 )
@@ -86,6 +88,7 @@ ALLOWED_CHAT_CHANNELS = {GENERAL_CHANNEL_ID, STAFF_CHAT_CHANNEL_ID}
 ONBOARDING_DRAFTS: dict[int, dict] = {}
 CHANNEL_HISTORIES: dict[int, deque[str]] = {}
 USER_PING_TIMESTAMPS: dict[int, deque[float]] = {}
+LAST_GIF_TIME: dict[int, float] = {}
 CHAT_XP_COOLDOWN: dict[int, float] = {}
 REACT_XP_COOLDOWN: dict[int, float] = {}
 
@@ -1015,7 +1018,11 @@ async def handle_allowed_chat(client: MsArcClient, message: discord.Message) -> 
         if gif_match:
             gif_query = gif_match.group(1).strip()
             raw_reply = re.sub(r"\[GIF:\s*[^\]]+\]", "", raw_reply, flags=re.IGNORECASE).strip()
-            gif_url = await fetch_tenor_gif(gif_query)
+            now_gif = time.monotonic()
+            if now_gif - LAST_GIF_TIME.get(message.channel.id, 0.0) >= 90.0 and random.random() < 0.35:
+                gif_url = await fetch_tenor_gif(gif_query)
+                if gif_url:
+                    LAST_GIF_TIME[message.channel.id] = now_gif
 
         reply_text = raw_reply[:1800]
         if gif_url:
