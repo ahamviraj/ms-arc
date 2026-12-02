@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 import random
 import re
@@ -36,6 +37,17 @@ except ImportError:
 BASE_DIR = Path(__file__).resolve().parent
 PENDING_FILE = BASE_DIR / "pending_requests.json"
 COUNTING_FILE = BASE_DIR / "counting_state.json"
+LOG_FILE = BASE_DIR / "ms_arc.log"
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[
+        logging.FileHandler(LOG_FILE, encoding="utf-8"),
+        logging.StreamHandler(sys.stdout),
+    ],
+)
+logger = logging.getLogger("ms_arc")
 
 GET_STARTED_TITLE = "✨ Welcome to ZYRON — Start Onboarding with Ms. Arc"
 ROLES_PANEL_TITLE = "🛡️ ZYRON Squad Selection"
@@ -338,7 +350,13 @@ async def finalize_onboarding(interaction: discord.Interaction, draft: dict) -> 
             inline=False,
         )
         intro_embed.add_field(name="Hobbies", value=draft.get("hobbies", "—"), inline=False)
-        await intro_ch.send(embed=intro_embed)
+        try:
+            await intro_ch.send(embed=intro_embed)
+            logger.info("Posted introduction card for %s in #%s", member, intro_ch.name)
+        except discord.HTTPException as exc:
+            logger.exception("Failed to post introduction card for %s: %s", member, exc)
+    else:
+        logger.warning("Could not find #introduction channel in guild %s", guild.id)
 
     # 3. Send Team Application if a squad was chosen
     team_slug = draft.get("team_slug")
