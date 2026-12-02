@@ -45,7 +45,10 @@ COLOR_ROLES = [
 ]
 
 BASE_ROLE = ("Member", discord.Color.green())
+DEADCHAT_ROLE = "deadchat"
 COUNTING_CHANNEL_ID = 1577709597978927134
+GENERAL_CHANNEL_ID = 1577709542635085874
+STAFF_CHAT_CHANNEL_ID = 1577709640702103723
 
 SQUAD_BY_SLUG = {slug: (name, color) for name, slug, color in SQUADS}
 SQUAD_NAMES = [name for name, _, _ in SQUADS]

@@ -9,6 +9,7 @@ import discord
 from ms_arc_config import (
     BASE_ROLE,
     COLOR_ROLES,
+    DEADCHAT_ROLE,
     OPT_IN_ROLES,
     REMOVED_ROLES,
     SQUADS,
@@ -207,6 +208,7 @@ async def apply_server_setup(guild: discord.Guild) -> None:
         roles[color_name] = await get_or_create_role(guild, color_name, color=color, mentionable=False)
 
     roles[BASE_ROLE[0]] = await get_or_create_role(guild, BASE_ROLE[0], color=discord.Color.default(), mentionable=False)
+    roles[DEADCHAT_ROLE] = await get_or_create_role(guild, DEADCHAT_ROLE, color=discord.Color.default(), mentionable=True)
     roles["Bot"] = await get_or_create_role(guild, "Bot", color=discord.Color.default(), mentionable=False, hoist=True)
 
     # 2. INFO & HUB

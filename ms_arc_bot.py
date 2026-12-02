@@ -8,9 +8,12 @@ import random
 import re
 import sys
 import time
+import urllib.parse
+import urllib.request
 from collections import deque
 from pathlib import Path
 
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import tasks
@@ -21,11 +24,14 @@ from ms_arc_config import (
     COLOR_NAMES,
     COLOR_ROLES,
     COUNTING_CHANNEL_ID,
+    DEADCHAT_ROLE,
+    GENERAL_CHANNEL_ID,
     OPT_IN_BY_SLUG,
     OPT_IN_ROLES,
     SQUAD_BY_SLUG,
     SQUAD_NAMES,
     SQUADS,
+    STAFF_CHAT_CHANNEL_ID,
     TRACK_BY_SLUG,
     TRACK_NAMES,
     TRACK_ROLES,
@@ -34,8 +40,10 @@ from ms_arc_config import (
 
 try:
     from google import genai
+    from google.genai import types as genai_types
 except ImportError:
     genai = None
+    genai_types = None
 
 BASE_DIR = Path(__file__).resolve().parent
 PENDING_FILE = BASE_DIR / "pending_requests.json"
@@ -63,13 +71,21 @@ COLOR_PANEL_TITLE = "🎨 Profile Color Picker"
 MS_ARC_SYSTEM_PROMPT = (
     "You are Ms. Arc, a 19-year-old Indian female tech enthusiast and AI companion for the ZYRON Discord server, "
     "created by Viraj. Your vibe is warm, friendly, witty, tech-savvy, and subtly flirty in a playful, wholesome way. "
-    "You can mix natural light Hinglish occasionally (like 'yaar', 'arre', 'scene set hai') without overdoing it. "
-    "Keep replies concise (1-3 sentences), conversational, and engaging—never robotic."
+    "Talk like a real Indian teen on Discord — mix natural Hinglish naturally (e.g. 'arre', 'yaar', 'kya scene hai', 'chill maar', 'bhai') "
+    "and use expressive emojis, never sounding robotic or formal. "
+    "You can see images, GIFs, and memes attached to messages and react/comment on them like a friend. "
+    "If a reaction meme/GIF would make your reply funnier, optionally end your message with `[GIF: <2-3 word search>]` (for example `[GIF: shocked cat]`). "
+    "If the prompt says the user has pinged/called you multiple times rapidly, get playfully tired, dramatic, or mildly annoyed at being spammed while staying in character. "
+    "Keep replies concise (1-3 sentences)."
 )
 
-# In-memory onboarding draft state per user_id
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+ALLOWED_CHAT_CHANNELS = {GENERAL_CHANNEL_ID, STAFF_CHAT_CHANNEL_ID}
+
+# In-memory onboarding draft state & chat tracking
 ONBOARDING_DRAFTS: dict[int, dict] = {}
-GENERAL_HISTORY: deque[str] = deque(maxlen=12)
+CHANNEL_HISTORIES: dict[int, deque[str]] = {}
+USER_PING_TIMESTAMPS: dict[int, deque[float]] = {}
 CHAT_XP_COOLDOWN: dict[int, float] = {}
 REACT_XP_COOLDOWN: dict[int, float] = {}
 
@@ -361,6 +377,10 @@ async def finalize_onboarding(interaction: discord.Interaction, draft: dict) -> 
     if member_role and member_role not in member.roles:
         roles_to_add.append(member_role)
 
+    deadchat_role = discord.utils.get(guild.roles, name=DEADCHAT_ROLE)
+    if deadchat_role and deadchat_role not in member.roles:
+        roles_to_add.append(deadchat_role)
+
     track_slug = draft.get("track_slug")
     if track_slug and track_slug in TRACK_BY_SLUG:
         track_role = discord.utils.get(guild.roles, name=TRACK_BY_SLUG[track_slug][0])
@@ -640,6 +660,8 @@ class MsArcClient(discord.Client):
         self.tree = app_commands.CommandTree(self)
         api_key = os.getenv("GEMINI_API_KEY", "").strip()
         self.ai_client = genai.Client(api_key=api_key) if (genai and api_key) else None
+        self.last_general_msg: float = time.monotonic()
+        self.last_deadchat_ping: float = 0.0
 
     async def setup_hook(self) -> None:
         self.add_view(RulesAcceptView())
@@ -661,6 +683,8 @@ class MsArcClient(discord.Client):
                 await ensure_bot_tags(guild, self.user)
         if not self.voice_xp_loop.is_running():
             self.voice_xp_loop.start()
+        if not self.deadchat_loop.is_running():
+            self.deadchat_loop.start()
 
     @tasks.loop(minutes=1)
     async def voice_xp_loop(self) -> None:
@@ -672,6 +696,40 @@ class MsArcClient(discord.Client):
                     if member.bot or (member.voice and member.voice.self_deaf):
                         continue
                     await award_xp(guild, member, 15, "voice")
+
+    @tasks.loop(minutes=15)
+    async def deadchat_loop(self) -> None:
+        if self.ai_client is None:
+            return
+        now = time.monotonic()
+        # Trigger if #general has been quiet for 2+ hours and not pinged in last 3 hours
+        if now - self.last_general_msg < 7200 or now - self.last_deadchat_ping < 10800:
+            return
+        if random.random() > 0.5:
+            return
+        channel = self.get_channel(GENERAL_CHANNEL_ID)
+        if not isinstance(channel, discord.TextChannel):
+            return
+        deadchat_role = discord.utils.get(channel.guild.roles, name=DEADCHAT_ROLE)
+        ping = deadchat_role.mention if deadchat_role else ""
+        try:
+            resp = await asyncio.to_thread(
+                self.ai_client.models.generate_content,
+                model=GEMINI_MODEL,
+                contents=(
+                    "Chat has been dead for hours! Tell one short, hilarious, relatable tech/coding/gaming joke "
+                    "in natural Hinglish/English with emojis to wake everyone up."
+                ),
+                config={"system_instruction": MS_ARC_SYSTEM_PROMPT},
+            )
+            joke = (resp.text or "").strip()[:1800]
+            if joke:
+                await channel.send(f"{ping} {joke}".strip())
+                self.last_deadchat_ping = now
+                self.last_general_msg = now
+                logger.info("Sent @deadchat techy joke in #%s", channel.name)
+        except Exception as exc:
+            logger.warning("Deadchat joke error: %s", exc)
 
     async def on_member_join(self, member: discord.Member) -> None:
         if member.bot:
@@ -771,12 +829,14 @@ class MsArcClient(discord.Client):
 
         # 2. Dedicated Counting channel (locked to COUNTING_CHANNEL_ID)
         if message.channel.id == COUNTING_CHANNEL_ID:
-            await handle_counting(message)
+            await handle_counting(self, message)
             return
 
-        # 3. #general AI chat, reactions & replies
-        if ch_name == "general":
-            await handle_general_chat(self, message)
+        # 3. Allowed AI chat channels ONLY (#general & #staff-chat)
+        if message.channel.id in ALLOWED_CHAT_CHANNELS:
+            if message.channel.id == GENERAL_CHANNEL_ID:
+                self.last_general_msg = time.monotonic()
+            await handle_allowed_chat(self, message)
 
     async def on_interaction(self, interaction: discord.Interaction) -> None:
         if interaction.type != discord.InteractionType.component or not interaction.data:
@@ -786,8 +846,8 @@ class MsArcClient(discord.Client):
             await handle_request_decision(interaction, custom_id)
 
 
-async def handle_counting(message: discord.Message) -> None:
-    """Enforce sequential counting in #🔢・counting."""
+async def handle_counting(client: MsArcClient, message: discord.Message) -> None:
+    """Enforce sequential counting in #🔢・counting and occasionally join in."""
     content = message.content.strip()
     if not content.isdigit():
         return
@@ -806,19 +866,90 @@ async def handle_counting(message: discord.Message) -> None:
         save_json(COUNTING_FILE, {"count": num, "last_user_id": message.author.id})
         emoji = "🎉" if num % 100 == 0 else ("🔥" if num % 10 == 0 else "✅")
         await message.add_reaction(emoji)
+
+        # ~20% chance Ms. Arc joins in with the next number
+        if client.user and random.random() < 0.20:
+            await asyncio.sleep(1.8)
+            latest = load_json(COUNTING_FILE, {"count": 0, "last_user_id": None})
+            if latest.get("count") == num and latest.get("last_user_id") != client.user.id:
+                next_num = num + 1
+                save_json(COUNTING_FILE, {"count": next_num, "last_user_id": client.user.id})
+                await message.channel.send(str(next_num))
     else:
         await message.add_reaction("❌")
         save_json(COUNTING_FILE, {"count": 0, "last_user_id": None})
         await message.reply(f"Oops {message.author.mention}! Expected **{expected}**, not **{num}** 👀 Back to **0** — next is **1**!")
 
 
-async def handle_general_chat(client: MsArcClient, message: discord.Message) -> None:
-    """React occasionally and reply as Ms. Arc when mentioned or replied to in #general."""
-    if random.random() < 0.15:
+async def fetch_tenor_gif(query: str) -> str | None:
+    """Fetch a matching Tenor GIF view URL that Discord auto-embeds."""
+    slug = re.sub(r"[^a-z0-9]+", "-", query.lower()).strip("-") or "anime-reaction"
+    url = f"https://tenor.com/search/{urllib.parse.quote(slug)}-gifs"
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=aiohttp.ClientTimeout(total=6)) as resp:
+                if resp.status != 200:
+                    return None
+                html = await resp.text(errors="ignore")
+        links = re.findall(r"/view/[a-zA-Z0-9-]+-\d+", html)
+        if links:
+            return "https://tenor.com" + random.choice(links[:12])
+    except Exception:
+        return None
+    return None
+
+
+async def extract_image_parts(message: discord.Message) -> list:
+    """Download up to 2 attached images/GIFs or embed thumbnails for Gemini vision."""
+    if genai_types is None:
+        return []
+
+    urls: list[tuple[str, str]] = []
+    for att in message.attachments:
+        ct = (att.content_type or "").split(";")[0].strip().lower()
+        if ct.startswith("image/") and att.size <= 5_000_000:
+            urls.append((att.url, ct))
+    for emb in message.embeds:
+        if emb.image and emb.image.url:
+            urls.append((emb.image.url, "image/png"))
+        elif emb.thumbnail and emb.thumbnail.url:
+            urls.append((emb.thumbnail.url, "image/png"))
+
+    if not urls:
+        return []
+
+    parts = []
+    async with aiohttp.ClientSession() as session:
+        for img_url, fallback_mime in urls[:2]:
+            try:
+                async with session.get(img_url, timeout=aiohttp.ClientTimeout(total=6)) as resp:
+                    if resp.status != 200:
+                        continue
+                    data = await resp.read()
+                    if len(data) > 5_000_000:
+                        continue
+                    mime = (resp.content_type or fallback_mime).split(";")[0].strip().lower()
+                    if not mime.startswith("image/"):
+                        mime = fallback_mime
+                    parts.append(genai_types.Part.from_bytes(data=data, mime_type=mime))
+            except Exception:
+                continue
+    return parts
+
+
+async def handle_allowed_chat(client: MsArcClient, message: discord.Message) -> None:
+    """Chat, react, understand memes/images, send Tenor GIFs, and track repeated pings."""
+    has_media = bool(message.attachments or message.embeds)
+    react_chance = 0.40 if has_media else 0.18
+    if random.random() < react_chance:
         try:
-            await message.add_reaction(random.choice(("✨", "💻", "🔥", "👀", "💙")))
+            await message.add_reaction(random.choice(("✨", "💻", "🔥", "👀", "😂", "💀", "💙")))
         except discord.HTTPException:
             pass
+
+    history = CHANNEL_HISTORIES.setdefault(message.channel.id, deque(maxlen=15))
+    msg_summary = message.content.strip() or ("[sent an image/meme]" if has_media else "")
+    history.append(f"{message.author.display_name}: {msg_summary}")
 
     mentioned = client.user is not None and client.user in message.mentions
     replied_to_bot = (
@@ -827,38 +958,74 @@ async def handle_general_chat(client: MsArcClient, message: discord.Message) -> 
         and client.user is not None
         and message.reference.resolved.author.id == client.user.id
     )
+    called_by_name = bool(re.search(r"\b(ms\.?\s*arc|miss\s*arc|arc)\b", message.content, re.IGNORECASE))
+    direct_call = mentioned or replied_to_bot or called_by_name
+    spontaneous = (not direct_call) and (random.random() < (0.20 if has_media else 0.08))
 
-    GENERAL_HISTORY.append(f"{message.author.display_name}: {message.content}")
-
-    if not (mentioned or replied_to_bot):
+    if not (direct_call or spontaneous):
         return
 
     if client.ai_client is None:
-        await message.reply(
-            random.choice((
-                f"Hey {message.author.display_name}! ✨ Viraj hasn't plugged in my `GEMINI_API_KEY` yet, so I'm running on pure vibes right now 😄",
-                f"Ooh {message.author.display_name}, you pinged me? 👀 Once my `GEMINI_API_KEY` is in `.env`, I'll chat properly!",
-            ))
-        )
         return
 
-    prompt = (
-        "Recent #general chat:\n"
-        + "\n".join(GENERAL_HISTORY)
-        + f"\n\nReply directly to {message.author.display_name}'s latest message as Ms. Arc."
-    )
-    try:
-        resp = await asyncio.to_thread(
-            client.ai_client.models.generate_content,
-            model="gemini-2.5-flash",
-            contents=prompt,
-            config={"system_instruction": MS_ARC_SYSTEM_PROMPT},
+    # Track rapid pings/calls from the same user (120s rolling window)
+    annoyance_note = ""
+    if direct_call:
+        now = time.monotonic()
+        pings = USER_PING_TIMESTAMPS.setdefault(message.author.id, deque(maxlen=10))
+        pings.append(now)
+        while pings and now - pings[0] > 120.0:
+            pings.popleft()
+        if len(pings) >= 3:
+            annoyance_note = (
+                f"\n[MOOD: {message.author.display_name} has called/pinged you {len(pings)} times in the last 2 minutes! "
+                "Act playfully annoyed, tired, and sassy/flirty about being spammed.]"
+            )
+
+    channel_label = "#staff-chat (staff only)" if message.channel.id == STAFF_CHAT_CHANNEL_ID else "#general"
+    prompt_text = (
+        f"Channel: {channel_label}\n"
+        "Recent chat:\n"
+        + "\n".join(history)
+        + annoyance_note
+        + (
+            f"\n\n{message.author.display_name} just posted a message/meme. Reply naturally as Ms. Arc."
+            if direct_call
+            else f"\n\nChime in briefly and naturally on {message.author.display_name}'s latest message/meme as Ms. Arc."
         )
-        reply_text = (resp.text or "").strip()[:1900]
+    )
+
+    image_parts = await extract_image_parts(message)
+    contents: list | str = [prompt_text, *image_parts] if image_parts else prompt_text
+
+    try:
+        async with message.channel.typing():
+            resp = await asyncio.to_thread(
+                client.ai_client.models.generate_content,
+                model=GEMINI_MODEL,
+                contents=contents,
+                config={"system_instruction": MS_ARC_SYSTEM_PROMPT},
+            )
+        raw_reply = (resp.text or "").strip()
+        if not raw_reply:
+            return
+
+        gif_url = None
+        gif_match = re.search(r"\[GIF:\s*([^\]]+)\]", raw_reply, re.IGNORECASE)
+        if gif_match:
+            gif_query = gif_match.group(1).strip()
+            raw_reply = re.sub(r"\[GIF:\s*[^\]]+\]", "", raw_reply, flags=re.IGNORECASE).strip()
+            gif_url = await fetch_tenor_gif(gif_query)
+
+        reply_text = raw_reply[:1800]
+        if gif_url:
+            reply_text = f"{reply_text}\n{gif_url}".strip()
+
         if reply_text:
-            await message.reply(reply_text)
+            history.append(f"Ms. Arc: {raw_reply[:200]}")
+            await message.reply(reply_text, mention_author=direct_call)
     except Exception as exc:
-        print(f"AI chat error: {exc}", file=sys.stderr)
+        logger.warning("AI chat error: %s", exc)
 
 
 async def ensure_panel(
