@@ -877,7 +877,9 @@ async def handle_counting(client: MsArcClient, message: discord.Message) -> None
             if latest.get("count") == num and latest.get("last_user_id") != client.user.id:
                 next_num = num + 1
                 save_json(COUNTING_FILE, {"count": next_num, "last_user_id": client.user.id})
-                await message.channel.send(str(next_num))
+                bot_msg = await message.channel.send(str(next_num))
+                bot_emoji = "🎉" if next_num % 100 == 0 else ("🔥" if next_num % 10 == 0 else "✅")
+                await bot_msg.add_reaction(bot_emoji)
     else:
         await message.add_reaction("❌")
         save_json(COUNTING_FILE, {"count": 0, "last_user_id": None})
