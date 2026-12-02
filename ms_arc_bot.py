@@ -7,11 +7,13 @@ import os
 import random
 import re
 import sys
+import time
 from collections import deque
 from pathlib import Path
 
 import discord
 from discord import app_commands
+from discord.ext import tasks
 
 from ms_arc_config import (
     BASE_ROLE,
@@ -38,6 +40,7 @@ BASE_DIR = Path(__file__).resolve().parent
 PENDING_FILE = BASE_DIR / "pending_requests.json"
 COUNTING_FILE = BASE_DIR / "counting_state.json"
 RULES_FILE = BASE_DIR / "rules_accepted.json"
+LEVELS_FILE = BASE_DIR / "levels.json"
 LOG_FILE = BASE_DIR / "ms_arc.log"
 
 logging.basicConfig(
@@ -66,6 +69,51 @@ MS_ARC_SYSTEM_PROMPT = (
 # In-memory onboarding draft state per user_id
 ONBOARDING_DRAFTS: dict[int, dict] = {}
 GENERAL_HISTORY: deque[str] = deque(maxlen=12)
+CHAT_XP_COOLDOWN: dict[int, float] = {}
+REACT_XP_COOLDOWN: dict[int, float] = {}
+
+
+def xp_for_next_level(level: int) -> int:
+    """XP required to advance from `level` to `level + 1`."""
+    return 5 * (level ** 2) + 50 * level + 100
+
+
+async def award_xp(guild: discord.Guild, member: discord.Member, amount: int, source: str) -> None:
+    """Grant XP from chat, voice, or reactions and announce level-ups in #🏆・level."""
+    if member.bot:
+        return
+    levels = load_json(LEVELS_FILE, {})
+    key = str(member.id)
+    entry = levels.setdefault(key, {"xp": 0, "level": 0, "messages": 0, "voice_mins": 0, "reactions": 0})
+    entry["xp"] += amount
+    if source == "chat":
+        entry["messages"] += 1
+    elif source == "voice":
+        entry["voice_mins"] += 1
+    elif source == "reaction":
+        entry["reactions"] += 1
+
+    leveled_up = False
+    while entry["xp"] >= xp_for_next_level(entry["level"]):
+        entry["xp"] -= xp_for_next_level(entry["level"])
+        entry["level"] += 1
+        leveled_up = True
+
+    save_json(LEVELS_FILE, levels)
+
+    if leveled_up:
+        level_ch = find_channel_by_suffix(guild, "level")
+        if level_ch:
+            embed = discord.Embed(
+                title="🏆 Level Up!",
+                description=f"GG {member.mention}! You just reached **Level {entry['level']}** ✨",
+                color=discord.Color.gold(),
+            )
+            embed.set_thumbnail(url=member.display_avatar.url)
+            try:
+                await level_ch.send(content=member.mention, embed=embed)
+            except discord.HTTPException:
+                pass
 
 
 def load_json(path: Path, default: dict) -> dict:
@@ -610,6 +658,19 @@ class MsArcClient(discord.Client):
                 await self.tree.sync(guild=guild)
                 await ensure_all_panels(guild, self.user)
                 await ensure_bot_tags(guild, self.user)
+        if not self.voice_xp_loop.is_running():
+            self.voice_xp_loop.start()
+
+    @tasks.loop(minutes=1)
+    async def voice_xp_loop(self) -> None:
+        for guild in self.guilds:
+            for vc in guild.voice_channels:
+                if guild.afk_channel and vc.id == guild.afk_channel.id:
+                    continue
+                for member in vc.members:
+                    if member.bot or (member.voice and member.voice.self_deaf):
+                        continue
+                    await award_xp(guild, member, 15, "voice")
 
     async def on_member_join(self, member: discord.Member) -> None:
         if member.bot:
@@ -657,29 +718,54 @@ class MsArcClient(discord.Client):
     async def on_raw_reaction_add(self, payload: discord.RawReactionActionEvent) -> None:
         if self.user and payload.user_id == self.user.id:
             return
-        if str(payload.emoji) != "✅":
-            return
         channel = self.get_channel(payload.channel_id)
-        if isinstance(channel, discord.TextChannel) and channel.name == "rules-and-info":
+        if (
+            str(payload.emoji) == "✅"
+            and isinstance(channel, discord.TextChannel)
+            and channel.name == "rules-and-info"
+        ):
             accepted = load_json(RULES_FILE, {})
             if str(payload.user_id) not in accepted:
                 accepted[str(payload.user_id)] = True
                 save_json(RULES_FILE, accepted)
                 logger.info("User %s accepted rules via ✅ reaction", payload.user_id)
 
+        if payload.guild_id and payload.member and not payload.member.bot:
+            now = time.monotonic()
+            if now - REACT_XP_COOLDOWN.get(payload.user_id, 0.0) >= 30.0:
+                REACT_XP_COOLDOWN[payload.user_id] = now
+                guild = self.get_guild(payload.guild_id)
+                if guild:
+                    await award_xp(guild, payload.member, 5, "reaction")
+
     async def on_message(self, message: discord.Message) -> None:
-        if message.author.bot or not message.guild or not isinstance(message.channel, discord.TextChannel):
+        if message.author.bot or not message.guild:
+            return
+
+        if isinstance(message.author, discord.Member):
+            now = time.monotonic()
+            if now - CHAT_XP_COOLDOWN.get(message.author.id, 0.0) >= 60.0:
+                CHAT_XP_COOLDOWN[message.author.id] = now
+                await award_xp(message.guild, message.author, random.randint(15, 25), "chat")
+
+        if not isinstance(message.channel, discord.TextChannel):
             return
 
         ch_name = message.channel.name
 
-        # 1. Suggestions auto-reactions
+        # 1. Suggestions auto-reactions + discussion thread
         if ch_name == "suggestions":
             for emoji in ("👍", "👎"):
                 try:
                     await message.add_reaction(emoji)
                 except discord.HTTPException:
                     pass
+            snippet = " ".join(message.content.split())[:60] or "New Suggestion"
+            thread_title = f"💡 {message.author.display_name}: {snippet}"[:100]
+            try:
+                await message.create_thread(name=thread_title, auto_archive_duration=1440)
+            except discord.HTTPException as exc:
+                logger.warning("Could not create suggestion thread: %s", exc)
             return
 
         # 2. Dedicated Counting channel
@@ -991,6 +1077,45 @@ def register_commands(client: MsArcClient) -> None:
         embed.set_footer(text=f"Posted by {interaction.user.display_name} via Ms. Arc")
         await ann_ch.send(content=ping_str, embed=embed)
         await interaction.response.send_message(f"Reminder posted in {ann_ch.mention}!", ephemeral=True)
+
+    @client.tree.command(name="rank", description="Check your or another member's ZYRON level & activity.")
+    @app_commands.describe(member="Member to check (defaults to you)")
+    async def rank(interaction: discord.Interaction, member: discord.Member | None = None) -> None:
+        target = member or interaction.user
+        levels = load_json(LEVELS_FILE, {})
+        entry = levels.get(str(target.id), {"xp": 0, "level": 0, "messages": 0, "voice_mins": 0, "reactions": 0})
+        lvl = entry["level"]
+        xp = entry["xp"]
+        needed = xp_for_next_level(lvl)
+        filled = int(round((xp / needed) * 10)) if needed else 0
+        bar = "🟦" * filled + "⬜" * (10 - filled)
+
+        embed = discord.Embed(title=f"🏆 {target.display_name}'s Rank", color=discord.Color.gold())
+        embed.set_thumbnail(url=target.display_avatar.url)
+        embed.add_field(name="Level", value=f"**{lvl}**", inline=True)
+        embed.add_field(name="XP", value=f"**{xp} / {needed}**", inline=True)
+        embed.add_field(name="Progress", value=bar, inline=False)
+        embed.add_field(
+            name="Activity",
+            value=f"💬 {entry['messages']} msgs • 🎙️ {entry['voice_mins']} VC mins • ✨ {entry['reactions']} reactions",
+            inline=False,
+        )
+        await interaction.response.send_message(embed=embed)
+
+    @client.tree.command(name="leaderboard", description="Show the top 10 most active members in ZYRON.")
+    async def leaderboard(interaction: discord.Interaction) -> None:
+        if not interaction.guild:
+            return
+        levels = load_json(LEVELS_FILE, {})
+        ranked = sorted(levels.items(), key=lambda kv: (kv[1].get("level", 0), kv[1].get("xp", 0)), reverse=True)[:10]
+        if not ranked:
+            await interaction.response.send_message("No XP recorded yet — start chatting or hopping in VC!", ephemeral=True)
+            return
+        lines = []
+        for idx, (uid, data) in enumerate(ranked, start=1):
+            lines.append(f"**{idx}.** <@{uid}> — **Lvl {data.get('level', 0)}** ({data.get('xp', 0)} XP • 🎙️ {data.get('voice_mins', 0)}m)")
+        embed = discord.Embed(title="🏆 ZYRON Activity Leaderboard", description="\n".join(lines), color=discord.Color.gold())
+        await interaction.response.send_message(embed=embed)
 
 
 def main() -> None:

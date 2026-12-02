@@ -10,4 +10,5 @@ venv/
 pending_requests.json
 counting_state.json
 rules_accepted.json
+levels.json
 ms_arc.log
