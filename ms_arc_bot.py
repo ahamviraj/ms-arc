@@ -14,9 +14,12 @@ from collections import deque
 from pathlib import Path
 
 import aiohttp
+from aiohttp import web
 import discord
 from discord import app_commands
 from discord.ext import tasks
+
+from storage import load_state, save_state
 
 from ms_arc_config import (
     BASE_ROLE,
@@ -137,16 +140,11 @@ async def award_xp(guild: discord.Guild, member: discord.Member, amount: int, so
 
 
 def load_json(path: Path, default: dict) -> dict:
-    if not path.exists():
-        return dict(default)
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return dict(default)
+    return load_state(path.stem, path, default)
 
 
 def save_json(path: Path, data: dict) -> None:
-    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    save_state(path.stem, path, data)
 
 
 def find_channel_by_suffix(guild: discord.Guild, suffix: str) -> discord.TextChannel | None:
@@ -673,6 +671,26 @@ class MsArcClient(discord.Client):
         self.add_view(TicketCreateView())
         self.add_view(TicketCloseView())
         self.add_view(ColorSelectView())
+        await self._start_healthcheck()
+
+    async def _start_healthcheck(self) -> None:
+        """Start lightweight HTTP server on $PORT for free cloud container healthchecks."""
+        port = int(os.getenv("PORT", "8080"))
+        app = web.Application()
+
+        async def ok(_request: web.Request) -> web.Response:
+            return web.Response(text="Ms. Arc is online!")
+
+        app.router.add_get("/", ok)
+        app.router.add_get("/health", ok)
+        runner = web.AppRunner(app)
+        await runner.setup()
+        try:
+            site = web.TCPSite(runner, "0.0.0.0", port)
+            await site.start()
+            logger.info("Healthcheck HTTP server listening on port %s", port)
+        except OSError as exc:
+            logger.warning("Healthcheck HTTP server skipped (port %s busy): %s", port, exc)
 
     async def on_ready(self) -> None:
         print(f"Ms. Arc is online as {self.user}")
