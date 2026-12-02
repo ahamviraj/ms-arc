@@ -17,7 +17,7 @@ from ms_arc_config import (
 )
 
 STAFF_ROLES = [
-    ("Admin", discord.Permissions(administrator=True), discord.Color.red()),
+    ("Admin", discord.Permissions(administrator=True), discord.Color.default()),
     (
         "Moderator",
         discord.Permissions(
@@ -28,12 +28,12 @@ STAFF_ROLES = [
             manage_threads=True,
             view_audit_log=True,
         ),
-        discord.Color.orange(),
+        discord.Color.default(),
     ),
     (
         "Team Leader",
         discord.Permissions(manage_messages=True, manage_threads=True, mute_members=True),
-        discord.Color.gold(),
+        discord.Color.default(),
     ),
 ]
 
@@ -46,10 +46,14 @@ async def get_or_create_role(
     mentionable: bool = True,
     hoist: bool = False,
 ) -> discord.Role:
-    """Return an existing role by name or create it."""
+    """Return an existing role by name or create it, syncing its color."""
     existing = discord.utils.get(guild.roles, name=name)
     if existing:
-        print(f"  [skip] Role exists: {name}")
+        if existing.color != color:
+            await existing.edit(color=color, reason="Sync role color")
+            print(f"  [recolor] Role: {name} -> {color}")
+        else:
+            print(f"  [skip] Role exists: {name}")
         return existing
 
     kwargs = {"name": name, "color": color, "mentionable": mentionable, "hoist": hoist}
@@ -190,20 +194,20 @@ async def apply_server_setup(guild: discord.Guild) -> None:
     for name, perms, color in STAFF_ROLES:
         roles[name] = await get_or_create_role(guild, name, permissions=perms, color=color)
 
-    for squad_name, _, color in SQUADS:
-        roles[squad_name] = await get_or_create_role(guild, squad_name, color=color)
+    for squad_name, _, _ in SQUADS:
+        roles[squad_name] = await get_or_create_role(guild, squad_name, color=discord.Color.default())
 
-    for track_name, _, _, _, color in TRACK_ROLES:
-        roles[track_name] = await get_or_create_role(guild, track_name, color=color, mentionable=False)
+    for track_name, _, _, _, _ in TRACK_ROLES:
+        roles[track_name] = await get_or_create_role(guild, track_name, color=discord.Color.default(), mentionable=False)
 
-    for opt_name, _, _, _, color in OPT_IN_ROLES:
-        roles[opt_name] = await get_or_create_role(guild, opt_name, color=color, mentionable=False)
+    for opt_name, _, _, _, _ in OPT_IN_ROLES:
+        roles[opt_name] = await get_or_create_role(guild, opt_name, color=discord.Color.default(), mentionable=False)
 
     for color_name, _, _, color in COLOR_ROLES:
         roles[color_name] = await get_or_create_role(guild, color_name, color=color, mentionable=False)
 
-    roles[BASE_ROLE[0]] = await get_or_create_role(guild, BASE_ROLE[0], color=BASE_ROLE[1], mentionable=False)
-    roles["Bot"] = await get_or_create_role(guild, "Bot", color=discord.Color.dark_teal(), mentionable=False, hoist=True)
+    roles[BASE_ROLE[0]] = await get_or_create_role(guild, BASE_ROLE[0], color=discord.Color.default(), mentionable=False)
+    roles["Bot"] = await get_or_create_role(guild, "Bot", color=discord.Color.default(), mentionable=False, hoist=True)
 
     # 2. INFO & HUB
     # New users (without @Member) ONLY see #rules-and-info and #get-started.
