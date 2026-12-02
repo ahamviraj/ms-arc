@@ -1,0 +1,924 @@
+"""Ms. Arc — ZYRON Discord bot for onboarding, AI chat, counting, tickets, and events."""
+
+import asyncio
+import json
+import os
+import random
+import re
+import sys
+from collections import deque
+from pathlib import Path
+
+import discord
+from discord import app_commands
+
+from ms_arc_config import (
+    BASE_ROLE,
+    COLOR_BY_SLUG,
+    COLOR_NAMES,
+    COLOR_ROLES,
+    OPT_IN_BY_SLUG,
+    OPT_IN_ROLES,
+    SQUAD_BY_SLUG,
+    SQUAD_NAMES,
+    SQUADS,
+    TRACK_BY_SLUG,
+    TRACK_NAMES,
+    TRACK_ROLES,
+    load_dotenv_file,
+)
+
+try:
+    from google import genai
+except ImportError:
+    genai = None
+
+BASE_DIR = Path(__file__).resolve().parent
+PENDING_FILE = BASE_DIR / "pending_requests.json"
+COUNTING_FILE = BASE_DIR / "counting_state.json"
+
+GET_STARTED_TITLE = "✨ Welcome to ZYRON — Start Onboarding with Ms. Arc"
+ROLES_PANEL_TITLE = "🛡️ ZYRON Squad Selection"
+TICKET_PANEL_TITLE = "🎫 ZYRON Support Tickets"
+COLOR_PANEL_TITLE = "🎨 Profile Color Picker"
+
+MS_ARC_SYSTEM_PROMPT = (
+    "You are Ms. Arc, a 19-year-old Indian female tech enthusiast and AI companion for the ZYRON Discord server, "
+    "created by Viraj. Your vibe is warm, friendly, witty, tech-savvy, and subtly flirty in a playful, wholesome way. "
+    "You can mix natural light Hinglish occasionally (like 'yaar', 'arre', 'scene set hai') without overdoing it. "
+    "Keep replies concise (1-3 sentences), conversational, and engaging—never robotic."
+)
+
+# In-memory onboarding draft state per user_id
+ONBOARDING_DRAFTS: dict[int, dict] = {}
+GENERAL_HISTORY: deque[str] = deque(maxlen=12)
+
+
+def load_json(path: Path, default: dict) -> dict:
+    if not path.exists():
+        return dict(default)
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return dict(default)
+
+
+def save_json(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def find_channel_by_suffix(guild: discord.Guild, suffix: str) -> discord.TextChannel | None:
+    for ch in guild.text_channels:
+        if ch.name == suffix or ch.name.endswith(f"・{suffix}"):
+            return ch
+    return None
+
+
+def can_review(reviewer: discord.Member, squad_role: discord.Role) -> bool:
+    if reviewer.guild_permissions.administrator:
+        return True
+    role_names = {r.name for r in reviewer.roles}
+    if "Admin" in role_names:
+        return True
+    return "Team Leader" in role_names and squad_role in reviewer.roles
+
+
+def build_request_buttons(user_id: int, slug: str, disabled: bool = False) -> discord.ui.View:
+    view = discord.ui.View(timeout=None)
+    view.add_item(
+        discord.ui.Button(
+            label="Approve",
+            style=discord.ButtonStyle.success,
+            custom_id=f"arc_req:approve:{user_id}:{slug}",
+            disabled=disabled,
+        )
+    )
+    view.add_item(
+        discord.ui.Button(
+            label="Deny",
+            style=discord.ButtonStyle.danger,
+            custom_id=f"arc_req:deny:{user_id}:{slug}",
+            disabled=disabled,
+        )
+    )
+    return view
+
+
+# ---------------- ONBOARDING WIZARD (#get-started) ---------------- #
+
+
+class BasicInfoModal(discord.ui.Modal, title="Step 1/4 — Basic Info"):
+    name_input = discord.ui.TextInput(label="Your Name", placeholder="e.g. Aarav", max_length=60)
+    age_input = discord.ui.TextInput(label="Age", placeholder="e.g. 19", max_length=10)
+    city_input = discord.ui.TextInput(label="City", placeholder="e.g. Bengaluru", max_length=60)
+    college_input = discord.ui.TextInput(label="College / School", placeholder="e.g. IIIT / DPS", max_length=100)
+    note_input = discord.ui.TextInput(
+        label="Short Description / Note",
+        style=discord.TextStyle.paragraph,
+        placeholder="Tell ZYRON a little about yourself!",
+        max_length=250,
+    )
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        ONBOARDING_DRAFTS[interaction.user.id] = {
+            "name": self.name_input.value.strip(),
+            "age": self.age_input.value.strip(),
+            "city": self.city_input.value.strip(),
+            "college": self.college_input.value.strip(),
+            "note": self.note_input.value.strip(),
+        }
+        view = AcademicsStepButtonView()
+        await interaction.response.send_message(
+            f"Nice to meet you, **{self.name_input.value.strip()}**! ✨ Click below for **Step 2/4 (Academics & Hobbies)**.",
+            view=view,
+            ephemeral=True,
+        )
+
+
+class AcademicsModal(discord.ui.Modal, title="Step 2/4 — Academics & Hobbies"):
+    course_input = discord.ui.TextInput(label="Class / Course", placeholder="e.g. B.Tech CSE / 12th", max_length=80)
+    stream_input = discord.ui.TextInput(label="Year / Stream", placeholder="e.g. 2nd Year / PCM", max_length=80)
+    hobbies_input = discord.ui.TextInput(
+        label="Hobbies",
+        style=discord.TextStyle.paragraph,
+        placeholder="e.g. Coding, Valorant, Anime, Music",
+        max_length=200,
+    )
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        draft = ONBOARDING_DRAFTS.setdefault(interaction.user.id, {})
+        draft["course"] = self.course_input.value.strip()
+        draft["stream"] = self.stream_input.value.strip()
+        draft["hobbies"] = self.hobbies_input.value.strip()
+
+        await interaction.response.send_message(
+            "**Step 3/4 — Profile & Channels** 🎨\n"
+            "Pick your **Tech / Non-Tech** track, your **Profile Color**, and any **extra channels** you want, then click **Next: Choose Team**.",
+            view=ProfileAndChannelsView(),
+            ephemeral=True,
+        )
+
+
+class AcademicsStepButtonView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=600)
+
+    @discord.ui.button(label="Next: Academics & Hobbies →", style=discord.ButtonStyle.primary)
+    async def open_academics(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        await interaction.response.send_modal(AcademicsModal())
+
+
+class ProfileAndChannelsView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=600)
+
+    @discord.ui.select(
+        placeholder="Tech or Non-Tech?",
+        min_values=1,
+        max_values=1,
+        options=[
+            discord.SelectOption(label=name, value=slug, emoji=emoji, description=desc)
+            for name, slug, emoji, desc, _ in TRACK_ROLES
+        ],
+    )
+    async def select_track(self, interaction: discord.Interaction, select: discord.ui.Select) -> None:
+        draft = ONBOARDING_DRAFTS.setdefault(interaction.user.id, {})
+        draft["track_slug"] = select.values[0]
+        await interaction.response.send_message(
+            f"Track set to **{TRACK_BY_SLUG[select.values[0]][0]}** ✅", ephemeral=True
+        )
+
+    @discord.ui.select(
+        placeholder="Pick your Profile Color...",
+        min_values=1,
+        max_values=1,
+        options=[
+            discord.SelectOption(label=name, value=slug, emoji=emoji)
+            for name, slug, emoji, _ in COLOR_ROLES
+        ],
+    )
+    async def select_color(self, interaction: discord.Interaction, select: discord.ui.Select) -> None:
+        draft = ONBOARDING_DRAFTS.setdefault(interaction.user.id, {})
+        draft["color_slug"] = select.values[0]
+        await interaction.response.send_message(
+            f"Color set to **{COLOR_BY_SLUG[select.values[0]][0]}** 🎨", ephemeral=True
+        )
+
+    @discord.ui.select(
+        placeholder="Optional channels & pings (Fun & Games, Music, Alerts)...",
+        min_values=0,
+        max_values=len(OPT_IN_ROLES),
+        options=[
+            discord.SelectOption(label=name, value=slug, emoji=emoji, description=desc)
+            for name, slug, emoji, desc, _ in OPT_IN_ROLES
+        ],
+    )
+    async def select_channels(self, interaction: discord.Interaction, select: discord.ui.Select) -> None:
+        draft = ONBOARDING_DRAFTS.setdefault(interaction.user.id, {})
+        draft["opt_in_slugs"] = list(select.values)
+        names = [OPT_IN_BY_SLUG[s][0] for s in select.values]
+        summary = ", ".join(names) if names else "Core channels only"
+        await interaction.response.send_message(f"Selected: **{summary}** ✅", ephemeral=True)
+
+    @discord.ui.button(label="Next: Choose Your Team →", style=discord.ButtonStyle.success, row=4)
+    async def next_team(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        draft = ONBOARDING_DRAFTS.get(interaction.user.id, {})
+        if "track_slug" not in draft:
+            await interaction.response.send_message("Please pick **Tech or Non-Tech** first!", ephemeral=True)
+            return
+        await interaction.response.send_message(
+            "**Step 4/4 — Team Selection** 🛡️\n"
+            "Do you want to apply for a ZYRON team (**X**, **Astra**, **Nexus**, **Arc**) or just chill?",
+            view=TeamChoiceView(),
+            ephemeral=True,
+        )
+
+
+class TeamApplicationModal(discord.ui.Modal, title="Team Application"):
+    why_input = discord.ui.TextInput(
+        label="Why do you wanna join this team?",
+        style=discord.TextStyle.paragraph,
+        max_length=300,
+    )
+    job_input = discord.ui.TextInput(
+        label="What job/role can you do for the team?",
+        style=discord.TextStyle.paragraph,
+        placeholder="e.g. Frontend dev, IGL, Video editor, Design, Management",
+        max_length=250,
+    )
+
+    def __init__(self, team_slug: str) -> None:
+        super().__init__()
+        self.team_slug = team_slug
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        draft = ONBOARDING_DRAFTS.setdefault(interaction.user.id, {})
+        draft["team_slug"] = self.team_slug
+        draft["why_join"] = self.why_input.value.strip()
+        draft["team_job"] = self.job_input.value.strip()
+        await finalize_onboarding(interaction, draft)
+
+
+class TeamChoiceView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=600)
+
+    @discord.ui.select(
+        placeholder="Choose a team or Nothing — just chill...",
+        min_values=1,
+        max_values=1,
+        options=[
+            discord.SelectOption(label=name, value=slug, description=f"Apply to join {name}")
+            for name, slug, _ in SQUADS
+        ]
+        + [discord.SelectOption(label="Nothing — just chill", value="chill", emoji="😎", description="Skip team application")],
+    )
+    async def select_team(self, interaction: discord.Interaction, select: discord.ui.Select) -> None:
+        choice = select.values[0]
+        if choice == "chill":
+            draft = ONBOARDING_DRAFTS.setdefault(interaction.user.id, {})
+            draft["team_slug"] = None
+            await finalize_onboarding(interaction, draft)
+        else:
+            await interaction.response.send_modal(TeamApplicationModal(choice))
+
+
+async def finalize_onboarding(interaction: discord.Interaction, draft: dict) -> None:
+    """Assign roles, post intro card, send team application if selected, and unlock server."""
+    if not interaction.guild or not isinstance(interaction.user, discord.Member):
+        return
+
+    await interaction.response.defer(ephemeral=True)
+    guild = interaction.guild
+    member = interaction.user
+
+    # 1. Assign roles
+    roles_to_add: list[discord.Role] = []
+    member_role = discord.utils.get(guild.roles, name=BASE_ROLE[0])
+    if member_role and member_role not in member.roles:
+        roles_to_add.append(member_role)
+
+    track_slug = draft.get("track_slug")
+    if track_slug and track_slug in TRACK_BY_SLUG:
+        track_role = discord.utils.get(guild.roles, name=TRACK_BY_SLUG[track_slug][0])
+        if track_role:
+            roles_to_add.append(track_role)
+
+    color_slug = draft.get("color_slug")
+    if color_slug and color_slug in COLOR_BY_SLUG:
+        color_role = discord.utils.get(guild.roles, name=COLOR_BY_SLUG[color_slug][0])
+        if color_role:
+            roles_to_add.append(color_role)
+
+    for opt_slug in draft.get("opt_in_slugs", []):
+        if opt_slug in OPT_IN_BY_SLUG:
+            opt_role = discord.utils.get(guild.roles, name=OPT_IN_BY_SLUG[opt_slug][0])
+            if opt_role:
+                roles_to_add.append(opt_role)
+
+    if roles_to_add:
+        await member.add_roles(*roles_to_add, reason="Completed Ms. Arc onboarding")
+
+    # 2. Post Introduction card in #🧾・introduction
+    intro_ch = find_channel_by_suffix(guild, "introduction")
+    if intro_ch:
+        track_label = TRACK_BY_SLUG[track_slug][0] if track_slug in TRACK_BY_SLUG else "Not specified"
+        intro_embed = discord.Embed(
+            title=f"👋 Meet {draft.get('name', member.display_name)}",
+            description=draft.get("note", ""),
+            color=discord.Color.blurple(),
+        )
+        intro_embed.set_thumbnail(url=member.display_avatar.url)
+        intro_embed.add_field(name="Member", value=member.mention, inline=True)
+        intro_embed.add_field(name="Age / City", value=f"{draft.get('age', '?')} • {draft.get('city', '?')}", inline=True)
+        intro_embed.add_field(name="Track", value=track_label, inline=True)
+        intro_embed.add_field(
+            name="Academics",
+            value=f"{draft.get('college', '?')} — {draft.get('course', '?')} ({draft.get('stream', '?')})",
+            inline=False,
+        )
+        intro_embed.add_field(name="Hobbies", value=draft.get("hobbies", "—"), inline=False)
+        await intro_ch.send(embed=intro_embed)
+
+    # 3. Send Team Application if a squad was chosen
+    team_slug = draft.get("team_slug")
+    team_msg = ""
+    if team_slug and team_slug in SQUAD_BY_SLUG:
+        await send_team_application(guild, member, team_slug, draft)
+        team_msg = f"\nYour application for **{SQUAD_BY_SLUG[team_slug][0]}** has been sent to the team leaders!"
+
+    ONBOARDING_DRAFTS.pop(member.id, None)
+    await interaction.followup.send(
+        f"You're all set, **{draft.get('name', member.display_name)}**! 🎉 Your channels are now unlocked — see you in `#general`!{team_msg}",
+        ephemeral=True,
+    )
+
+
+async def send_team_application(
+    guild: discord.Guild,
+    member: discord.Member,
+    team_slug: str,
+    draft: dict | None = None,
+) -> bool:
+    """Post a team application in #squad-requests, pinging team leader(s) or @Admin fallback."""
+    squad_name, squad_color = SQUAD_BY_SLUG[team_slug]
+    requests_ch = discord.utils.get(guild.text_channels, name="squad-requests")
+    squad_role = discord.utils.get(guild.roles, name=squad_name)
+    if requests_ch is None or squad_role is None:
+        return False
+
+    pending = load_json(PENDING_FILE, {})
+    uid_key = str(member.id)
+    if uid_key in pending:
+        old_id = pending[uid_key].get("message_id")
+        if old_id:
+            try:
+                old_msg = await requests_ch.fetch_message(old_id)
+                old_embed = old_msg.embeds[0] if old_msg.embeds else discord.Embed(title="Team Application")
+                old_embed.color = discord.Color.light_grey()
+                if old_embed.fields:
+                    old_embed.set_field_at(len(old_embed.fields) - 1, name="Status", value=f"Replaced by {squad_name}", inline=False)
+                await old_msg.edit(embed=old_embed, view=build_request_buttons(member.id, pending[uid_key]["slug"], disabled=True))
+            except discord.HTTPException:
+                pass
+
+    embed = discord.Embed(
+        title=f"🛡️ Team Application — {squad_name}",
+        color=squad_color,
+        description=f"{member.mention} (`{member}`) applied to join **{squad_name}**.",
+    )
+    embed.set_thumbnail(url=member.display_avatar.url)
+    if draft:
+        embed.add_field(name="Applicant", value=f"{draft.get('name', member.display_name)} ({draft.get('age', '?')}, {draft.get('city', '?')})", inline=True)
+        embed.add_field(name="College / Stream", value=f"{draft.get('college', '?')} • {draft.get('course', '?')} ({draft.get('stream', '?')})", inline=True)
+        embed.add_field(name="Why Join?", value=draft.get("why_join", "—"), inline=False)
+        embed.add_field(name="Job / Role Offered", value=draft.get("team_job", "—"), inline=False)
+    embed.add_field(name="Status", value="Pending Review", inline=False)
+
+    # Smart routing: ping specific Team Leader(s) of that squad, else fallback to @Admin
+    leader_role = discord.utils.get(guild.roles, name="Team Leader")
+    admin_role = discord.utils.get(guild.roles, name="Admin")
+    team_leaders = [
+        m for m in guild.members
+        if not m.bot and leader_role in m.roles and squad_role in m.roles
+    ] if leader_role else []
+
+    if team_leaders:
+        ping_text = " ".join(m.mention for m in team_leaders)
+    elif admin_role:
+        ping_text = f"{admin_role.mention} *(no {squad_name} Team Leader assigned — routed to Admin)*"
+    else:
+        ping_text = ""
+
+    req_msg = await requests_ch.send(
+        content=ping_text,
+        embed=embed,
+        view=build_request_buttons(member.id, team_slug, disabled=False),
+    )
+    pending[uid_key] = {"message_id": req_msg.id, "slug": team_slug}
+    save_json(PENDING_FILE, pending)
+    return True
+
+
+class GetStartedView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+
+    @discord.ui.button(label="🚀 Start Onboarding", style=discord.ButtonStyle.success, custom_id="arc_onboard_start")
+    async def start_onboarding(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        await interaction.response.send_modal(BasicInfoModal())
+
+
+# ---------------- SQUAD SWITCHING (#get-roles), COLORS, TICKETS ---------------- #
+
+
+class SquadSelect(discord.ui.Select):
+    def __init__(self) -> None:
+        options = [
+            discord.SelectOption(label=name, value=slug, description=f"Apply to join {name}")
+            for name, slug, _ in SQUADS
+        ]
+        super().__init__(placeholder="Request or switch your ZYRON squad...", min_values=1, max_values=1, options=options, custom_id="arc_squad_select")
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return
+        slug = self.values[0]
+        squad_name, _ = SQUAD_BY_SLUG[slug]
+        squad_role = discord.utils.get(interaction.guild.roles, name=squad_name)
+        if squad_role and squad_role in interaction.user.roles:
+            await interaction.response.send_message(f"You are already in **{squad_name}**.", ephemeral=True)
+            return
+        await interaction.response.send_modal(TeamApplicationModal(slug))
+
+
+class SquadSelectView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+        self.add_item(SquadSelect())
+
+
+class ColorSelect(discord.ui.Select):
+    def __init__(self) -> None:
+        options = [discord.SelectOption(label=name, value=slug, emoji=emoji) for name, slug, emoji, _ in COLOR_ROLES]
+        options.append(discord.SelectOption(label="Clear Color", value="clear", emoji="🧹"))
+        super().__init__(placeholder="Pick your profile color...", min_values=1, max_values=1, options=options, custom_id="arc_color_select")
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return
+        await interaction.response.defer(ephemeral=True)
+        member = interaction.user
+        existing = [r for r in member.roles if r.name in COLOR_NAMES]
+        if existing:
+            await member.remove_roles(*existing, reason="Profile color change")
+        if self.values[0] == "clear":
+            await interaction.followup.send("Cleared your profile color.", ephemeral=True)
+            return
+        role_name, _, _ = COLOR_BY_SLUG[self.values[0]]
+        role = discord.utils.get(interaction.guild.roles, name=role_name)
+        if role:
+            await member.add_roles(role, reason="Profile color selected")
+            await interaction.followup.send(f"Profile color set to **{role_name}**!", ephemeral=True)
+
+
+class ColorSelectView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+        self.add_item(ColorSelect())
+
+
+class TicketCloseView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+
+    @discord.ui.button(label="🔒 Close Ticket", style=discord.ButtonStyle.danger, custom_id="arc_ticket_close")
+    async def close_ticket(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        if isinstance(interaction.channel, discord.TextChannel):
+            await interaction.response.send_message("Closing this ticket...", ephemeral=True)
+            await interaction.channel.delete(reason=f"Ticket closed by {interaction.user}")
+
+
+class TicketCreateView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+
+    @discord.ui.button(label="🎫 Create Ticket", style=discord.ButtonStyle.primary, custom_id="arc_ticket_create")
+    async def create_ticket(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return
+        guild = interaction.guild
+        member = interaction.user
+        safe_name = re.sub(r"[^a-z0-9-]", "", member.name.lower()) or str(member.id)
+        channel_name = f"ticket-{safe_name}"[:90]
+        existing = discord.utils.get(guild.text_channels, name=channel_name)
+        if existing:
+            await interaction.response.send_message(f"You already have an open ticket: {existing.mention}", ephemeral=True)
+            return
+        await interaction.response.defer(ephemeral=True)
+        cat = discord.utils.get(guild.categories, name="📬 SUPPORT & FEEDBACK")
+        overwrites: dict[discord.Role | discord.Member, discord.PermissionOverwrite] = {
+            guild.default_role: discord.PermissionOverwrite(view_channel=False),
+            member: discord.PermissionOverwrite(view_channel=True, send_messages=True, attach_files=True),
+        }
+        for staff in ("Admin", "Moderator"):
+            r = discord.utils.get(guild.roles, name=staff)
+            if r:
+                overwrites[r] = discord.PermissionOverwrite(view_channel=True, send_messages=True)
+        ch = await guild.create_text_channel(name=channel_name, category=cat, overwrites=overwrites)
+        embed = discord.Embed(
+            title="Support Ticket Opened",
+            description=f"Hey {member.mention}! Drop your question or issue here and staff will help you out.",
+            color=discord.Color.orange(),
+        )
+        await ch.send(content=member.mention, embed=embed, view=TicketCloseView())
+        await interaction.followup.send(f"Created your ticket: {ch.mention}", ephemeral=True)
+
+
+# ---------------- BOT CLIENT ---------------- #
+
+
+class MsArcClient(discord.Client):
+    def __init__(self, intents: discord.Intents) -> None:
+        super().__init__(intents=intents)
+        self.tree = app_commands.CommandTree(self)
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        self.ai_client = genai.Client(api_key=api_key) if (genai and api_key) else None
+
+    async def setup_hook(self) -> None:
+        self.add_view(GetStartedView())
+        self.add_view(SquadSelectView())
+        self.add_view(TicketCreateView())
+        self.add_view(TicketCloseView())
+        self.add_view(ColorSelectView())
+
+    async def on_ready(self) -> None:
+        print(f"Ms. Arc is online as {self.user}")
+        guild_id_raw = os.getenv("DISCORD_GUILD_ID", "")
+        if guild_id_raw.isdigit():
+            guild = self.get_guild(int(guild_id_raw))
+            if guild:
+                self.tree.copy_global_to(guild=guild)
+                await self.tree.sync(guild=guild)
+                await ensure_all_panels(guild, self.user)
+                await ensure_bot_tags(guild, self.user)
+
+    async def on_member_join(self, member: discord.Member) -> None:
+        if member.bot:
+            if self.user and member.id != self.user.id:
+                bot_role = discord.utils.get(member.guild.roles, name="Bot")
+                if bot_role and bot_role not in member.roles:
+                    await member.add_roles(bot_role, reason="Auto-tag bot (excluding Ms. Arc)")
+            return
+
+        ch = discord.utils.get(member.guild.text_channels, name="arrival-and-departure")
+        if ch:
+            embed = discord.Embed(
+                title="✨ Someone new just landed in ZYRON!",
+                description=f"Hey {member.mention}! Welcome to **ZYRON** 👋 Head to `#get-started` to unlock the server.",
+                color=discord.Color.green(),
+            )
+            embed.set_thumbnail(url=member.display_avatar.url)
+            embed.set_footer(text=f"Member #{member.guild.member_count}")
+            await ch.send(embed=embed)
+
+    async def on_member_remove(self, member: discord.Member) -> None:
+        if member.bot:
+            return
+        ch = discord.utils.get(member.guild.text_channels, name="arrival-and-departure")
+        if ch:
+            embed = discord.Embed(
+                title="👋 Departure",
+                description=f"**{member}** just left **ZYRON**. Hope to see you around!",
+                color=discord.Color.dark_grey(),
+            )
+            embed.set_footer(text=f"Members remaining: {member.guild.member_count}")
+            await ch.send(embed=embed)
+
+    async def on_message(self, message: discord.Message) -> None:
+        if message.author.bot or not message.guild or not isinstance(message.channel, discord.TextChannel):
+            return
+
+        ch_name = message.channel.name
+
+        # 1. Suggestions auto-reactions
+        if ch_name == "suggestions":
+            for emoji in ("👍", "👎"):
+                try:
+                    await message.add_reaction(emoji)
+                except discord.HTTPException:
+                    pass
+            return
+
+        # 2. Dedicated Counting channel
+        if ch_name == "counting" or ch_name.endswith("・counting"):
+            await handle_counting(message)
+            return
+
+        # 3. #general AI chat, reactions & replies
+        if ch_name == "general":
+            await handle_general_chat(self, message)
+
+    async def on_interaction(self, interaction: discord.Interaction) -> None:
+        if interaction.type != discord.InteractionType.component or not interaction.data:
+            return
+        custom_id = interaction.data.get("custom_id", "")
+        if custom_id.startswith("arc_req:"):
+            await handle_request_decision(interaction, custom_id)
+
+
+async def handle_counting(message: discord.Message) -> None:
+    """Enforce sequential counting in #🔢・counting."""
+    content = message.content.strip()
+    if not content.isdigit():
+        return
+
+    num = int(content)
+    state = load_json(COUNTING_FILE, {"count": 0, "last_user_id": None})
+    expected = state["count"] + 1
+
+    if message.author.id == state.get("last_user_id"):
+        await message.add_reaction("❌")
+        save_json(COUNTING_FILE, {"count": 0, "last_user_id": None})
+        await message.reply(f"Arre {message.author.mention}, you can't count twice in a row! 😅 Streak reset to **0** — next is **1**.")
+        return
+
+    if num == expected:
+        save_json(COUNTING_FILE, {"count": num, "last_user_id": message.author.id})
+        emoji = "🎉" if num % 100 == 0 else ("🔥" if num % 10 == 0 else "✅")
+        await message.add_reaction(emoji)
+    else:
+        await message.add_reaction("❌")
+        save_json(COUNTING_FILE, {"count": 0, "last_user_id": None})
+        await message.reply(f"Oops {message.author.mention}! Expected **{expected}**, not **{num}** 👀 Back to **0** — next is **1**!")
+
+
+async def handle_general_chat(client: MsArcClient, message: discord.Message) -> None:
+    """React occasionally and reply as Ms. Arc when mentioned or replied to in #general."""
+    if random.random() < 0.15:
+        try:
+            await message.add_reaction(random.choice(("✨", "💻", "🔥", "👀", "💙")))
+        except discord.HTTPException:
+            pass
+
+    mentioned = client.user is not None and client.user in message.mentions
+    replied_to_bot = (
+        message.reference is not None
+        and isinstance(message.reference.resolved, discord.Message)
+        and client.user is not None
+        and message.reference.resolved.author.id == client.user.id
+    )
+
+    GENERAL_HISTORY.append(f"{message.author.display_name}: {message.content}")
+
+    if not (mentioned or replied_to_bot):
+        return
+
+    if client.ai_client is None:
+        await message.reply(
+            random.choice((
+                f"Hey {message.author.display_name}! ✨ Viraj hasn't plugged in my `GEMINI_API_KEY` yet, so I'm running on pure vibes right now 😄",
+                f"Ooh {message.author.display_name}, you pinged me? 👀 Once my `GEMINI_API_KEY` is in `.env`, I'll chat properly!",
+            ))
+        )
+        return
+
+    prompt = (
+        "Recent #general chat:\n"
+        + "\n".join(GENERAL_HISTORY)
+        + f"\n\nReply directly to {message.author.display_name}'s latest message as Ms. Arc."
+    )
+    try:
+        resp = await asyncio.to_thread(
+            client.ai_client.models.generate_content,
+            model="gemini-2.5-flash",
+            contents=prompt,
+            config={"system_instruction": MS_ARC_SYSTEM_PROMPT},
+        )
+        reply_text = (resp.text or "").strip()[:1900]
+        if reply_text:
+            await message.reply(reply_text)
+    except Exception as exc:
+        print(f"AI chat error: {exc}", file=sys.stderr)
+
+
+async def ensure_panel(
+    channel: discord.TextChannel | None,
+    bot_user: discord.ClientUser,
+    title: str,
+    embed: discord.Embed,
+    view: discord.ui.View,
+) -> None:
+    if channel is None:
+        return
+    async for msg in channel.history(limit=20):
+        if msg.author.id == bot_user.id and msg.embeds and msg.embeds[0].title == title:
+            return
+    await channel.send(embed=embed, view=view)
+    print(f"Posted panel '{title}' in #{channel.name}")
+
+
+async def ensure_all_panels(guild: discord.Guild, bot_user: discord.ClientUser | None) -> None:
+    if bot_user is None:
+        return
+    await ensure_panel(
+        discord.utils.get(guild.text_channels, name="get-started"),
+        bot_user,
+        GET_STARTED_TITLE,
+        discord.Embed(
+            title=GET_STARTED_TITLE,
+            description=(
+                "Hey! I'm **Ms. Arc** ✨\n\n"
+                "Click **Start Onboarding** below to answer a few quick questions, pick your channels & color, "
+                "and unlock **ZYRON**! *(Everything stays private until you finish.)*"
+            ),
+            color=discord.Color.teal(),
+        ),
+        GetStartedView(),
+    )
+    await ensure_panel(
+        discord.utils.get(guild.text_channels, name="get-roles"),
+        bot_user,
+        ROLES_PANEL_TITLE,
+        discord.Embed(
+            title=ROLES_PANEL_TITLE,
+            description="Already onboarded and want to join or switch a **ZYRON** team? Pick one below!",
+            color=discord.Color.blurple(),
+        ),
+        SquadSelectView(),
+    )
+    await ensure_panel(
+        discord.utils.get(guild.text_channels, name="tickets"),
+        bot_user,
+        TICKET_PANEL_TITLE,
+        discord.Embed(
+            title=TICKET_PANEL_TITLE,
+            description="Need help from staff? Click **Create Ticket** to open a private channel.",
+            color=discord.Color.orange(),
+        ),
+        TicketCreateView(),
+    )
+    await ensure_panel(
+        find_channel_by_suffix(guild, "pf-color"),
+        bot_user,
+        COLOR_PANEL_TITLE,
+        discord.Embed(
+            title=COLOR_PANEL_TITLE,
+            description="Pick a color role below to customize your name color in **ZYRON**.",
+            color=discord.Color.magenta(),
+        ),
+        ColorSelectView(),
+    )
+
+
+async def ensure_bot_tags(guild: discord.Guild, bot_user: discord.ClientUser | None) -> None:
+    if bot_user is None:
+        return
+    bot_role = discord.utils.get(guild.roles, name="Bot")
+    if bot_role is None:
+        return
+    for m in guild.members:
+        if not m.bot:
+            continue
+        if m.id == bot_user.id:
+            if bot_role in m.roles:
+                await m.remove_roles(bot_role, reason="Exclude Ms. Arc from Bot tag")
+        elif bot_role not in m.roles:
+            await m.add_roles(bot_role, reason="Auto-tag bot (excluding Ms. Arc)")
+
+
+async def handle_request_decision(interaction: discord.Interaction, custom_id: str) -> None:
+    if not interaction.guild or not isinstance(interaction.user, discord.Member):
+        return
+    parts = custom_id.split(":")
+    if len(parts) != 4:
+        return
+    _, action, target_id_raw, slug = parts
+    if not target_id_raw.isdigit() or slug not in SQUAD_BY_SLUG:
+        return
+
+    guild = interaction.guild
+    reviewer = interaction.user
+    squad_name, _ = SQUAD_BY_SLUG[slug]
+    squad_role = discord.utils.get(guild.roles, name=squad_name)
+    if squad_role is None:
+        await interaction.response.send_message(f"Role **{squad_name}** not found.", ephemeral=True)
+        return
+    if not can_review(reviewer, squad_role):
+        await interaction.response.send_message(
+            f"Only an **@Admin** or a **@Team Leader** of **{squad_name}** can review this.",
+            ephemeral=True,
+        )
+        return
+
+    await interaction.response.defer(ephemeral=True)
+    target_id = int(target_id_raw)
+    try:
+        target_member = guild.get_member(target_id) or await guild.fetch_member(target_id)
+    except discord.NotFound:
+        target_member = None
+
+    embed = interaction.message.embeds[0] if interaction.message and interaction.message.embeds else discord.Embed()
+    general_ch = discord.utils.get(guild.text_channels, name="general")
+
+    if target_member is None:
+        embed.color = discord.Color.dark_grey()
+        if embed.fields:
+            embed.set_field_at(len(embed.fields) - 1, name="Status", value="Cancelled (member left)", inline=False)
+        if interaction.message:
+            await interaction.message.edit(embed=embed, view=build_request_buttons(target_id, slug, disabled=True))
+        await interaction.followup.send("Member left the server.", ephemeral=True)
+        return
+
+    if action == "approve":
+        old_squads = [r for r in target_member.roles if r.name in SQUAD_NAMES and r.id != squad_role.id]
+        if old_squads:
+            await target_member.remove_roles(*old_squads, reason=f"Switched team to {squad_name}")
+        await target_member.add_roles(squad_role, reason=f"Approved by {reviewer}")
+        embed.color = discord.Color.green()
+        status_text = f"Approved by {reviewer.mention}"
+        notify_text = f"🎉 {target_member.mention}, you've been accepted into **{squad_name}**! Welcome to the squad ✨"
+    else:
+        embed.color = discord.Color.red()
+        status_text = f"Denied by {reviewer.mention}"
+        notify_text = f"Hey {target_member.mention}, your application for **{squad_name}** wasn't approved this time — feel free to chill or apply later!"
+
+    if embed.fields:
+        embed.set_field_at(len(embed.fields) - 1, name="Status", value=status_text, inline=False)
+    if interaction.message:
+        await interaction.message.edit(embed=embed, view=build_request_buttons(target_id, slug, disabled=True))
+
+    pending = load_json(PENDING_FILE, {})
+    if str(target_id) in pending and interaction.message and pending[str(target_id)].get("message_id") == interaction.message.id:
+        del pending[str(target_id)]
+        save_json(PENDING_FILE, pending)
+
+    if general_ch:
+        await general_ch.send(notify_text)
+    await interaction.followup.send(f"Request {action}d for {target_member.mention}.", ephemeral=True)
+
+
+def register_commands(client: MsArcClient) -> None:
+    @client.tree.command(name="post-panels", description="Post any missing Ms. Arc panels.")
+    @app_commands.checks.has_permissions(administrator=True)
+    async def post_panels(interaction: discord.Interaction) -> None:
+        if interaction.guild:
+            await ensure_all_panels(interaction.guild, client.user)
+            await interaction.response.send_message("Checked and posted any missing panels.", ephemeral=True)
+
+    @client.tree.command(name="remind-event", description="Send an event/hackathon reminder to #announcements.")
+    @app_commands.describe(title="Event or hackathon title", details="Date, time, and details", ping_everyone="Ping @everyone instead of @Announcement Pings")
+    async def remind_event(
+        interaction: discord.Interaction,
+        title: str,
+        details: str,
+        ping_everyone: bool = False,
+    ) -> None:
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return
+        if not (interaction.user.guild_permissions.administrator or any(r.name in ("Admin", "Moderator", "Team Leader") for r in interaction.user.roles)):
+            await interaction.response.send_message("Only Staff or Team Leaders can post event reminders.", ephemeral=True)
+            return
+        ann_ch = discord.utils.get(interaction.guild.text_channels, name="announcements")
+        if ann_ch is None:
+            await interaction.response.send_message("`#announcements` channel not found.", ephemeral=True)
+            return
+        ping_role = discord.utils.get(interaction.guild.roles, name="Announcement Pings")
+        ping_str = "@everyone" if ping_everyone else (ping_role.mention if ping_role else "")
+        embed = discord.Embed(
+            title=f"📢 Reminder: {title}",
+            description=details,
+            color=discord.Color.gold(),
+        )
+        embed.set_footer(text=f"Posted by {interaction.user.display_name} via Ms. Arc")
+        await ann_ch.send(content=ping_str, embed=embed)
+        await interaction.response.send_message(f"Reminder posted in {ann_ch.mention}!", ephemeral=True)
+
+
+def main() -> None:
+    load_dotenv_file()
+    token = os.getenv("DISCORD_BOT_TOKEN")
+    if not token:
+        print("Error: DISCORD_BOT_TOKEN not set in .env or environment.", file=sys.stderr)
+        sys.exit(1)
+
+    intents = discord.Intents.default()
+    intents.members = True
+    intents.message_content = True
+    client = MsArcClient(intents=intents)
+    register_commands(client)
+    try:
+        client.run(token)
+    except discord.PrivilegedIntentsRequired:
+        print(
+            "Warning: Privileged Intents (Members / Message Content) are not enabled in Discord Developer Portal; "
+            "starting Ms. Arc with default intents.",
+            file=sys.stderr,
+        )
+        fallback = MsArcClient(intents=discord.Intents.default())
+        register_commands(fallback)
+        fallback.run(token)
+
+
+if __name__ == "__main__":
+    main()
