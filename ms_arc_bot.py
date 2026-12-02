@@ -20,6 +20,7 @@ from ms_arc_config import (
     COLOR_BY_SLUG,
     COLOR_NAMES,
     COLOR_ROLES,
+    COUNTING_CHANNEL_ID,
     OPT_IN_BY_SLUG,
     OPT_IN_ROLES,
     SQUAD_BY_SLUG,
@@ -768,8 +769,8 @@ class MsArcClient(discord.Client):
                 logger.warning("Could not create suggestion thread: %s", exc)
             return
 
-        # 2. Dedicated Counting channel
-        if ch_name == "counting" or ch_name.endswith("・counting"):
+        # 2. Dedicated Counting channel (locked to COUNTING_CHANNEL_ID)
+        if message.channel.id == COUNTING_CHANNEL_ID:
             await handle_counting(message)
             return
 
