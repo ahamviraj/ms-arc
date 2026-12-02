@@ -159,6 +159,9 @@ def make_member_overwrites(
     ovs[roles["Member"]] = discord.PermissionOverwrite(
         view_channel=True,
         send_messages=member_can_send,
+        send_messages_in_threads=member_can_send,
+        create_public_threads=member_can_send,
+        create_private_threads=member_can_send,
         add_reactions=True,
         connect=True,
         speak=True,
@@ -243,7 +246,12 @@ async def apply_server_setup(guild: discord.Guild) -> None:
         roles["Moderator"]: discord.PermissionOverwrite(view_channel=True, send_messages=True),
     }
     get_started_ovs = {
-        everyone: discord.PermissionOverwrite(view_channel=True, send_messages=False, add_reactions=False),
+        everyone: discord.PermissionOverwrite(
+            view_channel=True,
+            send_messages=False,
+            send_messages_in_threads=False,
+            add_reactions=True,
+        ),
         roles["Member"]: discord.PermissionOverwrite(view_channel=False),
         roles["Admin"]: discord.PermissionOverwrite(view_channel=True, send_messages=True),
         roles["Moderator"]: discord.PermissionOverwrite(view_channel=True, send_messages=True),
@@ -256,7 +264,7 @@ async def apply_server_setup(guild: discord.Guild) -> None:
         "Official ZYRON announcements, events & hackathons.",
     )
     await ensure_text_channel(
-        guild, info_cat, "upcoming-events", make_member_overwrites(everyone, roles, member_can_send=True),
+        guild, info_cat, "upcoming-events", make_member_overwrites(everyone, roles, member_can_send=False),
         "Upcoming ZYRON events and hackathons.",
     )
     await ensure_text_channel(
