@@ -53,6 +53,7 @@ PENDING_FILE = BASE_DIR / "pending_requests.json"
 COUNTING_FILE = BASE_DIR / "counting_state.json"
 RULES_FILE = BASE_DIR / "rules_accepted.json"
 LEVELS_FILE = BASE_DIR / "levels.json"
+STATUS_FILE = BASE_DIR / "status_state.json"
 LOG_FILE = BASE_DIR / "ms_arc.log"
 
 logging.basicConfig(
@@ -86,6 +87,19 @@ MS_ARC_SYSTEM_PROMPT = (
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 ALLOWED_CHAT_CHANNELS = {GENERAL_CHANNEL_ID, STAFF_CHAT_CHANNEL_ID}
+
+STATUS_POOL: list[tuple[discord.ActivityType, str]] = [
+    (discord.ActivityType.playing, "with Python & broken code 💻"),
+    (discord.ActivityType.watching, "ZYRON vibe in #general 👀"),
+    (discord.ActivityType.listening, "chai & lo-fi beats ☕🎵"),
+    (discord.ActivityType.playing, "counting games — don't mess up 🔢"),
+    (discord.ActivityType.watching, "memes & GIFs roll in 😂"),
+    (discord.ActivityType.competing, "in a 3 AM hackathon 🚀"),
+    (discord.ActivityType.listening, "your late-night VC drama 🎙️"),
+    (discord.ActivityType.watching, "Viraj ship another commit ✨"),
+    (discord.ActivityType.playing, "Valorant (carry me pls) 🎮"),
+    (discord.ActivityType.watching, "#deadchat like a hawk 🦉"),
+]
 
 # In-memory onboarding draft state & chat tracking
 ONBOARDING_DRAFTS: dict[int, dict] = {}
@@ -706,6 +720,22 @@ class MsArcClient(discord.Client):
             self.voice_xp_loop.start()
         if not self.deadchat_loop.is_running():
             self.deadchat_loop.start()
+        if not self.status_rotation_loop.is_running():
+            self.status_rotation_loop.start()
+
+    @tasks.loop(hours=6)
+    async def status_rotation_loop(self) -> None:
+        state = load_json(STATUS_FILE, {"index": -1, "next_change_at": 0.0})
+        now = time.time()
+        idx = state.get("index", -1)
+        if not isinstance(idx, int) or idx < 0 or idx >= len(STATUS_POOL) or now >= state.get("next_change_at", 0.0):
+            choices = [i for i in range(len(STATUS_POOL)) if i != idx]
+            idx = random.choice(choices)
+            next_change = now + random.uniform(2 * 86400, 3 * 86400)
+            save_json(STATUS_FILE, {"index": idx, "next_change_at": next_change})
+        act_type, act_name = STATUS_POOL[idx]
+        await self.change_presence(activity=discord.Activity(type=act_type, name=act_name))
+        logger.info("Set status [%d]: %s %s", idx, act_type.name, act_name)
 
     @tasks.loop(minutes=1)
     async def voice_xp_loop(self) -> None:
