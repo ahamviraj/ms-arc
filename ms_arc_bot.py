@@ -718,8 +718,6 @@ class MsArcClient(discord.Client):
                 await ensure_bot_tags(guild, self.user)
         if not self.voice_xp_loop.is_running():
             self.voice_xp_loop.start()
-        if not self.deadchat_loop.is_running():
-            self.deadchat_loop.start()
         if not self.status_rotation_loop.is_running():
             self.status_rotation_loop.start()
 
@@ -747,40 +745,6 @@ class MsArcClient(discord.Client):
                     if member.bot or (member.voice and member.voice.self_deaf):
                         continue
                     await award_xp(guild, member, 15, "voice")
-
-    @tasks.loop(minutes=15)
-    async def deadchat_loop(self) -> None:
-        if self.ai_client is None:
-            return
-        now = time.monotonic()
-        # Trigger if #general has been quiet for 2+ hours and not pinged in last 3 hours
-        if now - self.last_general_msg < 7200 or now - self.last_deadchat_ping < 10800:
-            return
-        if random.random() > 0.5:
-            return
-        channel = self.get_channel(GENERAL_CHANNEL_ID)
-        if not isinstance(channel, discord.TextChannel):
-            return
-        deadchat_role = discord.utils.get(channel.guild.roles, name=DEADCHAT_ROLE)
-        ping = deadchat_role.mention if deadchat_role else ""
-        try:
-            resp = await asyncio.to_thread(
-                self.ai_client.models.generate_content,
-                model=GEMINI_MODEL,
-                contents=(
-                    "Chat has been dead for hours! Tell one short, hilarious, relatable tech/coding/gaming joke "
-                    "in natural Hinglish/English with emojis to wake everyone up."
-                ),
-                config={"system_instruction": MS_ARC_SYSTEM_PROMPT},
-            )
-            joke = (resp.text or "").strip()[:1800]
-            if joke:
-                await channel.send(f"{ping} {joke}".strip())
-                self.last_deadchat_ping = now
-                self.last_general_msg = now
-                logger.info("Sent @deadchat techy joke in #%s", channel.name)
-        except Exception as exc:
-            logger.warning("Deadchat joke error: %s", exc)
 
     async def on_member_join(self, member: discord.Member) -> None:
         if member.bot:
