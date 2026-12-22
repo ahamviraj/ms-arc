@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZYRON — Manual Onboarding &amp; Application Form</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131823;
+      --card-border: #232b3b;
+      --text: #e8eef9;
+      --muted: #93a1ba;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --input-bg: #0e131d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.08), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 64px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff, #7dd3fc, #fcd34d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .req { color: var(--gold); }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    textarea { resize: vertical; min-height: 78px; }
+
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      user-select: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .chip input { margin: 0; accent-color: var(--accent); }
+    .chip:has(input:checked) {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .hidden { display: none; }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .output-box {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      font-size: 13px;
+      color: var(--success);
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">ZYRON Community • Manual Onboarding</div>
+      <h1>ZYRON Member &amp; Squad Application</h1>
+      <p class="subtitle">Fill out this form to generate your manual onboarding card &amp; team application for staff.</p>
+    </div>
+
+    <form id="onboardingForm">
+      <!-- Step 1: Basic Info -->
+      <div class="card">
+        <h2 class="section-title">1. Basic Info</h2>
+        <div class="grid">
+          <div>
+            <label for="discord">Discord Username</label>
+            <input type="text" id="discord" placeholder="e.g. @ahamviraj" />
+          </div>
+          <div>
+            <label for="name">Full Name <span class="req">*</span></label>
+            <input type="text" id="name" required placeholder="e.g. Aarav Sharma" />
+          </div>
+          <div>
+            <label for="age">Age <span class="req">*</span></label>
+            <input type="number" id="age" min="13" max="99" required placeholder="e.g. 19" />
+          </div>
+          <div>
+            <label for="city">City <span class="req">*</span></label>
+            <input type="text" id="city" required placeholder="e.g. Bengaluru" />
+          </div>
+          <div class="full">
+            <label for="college">College / School <span class="req">*</span></label>
+            <input type="text" id="college" required placeholder="e.g. IIIT / DPS" />
+          </div>
+          <div class="full">
+            <label for="note">Short Description / Note <span class="req">*</span></label>
+            <textarea id="note" required placeholder="Tell ZYRON a little about yourself!"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Academics & Hobbies -->
+      <div class="card">
+        <h2 class="section-title">2. Academics &amp; Hobbies</h2>
+        <div class="grid">
+          <div>
+            <label for="course">Class / Course <span class="req">*</span></label>
+            <input type="text" id="course" required placeholder="e.g. B.Tech CSE / 12th" />
+          </div>
+          <div>
+            <label for="stream">Year / Stream <span class="req">*</span></label>
+            <input type="text" id="stream" required placeholder="e.g. 2nd Year / PCM" />
+          </div>
+          <div class="full">
+            <label for="hobbies">Hobbies <span class="req">*</span></label>
+            <input type="text" id="hobbies" required placeholder="e.g. Coding, Valorant, Anime, Music" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Profile & Channels -->
+      <div class="card">
+        <h2 class="section-title">3. Track, Profile Color &amp; Channels</h2>
+        <div class="grid">
+          <div class="full">
+            <label>Track <span class="req">*</span></label>
+            <div class="choice-group">
+              <label class="chip"><input type="radio" name="track" value="Tech" required /> 💻 Tech</label>
+              <label class="chip"><input type="radio" name="track" value="Non-Tech" /> 🎨 Non-Tech</label>
+            </div>
+          </div>
+
+          <div class="full">
+            <label>Profile Color <span class="req">*</span></label>
+            <div class="choice-group">
+              <label class="chip"><input type="radio" name="color" value="Crimson Red" required /><span class="color-dot" style="background:#e74c3c"></span> Crimson Red</label>
+              <label class="chip"><input type="radio" name="color" value="Electric Blue" /><span class="color-dot" style="background:#3498db"></span> Electric Blue</label>
+              <label class="chip"><input type="radio" name="color" value="Royal Purple" /><span class="color-dot" style="background:#9b59b6"></span> Royal Purple</label>
+              <label class="chip"><input type="radio" name="color" value="Solar Gold" /><span class="color-dot" style="background:#f1c40f"></span> Solar Gold</label>
+              <label class="chip"><input type="radio" name="color" value="Cyber Cyan" /><span class="color-dot" style="background:#1abc9c"></span> Cyber Cyan</label>
+              <label class="chip"><input type="radio" name="color" value="Neon Pink" /><span class="color-dot" style="background:#e91e63"></span> Neon Pink</label>
+              <label class="chip"><input type="radio" name="color" value="Emerald Green" /><span class="color-dot" style="background:#2ecc71"></span> Emerald Green</label>
+            </div>
+          </div>
+
+          <div class="full">
+            <label>Optional Channels &amp; Pings</label>
+            <div class="choice-group">
+              <label class="chip"><input type="checkbox" name="optin" value="Fun & Games" /> 🎮 Fun &amp; Games</label>
+              <label class="chip"><input type="checkbox" name="optin" value="Music & Stream" /> 🎵 Music &amp; Stream</label>
+              <label class="chip"><input type="checkbox" name="optin" value="Announcement Pings" /> 🔔 Announcement Pings</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Team Selection -->
+      <div class="card">
+        <h2 class="section-title">4. Squad / Team Selection</h2>
+        <div class="grid">
+          <div class="full">
+            <label for="team">Which team do you want to join? <span class="req">*</span></label>
+            <select id="team" required>
+              <option value="">-- Select a Squad or Chill --</option>
+              <option value="Zyron Arc">Zyron Arc</option>
+              <option value="Zyron Astra">Zyron Astra</option>
+              <option value="Zyron X">Zyron X</option>
+              <option value="Zyron Nexus">Zyron Nexus</option>
+              <option value="Nothing — just chill">😎 Nothing — just chill (skip team application)</option>
+            </select>
+          </div>
+
+          <div id="teamFields" class="full grid hidden" style="margin-top: 4px;">
+            <div class="full">
+              <label for="whyJoin">Why do you wanna join this team? <span class="req">*</span></label>
+              <textarea id="whyJoin" placeholder="Share your motivation..."></textarea>
+            </div>
+            <div class="full">
+              <label for="teamJob">What job/role can you do for the team? <span class="req">*</span></label>
+              <textarea id="teamJob" placeholder="e.g. Frontend dev, IGL, Video editor, Design, Management"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Generate Onboarding Application</button>
+        <button type="reset" class="btn-secondary">Reset Form</button>
+      </div>
+    </form>
+
+    <!-- Generated Output -->
+    <div id="resultCard" class="card hidden" style="margin-top: 24px;">
+      <h2 class="section-title">✅ Ready to Send to ZYRON Staff</h2>
+      <div id="outputText" class="output-box"></div>
+      <div class="actions">
+        <button type="button" id="copyBtn" class="btn-success">📋 Copy Application</button>
+        <button type="button" id="downloadBtn" class="btn-secondary">⬇️ Download JSON</button>
+        <span id="copyToast" class="toast hidden">Copied!</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("onboardingForm");
+    const teamSelect = document.getElementById("team");
+    const teamFields = document.getElementById("teamFields");
+    const whyJoin = document.getElementById("whyJoin");
+    const teamJob = document.getElementById("teamJob");
+    const resultCard = document.getElementById("resultCard");
+    const outputText = document.getElementById("outputText");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const copyToast = document.getElementById("copyToast");
+
+    let latestPayload = null;
+
+    function toggleTeamFields() {
+      const val = teamSelect.value;
+      const isSquad = val && !val.startsWith("Nothing");
+      teamFields.classList.toggle("hidden", !isSquad);
+      whyJoin.required = isSquad;
+      teamJob.required = isSquad;
+    }
+
+    teamSelect.addEventListener("change", toggleTeamFields);
+    form.addEventListener("reset", () => {
+      setTimeout(() => {
+        toggleTeamFields();
+        resultCard.classList.add("hidden");
+      }, 0);
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const track = form.querySelector('input[name="track"]:checked')?.value || "";
+      const color = form.querySelector('input[name="color"]:checked')?.value || "";
+      const optins = Array.from(form.querySelectorAll('input[name="optin"]:checked')).map((el) => el.value);
+      const team = teamSelect.value;
+      const isSquad = team && !team.startsWith("Nothing");
+
+      latestPayload = {
+        discord: document.getElementById("discord").value.trim() || "Not provided",
+        name: document.getElementById("name").value.trim(),
+        age: document.getElementById("age").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        college: document.getElementById("college").value.trim(),
+        course: document.getElementById("course").value.trim(),
+        stream: document.getElementById("stream").value.trim(),
+        hobbies: document.getElementById("hobbies").value.trim(),
+        note: document.getElementById("note").value.trim(),
+        track,
+        color,
+        channels: optins.length ? optins : ["Core channels only"],
+        team,
+        why_join: isSquad ? whyJoin.value.trim() : null,
+        team_job: isSquad ? teamJob.value.trim() : null,
+      };
+
+      const lines = [
+        "**ZYRON Manual Onboarding Application**",
+        `• **Discord:** ${latestPayload.discord}`,
+        `• **Name:** ${latestPayload.name} (${latestPayload.age}, ${latestPayload.city})`,
+        `• **Academics:** ${latestPayload.college} — ${latestPayload.course} (${latestPayload.stream})`,
+        `• **Track:** ${latestPayload.track}`,
+        `• **Profile Color:** ${latestPayload.color}`,
+        `• **Channels:** ${latestPayload.channels.join(", ")}`,
+        `• **Hobbies:** ${latestPayload.hobbies}`,
+        `• **Note:** ${latestPayload.note}`,
+        `• **Team Choice:** ${latestPayload.team}`,
+      ];
+
+      if (isSquad) {
+        lines.push(`• **Why Join:** ${latestPayload.why_join}`);
+        lines.push(`• **Job / Role Offered:** ${latestPayload.team_job}`);
+      }
+
+      outputText.textContent = lines.join("\n");
+      resultCard.classList.remove("hidden");
+      resultCard.scrollIntoView({ behavior: "smooth" });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(outputText.textContent);
+      copyToast.classList.remove("hidden");
+      setTimeout(() => copyToast.classList.add("hidden"), 2000);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!latestPayload) return;
+      const blob = new Blob([JSON.stringify(latestPayload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `zyron-onboarding-${(latestPayload.name || "member").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>
