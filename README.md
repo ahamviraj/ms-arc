@@ -2,6 +2,8 @@
 
 Discord bot for **ZYRON**, made by **Viraj** (`@ahamviraj`).
 
+- **Manual Onboarding Form (GitHub Pages):** https://ahamviraj.github.io/ms-arc/
+
 ## Bot Description (327 / 400 chars)
 > Meet Ms. Arc — your techy, friendly & slightly flirty Indian teen AI companion for ZYRON, made by Viraj! She chats in #general, welcomes & bids farewell to members, runs counting games, handles support tickets, guides #get-started onboarding, reacts/replies to messages, and reminds everyone about upcoming events & hackathons.
 
