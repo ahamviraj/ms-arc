@@ -1306,6 +1306,30 @@ def register_commands(client: MsArcClient) -> None:
         embed = discord.Embed(title="🏆 ZYRON Activity Leaderboard", description="\n".join(lines), color=discord.Color.gold())
         await interaction.response.send_message(embed=embed)
 
+    @client.tree.command(name="server-avatar", description="Fetch and display the server's avatar/icon in chat.")
+    async def server_avatar(interaction: discord.Interaction) -> None:
+        if not interaction.guild:
+            return
+        icon = interaction.guild.icon
+        if icon is None:
+            await interaction.response.send_message("This server doesn't have an avatar/icon set yet!", ephemeral=True)
+            return
+        links = [
+            f"[PNG]({icon.with_format('png').with_size(1024).url})",
+            f"[JPG]({icon.with_format('jpg').with_size(1024).url})",
+            f"[WEBP]({icon.with_format('webp').with_size(1024).url})",
+        ]
+        if icon.is_animated():
+            links.append(f"[GIF]({icon.with_format('gif').with_size(1024).url})")
+        embed = discord.Embed(
+            title=f"🖼️ {interaction.guild.name} — Server Avatar",
+            description=" • ".join(links),
+            color=discord.Color.blurple(),
+        )
+        embed.set_image(url=icon.with_size(1024).url)
+        embed.set_footer(text=f"Requested by {interaction.user.display_name}")
+        await interaction.response.send_message(embed=embed)
+
 
 def main() -> None:
     load_dotenv_file()
