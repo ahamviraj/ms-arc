@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>zyron@ms-arc:~/onboard — Terminal Application</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070910;
+      --term: #0d111a;
+      --term-bar: #151b28;
+      --line: #232c40;
+      --text: #e2e8f0;
+      --mute: #7c8aa5;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --green: #34d399;
+      --gold: #fbbf24;
+      --red: #fb7185;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(167, 139, 250, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(56, 189, 248, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font: 400 14px/1.65 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 28px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .terminal {
+      width: 100%;
+      max-width: 780px;
+      background: rgba(13, 17, 26, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      overflow: hidden;
+      animation: termIn .4s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    @keyframes termIn {
+      from { opacity: 0; transform: translateY(14px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes lineIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--term-bar);
+      border-bottom: 1px solid var(--line);
+      user-select: none;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #ff5f56; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #27c93f; }
+
+    .title {
+      margin: 0 auto;
+      font-size: 12.5px;
+      color: var(--mute);
+      letter-spacing: 0.02em;
+    }
+
+    .alt-link {
+      font-size: 12px;
+      color: var(--cyan);
+      text-decoration: none;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 9px;
+      border-radius: 6px;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .alt-link:hover { background: rgba(56, 189, 248, 0.12); border-color: var(--cyan); }
+
+    .screen {
+      padding: 20px 22px 24px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .banner-line {
+      color: var(--mute);
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+    }
+
+    .banner-line b { color: var(--violet); }
+    .banner-line .ok { color: var(--green); }
+
+    .log {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .entry {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13.5px;
+      animation: lineIn .22s cubic-bezier(.22, 1, .36, 1) both;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: background .15s ease;
+    }
+    .entry:hover { background: rgba(255, 255, 255, 0.04); }
+    .entry .tick { color: var(--green); flex: none; }
+    .entry .key { color: var(--mute); flex: none; }
+    .entry .val { color: var(--text); word-break: break-word; }
+    .entry .edit-hint { margin-left: auto; font-size: 11px; color: var(--mute); opacity: 0; transition: opacity .15s; }
+    .entry:hover .edit-hint { opacity: 1; }
+
+    .prompt-box {
+      margin-top: 4px;
+      padding: 14px 16px;
+      background: rgba(21, 27, 40, 0.65);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      animation: lineIn .25s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .prompt-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .prompt-label .arrow { color: var(--cyan); }
+    .prompt-label .opt { color: var(--mute); font-weight: 400; font-size: 12px; }
+    .cursor { display: inline-block; width: 8px; height: 15px; background: var(--cyan); animation: blink 1s steps(1) infinite; vertical-align: middle; margin-left: 2px; }
+
+    .cli-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #090c13;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .cli-input-row:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .cli-prefix { color: var(--green); font-weight: 700; user-select: none; }
+
+    input, textarea {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font: 400 14px/1.5 "JetBrains Mono", monospace;
+      outline: none;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: #090c13;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--c, var(--cyan));
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      transition: transform .16s cubic-bezier(.22, 1, .36, 1), border-color .16s ease, background .16s ease;
+    }
+    .opt-btn:hover { transform: translateY(-1px); border-color: var(--c, var(--cyan)); background: rgba(56, 189, 248, 0.08); }
+    .opt-btn b { display: block; color: var(--c, var(--cyan)); font-size: 13.5px; }
+    .opt-btn span { display: block; color: var(--mute); font-size: 12px; margin-top: 2px; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--term-bar);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font: 600 13px "JetBrains Mono", monospace;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .2s ease, background .2s ease, opacity .2s ease;
+    }
+    .btn:not(:disabled):hover { transform: translateY(-1px); border-color: var(--cyan); }
+    .btn:not(:disabled):active { transform: scale(.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn.primary { background: var(--cyan); border-color: var(--cyan); color: #070910; }
+    .btn.submit { background: var(--green); border-color: var(--green); color: #052e16; }
+
+    .err { color: var(--red); font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+
+    .summary-card {
+      background: #090c13;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 8px;
+      animation: lineIn .3s ease both;
+    }
+    .srow { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; border-bottom: 1px dashed rgba(35, 44, 64, 0.7); padding-bottom: 6px; }
+    .srow:last-child { border-bottom: 0; padding-bottom: 0; }
+    .srow span { color: var(--mute); flex: none; }
+    .srow b { color: var(--text); text-align: right; word-break: break-word; font-weight: 500; }
+
+    .done {
+      text-align: center;
+      padding: 18px 10px 8px;
+      animation: termIn .4s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .done svg { width: 130px; height: 130px; margin: 0 auto 10px; display: block; }
+    .done h2 { margin: 4px 0 8px; color: var(--green); font-size: 20px; }
+    .done p { margin: 0 auto 18px; color: var(--mute); max-width: 460px; font-family: Inter, system-ui, sans-serif; font-size: 14px; }
+
+    @media (max-width: 560px) {
+      .screen { padding: 16px 14px 20px; }
+      .title { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="topbar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="title">zyron@ms-arc: ~/manual-onboarding</span>
+      <a class="alt-link" href="manual_onboarding.html">Wizard UI</a>
+    </div>
+
+    <div class="screen">
+      <div class="banner-line">
+        <div><b>zyron-cli</b> v2.0 — connected to <span class="ok">Supabase</span> &amp; <span class="ok">Ms. Arc (Discord)</span></div>
+        <div>Type your answers and press <b>Enter</b>. Click any completed line to edit.</div>
+      </div>
+
+      <div id="log" class="log"></div>
+      <div id="stage"></div>
+    </div>
+  </div>
+
+  <script>
+    const SB_URL = "https://rwcrgwpvrjvadmahyrfm.supabase.co/rest/v1/zyron_onboarding_applications";
+    const SB_KEY = "sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2";
+    const DC_URL = "https://ms-arc.onrender.com/api/manual-onboarding";
+
+    const SQUADS = [
+      { value: "Zyron Arc", color: "#fbbf24", desc: "Core builders & innovators" },
+      { value: "Zyron Astra", color: "#38bdf8", desc: "Tech, design & creative minds" },
+      { value: "Zyron Nexus", color: "#a78bfa", desc: "Collaboration, networking & events" },
+      { value: "Zyron X", color: "#fb7185", desc: "Competitive gaming & experiments" },
+      { value: "Nothing — just chill", color: "#7c8aa5", desc: "Skip the squad application" },
+    ];
+
+    const QUESTIONS = [
+      { key: "discord", label: "Discord username", type: "text", optional: true, placeholder: "@ahamviraj (or press Enter to skip)" },
+      { key: "name", label: "Full name", type: "text", placeholder: "Aarav Sharma" },
+      { key: "age", label: "Age", type: "number", min: 13, max: 99, placeholder: "19" },
+      { key: "city", label: "City", type: "text", placeholder: "Bengaluru" },
+      { key: "email", label: "Email address", type: "email", placeholder: "aarav@example.com" },
+      { key: "mobile", label: "Mobile number", type: "tel", optional: true, placeholder: "+91 98765 43210 (or Enter to skip)" },
+      { key: "college", label: "College or school", type: "text", placeholder: "IIIT / DPS" },
+      { key: "course", label: "Class or course", type: "text", placeholder: "B.Tech CSE / 12th" },
+      { key: "stream", label: "Year or stream", type: "text", placeholder: "2nd year / PCM" },
+      { key: "hobbies", label: "Hobbies", type: "text", placeholder: "Coding, Valorant, anime, music" },
+      { key: "note", label: "Short description / note about you", type: "textarea", placeholder: "Tell ZYRON a little about yourself..." },
+      {
+        key: "track",
+        label: "Pick your track",
+        type: "choice",
+        choices: [
+          { value: "Tech", color: "#38bdf8", desc: "Coding, AI, web & hardware" },
+          { value: "Non-Tech", color: "#fbbf24", desc: "Design, gaming, content & ops" },
+        ],
+      },
+      { key: "team", label: "Choose your squad", type: "choice", choices: SQUADS },
+      { key: "why_join", label: "Why do you want to join this squad?", type: "textarea", squadOnly: true, placeholder: "Share your motivation..." },
+      { key: "team_job", label: "What job / role can you do for the squad?", type: "textarea", squadOnly: true, placeholder: "Frontend dev, IGL, video editor, design..." },
+    ];
+
+    const logEl = document.getElementById("log");
+    const stageEl = document.getElementById("stage");
+    let answers = {};
+    let idx = 0;
+    let submitted = false;
+
+    const isSquad = () => answers.team && !answers.team.startsWith("Nothing");
+
+    function visibleQuestions() {
+      return QUESTIONS.filter((q) => !q.squadOnly || isSquad());
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderLog() {
+      const qs = visibleQuestions();
+      logEl.innerHTML = qs
+        .slice(0, idx)
+        .map((q, i) => {
+          const val = answers[q.key] || "Not provided";
+          return `<div class="entry" data-i="${i}" title="Click to edit">
+            <span class="tick">✓</span>
+            <span class="key">${esc(q.key)}:</span>
+            <span class="val">${esc(val)}</span>
+            <span class="edit-hint">[edit]</span>
+          </div>`;
+        })
+        .join("");
+
+      logEl.querySelectorAll(".entry").forEach((el) => {
+        el.onclick = () => {
+          if (submitted) return;
+          idx = Number(el.dataset.i);
+          render();
+        };
+      });
+    }
+
+    function renderReview() {
+      const qs = visibleQuestions();
+      const rows = qs
+        .map((q) => `<div class="srow"><span>${esc(q.label)}</span><b>${esc(answers[q.key] || "Not provided")}</b></div>`)
+        .join("");
+
+      stageEl.innerHTML = `
+        <div class="prompt-box">
+          <div class="prompt-label"><span class="arrow">➜</span> Ready to transmit application <span class="cursor"></span></div>
+          <div class="summary-card">${rows}</div>
+          <div class="err" id="err"></div>
+          <div class="actions">
+            <button type="button" class="btn submit" id="sendBtn">$ submit --now</button>
+            <button type="button" class="btn" id="backBtn">← Back</button>
+            <button type="button" class="btn" id="resetBtn">Reset</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("backBtn").onclick = () => { idx = Math.max(0, idx - 1); render(); };
+      document.getElementById("resetBtn").onclick = resetAll;
+      document.getElementById("sendBtn").onclick = submitApplication;
+    }
+
+    function renderDone() {
+      logEl.innerHTML = "";
+      stageEl.innerHTML = `
+        <div class="done">
+          <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="100" cy="100" r="76" fill="#0d111a" stroke="#232c40" stroke-width="3"/>
+            <ellipse cx="100" cy="100" rx="86" ry="28" transform="rotate(-22 100 100)" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="7 6" opacity=".75"/>
+            <rect x="52" y="58" width="96" height="84" rx="14" fill="#151b28" stroke="#38bdf8" stroke-width="2.5"/>
+            <path d="M72 90l14 12-14 12" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M96 114h30" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="146" cy="56" r="17" fill="#34d399" stroke="#070910" stroke-width="3"/>
+            <path d="M138 56l5.5 5.5L154 50" stroke="#070910" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2>✓ Transmission Complete!</h2>
+          <p>Your onboarding application has been saved to Supabase and delivered to ZYRON staff on Discord.</p>
+          <button type="button" class="btn primary" id="againBtn">$ ./onboard.sh --new</button>
+        </div>
+      `;
+      document.getElementById("againBtn").onclick = resetAll;
+    }
+
+    async function submitApplication() {
+      const btn = document.getElementById("sendBtn");
+      const err = document.getElementById("err");
+      btn.disabled = true;
+      btn.textContent = "Transmitting...";
+      err.textContent = "";
+
+      const payload = {
+        discord: answers.discord || "Not provided",
+        name: answers.name,
+        age: answers.age,
+        city: answers.city,
+        email: answers.email,
+        mobile: answers.mobile || "Not provided",
+        college: answers.college,
+        course: answers.course,
+        stream: answers.stream,
+        hobbies: answers.hobbies,
+        note: answers.note,
+        track: answers.track,
+        team: answers.team,
+        why_join: isSquad() ? answers.why_join : null,
+        team_job: isSquad() ? answers.team_job : null,
+      };
+
+      try {
+        const [sbRes, dcRes] = await Promise.all([
+          fetch(SB_URL, {
+            method: "POST",
+            headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify(payload),
+          }),
+          fetch(DC_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          }),
+        ]);
+        if (!sbRes.ok) throw new Error(await sbRes.text());
+        if (!dcRes.ok) throw new Error(await dcRes.text());
+        submitted = true;
+        renderDone();
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "$ submit --now";
+        err.textContent = "Error: Could not transmit application. Please retry in a moment.";
+      }
+    }
+
+    function resetAll() {
+      answers = {};
+      idx = 0;
+      submitted = false;
+      render();
+    }
+
+    function render() {
+      if (submitted) return renderDone();
+      renderLog();
+      const qs = visibleQuestions();
+      if (idx >= qs.length) return renderReview();
+
+      const q = qs[idx];
+      const existing = answers[q.key] || "";
+
+      if (q.type === "choice") {
+        stageEl.innerHTML = `
+          <div class="prompt-box">
+            <div class="prompt-label"><span class="arrow">➜</span> ${esc(q.label)} <span class="opt">(${idx + 1}/${qs.length})</span><span class="cursor"></span></div>
+            <div class="options">
+              ${q.choices.map((c) => `
+                <button type="button" class="opt-btn" style="--c:${c.color}" data-val="${esc(c.value)}">
+                  <b>${esc(c.value)}</b>
+                  <span>${esc(c.desc)}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="actions">
+              ${idx > 0 ? '<button type="button" class="btn" id="backBtn">← Back</button>' : ""}
+            </div>
+          </div>
+        `;
+        stageEl.querySelectorAll(".opt-btn").forEach((b) => {
+          b.onclick = () => {
+            answers[q.key] = b.dataset.val;
+            if (q.key === "team" && !isSquad()) {
+              delete answers.why_join;
+              delete answers.team_job;
+            }
+            idx++;
+            render();
+          };
+        });
+        const back = document.getElementById("backBtn");
+        if (back) back.onclick = () => { idx--; render(); };
+        return;
+      }
+
+      const fieldHtml = q.type === "textarea"
+        ? `<textarea id="cliField" placeholder="${esc(q.placeholder || "")}">${esc(existing)}</textarea>`
+        : `<input id="cliField" type="${q.type}" ${q.min ? `min="${q.min}"` : ""} ${q.max ? `max="${q.max}"` : ""} value="${esc(existing)}" placeholder="${esc(q.placeholder || "")}" />`;
+
+      stageEl.innerHTML = `
+        <div class="prompt-box">
+          <div class="prompt-label">
+            <span class="arrow">➜</span> ${esc(q.label)}
+            <span class="opt">${q.optional ? "(optional)" : "*"} · ${idx + 1}/${qs.length}</span>
+            <span class="cursor"></span>
+          </div>
+          <div class="cli-input-row">
+            <span class="cli-prefix">~$</span>
+            ${fieldHtml}
+          </div>
+          <div class="err" id="err"></div>
+          <div class="actions">
+            <button type="button" class="btn primary" id="nextBtn">Continue ↵</button>
+            ${idx > 0 ? '<button type="button" class="btn" id="backBtn">← Back</button>' : ""}
+          </div>
+        </div>
+      `;
+
+      const input = document.getElementById("cliField");
+      const err = document.getElementById("err");
+      input.focus();
+
+      const advance = () => {
+        const val = input.value.trim();
+        if (!q.optional && !val) {
+          err.textContent = "zsh: value required — please fill this field.";
+          input.focus();
+          return;
+        }
+        if (q.type === "number" && val) {
+          const n = Number(val);
+          if (Number.isNaN(n) || n < 13 || n > 99) {
+            err.textContent = "zsh: enter a valid age between 13 and 99.";
+            input.focus();
+            return;
+          }
+        }
+        if (q.type === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          err.textContent = "zsh: enter a valid email address.";
+          input.focus();
+          return;
+        }
+        answers[q.key] = val;
+        idx++;
+        render();
+      };
+
+      document.getElementById("nextBtn").onclick = advance;
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && q.type !== "textarea") {
+          e.preventDefault();
+          advance();
+        } else if (e.key === "Enter" && q.type === "textarea" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          advance();
+        }
+      });
+      const back = document.getElementById("backBtn");
+      if (back) back.onclick = () => { idx--; render(); };
+    }
+
+    render();
+  </script>
+</body>
+</html>
