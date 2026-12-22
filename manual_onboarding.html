@@ -116,6 +116,8 @@
 
     input[type="text"],
     input[type="number"],
+    input[type="email"],
+    input[type="tel"],
     select,
     textarea {
       width: 100%;
@@ -268,9 +270,24 @@
         </div>
       </div>
 
-      <!-- Step 2: Academics & Hobbies -->
+      <!-- Step 2: Contact Info -->
       <div class="card">
-        <h2 class="section-title">2. Academics &amp; Hobbies</h2>
+        <h2 class="section-title">2. Contact Info</h2>
+        <div class="grid">
+          <div>
+            <label for="email">Email <span class="req">*</span></label>
+            <input type="email" id="email" required placeholder="e.g. aarav@example.com" />
+          </div>
+          <div>
+            <label for="mobile">Mob. No. (optional)</label>
+            <input type="tel" id="mobile" placeholder="e.g. +91 98765 43210" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Academics & Hobbies -->
+      <div class="card">
+        <h2 class="section-title">3. Academics &amp; Hobbies</h2>
         <div class="grid">
           <div>
             <label for="course">Class / Course <span class="req">*</span></label>
@@ -287,9 +304,9 @@
         </div>
       </div>
 
-      <!-- Step 3: Profile & Channels -->
+      <!-- Step 4: Track -->
       <div class="card">
-        <h2 class="section-title">3. Track, Profile Color &amp; Channels</h2>
+        <h2 class="section-title">4. Track</h2>
         <div class="grid">
           <div class="full">
             <label>Track <span class="req">*</span></label>
@@ -298,34 +315,12 @@
               <label class="chip"><input type="radio" name="track" value="Non-Tech" /> 🎨 Non-Tech</label>
             </div>
           </div>
-
-          <div class="full">
-            <label>Profile Color <span class="req">*</span></label>
-            <div class="choice-group">
-              <label class="chip"><input type="radio" name="color" value="Crimson Red" required /><span class="color-dot" style="background:#e74c3c"></span> Crimson Red</label>
-              <label class="chip"><input type="radio" name="color" value="Electric Blue" /><span class="color-dot" style="background:#3498db"></span> Electric Blue</label>
-              <label class="chip"><input type="radio" name="color" value="Royal Purple" /><span class="color-dot" style="background:#9b59b6"></span> Royal Purple</label>
-              <label class="chip"><input type="radio" name="color" value="Solar Gold" /><span class="color-dot" style="background:#f1c40f"></span> Solar Gold</label>
-              <label class="chip"><input type="radio" name="color" value="Cyber Cyan" /><span class="color-dot" style="background:#1abc9c"></span> Cyber Cyan</label>
-              <label class="chip"><input type="radio" name="color" value="Neon Pink" /><span class="color-dot" style="background:#e91e63"></span> Neon Pink</label>
-              <label class="chip"><input type="radio" name="color" value="Emerald Green" /><span class="color-dot" style="background:#2ecc71"></span> Emerald Green</label>
-            </div>
-          </div>
-
-          <div class="full">
-            <label>Optional Channels &amp; Pings</label>
-            <div class="choice-group">
-              <label class="chip"><input type="checkbox" name="optin" value="Fun & Games" /> 🎮 Fun &amp; Games</label>
-              <label class="chip"><input type="checkbox" name="optin" value="Music & Stream" /> 🎵 Music &amp; Stream</label>
-              <label class="chip"><input type="checkbox" name="optin" value="Announcement Pings" /> 🔔 Announcement Pings</label>
-            </div>
-          </div>
         </div>
       </div>
 
-      <!-- Step 4: Team Selection -->
+      <!-- Step 5: Team Selection -->
       <div class="card">
-        <h2 class="section-title">4. Squad / Team Selection</h2>
+        <h2 class="section-title">5. Squad / Team Selection</h2>
         <div class="grid">
           <div class="full">
             <label for="team">Which team do you want to join? <span class="req">*</span></label>
@@ -403,8 +398,6 @@
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const track = form.querySelector('input[name="track"]:checked')?.value || "";
-      const color = form.querySelector('input[name="color"]:checked')?.value || "";
-      const optins = Array.from(form.querySelectorAll('input[name="optin"]:checked')).map((el) => el.value);
       const team = teamSelect.value;
       const isSquad = team && !team.startsWith("Nothing");
 
@@ -413,14 +406,14 @@
         name: document.getElementById("name").value.trim(),
         age: document.getElementById("age").value.trim(),
         city: document.getElementById("city").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        mobile: document.getElementById("mobile").value.trim() || "Not provided",
         college: document.getElementById("college").value.trim(),
         course: document.getElementById("course").value.trim(),
         stream: document.getElementById("stream").value.trim(),
         hobbies: document.getElementById("hobbies").value.trim(),
         note: document.getElementById("note").value.trim(),
         track,
-        color,
-        channels: optins.length ? optins : ["Core channels only"],
         team,
         why_join: isSquad ? whyJoin.value.trim() : null,
         team_job: isSquad ? teamJob.value.trim() : null,
@@ -430,10 +423,10 @@
         "**ZYRON Manual Onboarding Application**",
         `• **Discord:** ${latestPayload.discord}`,
         `• **Name:** ${latestPayload.name} (${latestPayload.age}, ${latestPayload.city})`,
+        `• **Email:** ${latestPayload.email}`,
+        `• **Mob. No.:** ${latestPayload.mobile}`,
         `• **Academics:** ${latestPayload.college} — ${latestPayload.course} (${latestPayload.stream})`,
         `• **Track:** ${latestPayload.track}`,
-        `• **Profile Color:** ${latestPayload.color}`,
-        `• **Channels:** ${latestPayload.channels.join(", ")}`,
         `• **Hobbies:** ${latestPayload.hobbies}`,
         `• **Note:** ${latestPayload.note}`,
         `• **Team Choice:** ${latestPayload.team}`,
