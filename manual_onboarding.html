@@ -85,8 +85,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1p
 <label class="f">Why do you want to join this squad?<textarea id="whyJoin" placeholder="Share your motivation"></textarea></label>
 <label class="f">What role can you take on?<textarea id="teamJob" placeholder="Frontend dev, IGL, video editor, design, management"></textarea></label></div></section>
 
-<section class="step" data-name="Review"><h2 tabindex="-1">Your application is ready</h2><p class="sub">It isn’t sent automatically. Copy it and send it to ZYRON staff.</p>
-<pre id="out"></pre><div class="row"><button type="button" class="btn main" id="copy">Copy application</button><button type="button" class="btn" id="dl">Download JSON</button><button type="button" class="btn" id="reset">Start over</button></div></section>
+<section class="step" data-name="Review"><h2 tabindex="-1">Review &amp; submit</h2><p class="sub" id="subStatus">Review your details below, then click Submit application.</p>
+<pre id="out"></pre><div class="row"><button type="button" class="btn main" id="send">Submit application</button><button type="button" class="btn" id="copy">Copy application</button><button type="button" class="btn" id="dl">Download JSON</button><button type="button" class="btn" id="reset">Start over</button></div></section>
 
 <p id="err" role="alert"></p>
 <nav><button type="button" class="btn" id="back">Back</button><button type="submit" class="btn main" id="next"></button></nav>
@@ -115,8 +115,10 @@ function build(){const v=id=>$(id).value.trim(),s=isSquad();
 data={discord:v("discord")||"Not provided",name:v("name"),age:v("age"),city:v("city"),email:v("email"),mobile:v("mobile")||"Not provided",college:v("college"),course:v("course"),stream:v("stream"),hobbies:v("hobbies"),note:v("note"),track:form.querySelector('[name=track]:checked').value,team:team(),why_join:s?v("whyJoin"):null,team_job:s?v("teamJob"):null};
 const L=(k,x)=>`• **${k}:** ${x}`,d=data;
 $("out").textContent=["**ZYRON Manual Onboarding Application**",L("Discord",d.discord),L("Name",`${d.name} (${d.age}, ${d.city})`),L("Email",d.email),L("Mob. No.",d.mobile),L("Academics",`${d.college} — ${d.course} (${d.stream})`),L("Track",d.track),L("Hobbies",d.hobbies),L("Note",d.note),L("Team Choice",d.team),...(s?[L("Why Join",d.why_join),L("Job / Role Offered",d.team_job)]:[])].join("\n")}
+const SB_URL="https://rwcrgwpvrjvadmahyrfm.supabase.co/rest/v1/zyron_onboarding_applications",SB_KEY="sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2";let sent=false;
+$("send").onclick=async()=>{if(sent)return;const b=$("send"),st=$("subStatus");b.disabled=true;b.textContent="Submitting...";try{const r=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(data)});if(!r.ok)throw new Error(await r.text());sent=true;b.textContent="Submitted ✓";st.textContent="Application submitted to ZYRON! Staff will review it shortly.";st.style.color="#35d9d0"}catch(e){b.disabled=false;b.textContent="Submit application";st.textContent="Could not submit right now. You can retry or copy and send it manually.";st.style.color="#ff8395"}};
 $("copy").onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText($("out").textContent);b.textContent="Copied"}catch{getSelection().selectAllChildren($("out"));b.textContent="Text selected, copy it now"}setTimeout(()=>b.textContent="Copy application",2500)};
 $("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download=`zyron-onboarding-${data.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$("reset").onclick=()=>{form.reset();steps.forEach(s=>s.classList.remove("tried"));unlocked=0;theme();go(0)};
+$("reset").onclick=()=>{form.reset();steps.forEach(s=>s.classList.remove("tried"));unlocked=0;sent=false;$("send").disabled=false;$("send").textContent="Submit application";$("subStatus").textContent="Review your details below, then click Submit application.";$("subStatus").style.color="";theme();go(0)};
 go(0,false);
 </script></body></html>
