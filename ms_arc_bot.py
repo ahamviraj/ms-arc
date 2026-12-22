@@ -695,8 +695,108 @@ class MsArcClient(discord.Client):
         async def ok(_request: web.Request) -> web.Response:
             return web.Response(text="Ms. Arc is online!")
 
+        cors_headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+        }
+
+        async def manual_onboarding_options(_request: web.Request) -> web.Response:
+            return web.Response(status=204, headers=cors_headers)
+
+        async def manual_onboarding_post(request: web.Request) -> web.Response:
+            try:
+                payload = await request.json()
+            except Exception:
+                return web.json_response({"error": "Invalid JSON"}, status=400, headers=cors_headers)
+
+            name = str(payload.get("name", "")).strip()
+            email = str(payload.get("email", "")).strip()
+            if not name or not email:
+                return web.json_response({"error": "Name and email are required"}, status=400, headers=cors_headers)
+
+            guild_id_raw = os.getenv("DISCORD_GUILD_ID", "")
+            guild = self.get_guild(int(guild_id_raw)) if guild_id_raw.isdigit() else None
+            if guild is None:
+                return web.json_response({"error": "Guild not ready"}, status=503, headers=cors_headers)
+
+            requests_ch = discord.utils.get(guild.text_channels, name="squad-requests")
+            if requests_ch is None:
+                return web.json_response({"error": "#squad-requests not found"}, status=500, headers=cors_headers)
+
+            team = str(payload.get("team", "Nothing — just chill")).strip()
+            squad_match = next(((sname, scolor) for sname, _, scolor in SQUADS if sname.lower() == team.lower()), None)
+            embed_color = squad_match[1] if squad_match else discord.Color.blurple()
+
+            discord_handle = str(payload.get("discord", "Not provided")).strip() or "Not provided"
+            matched_member = None
+            if discord_handle != "Not provided":
+                clean_handle = discord_handle.lstrip("@").lower()
+                matched_member = discord.utils.find(
+                    lambda m: not m.bot and (m.name.lower() == clean_handle or m.display_name.lower() == clean_handle),
+                    guild.members,
+                )
+
+            embed = discord.Embed(
+                title=f"📝 Manual Onboarding — {name}",
+                description=(
+                    f"**Discord:** {matched_member.mention if matched_member else discord_handle}\n"
+                    f"**Note:** {str(payload.get('note', '—'))[:400]}"
+                ),
+                color=embed_color,
+            )
+            if matched_member:
+                embed.set_thumbnail(url=matched_member.display_avatar.url)
+            embed.add_field(
+                name="Basic Info",
+                value=f"{name} • Age {payload.get('age', '?')} • {payload.get('city', '?')}",
+                inline=False,
+            )
+            embed.add_field(
+                name="Contact",
+                value=f"📧 {email}\n📱 {payload.get('mobile', 'Not provided')}",
+                inline=True,
+            )
+            embed.add_field(
+                name="Track & Squad",
+                value=f"🎯 {payload.get('track', '?')}\n🛡️ {team}",
+                inline=True,
+            )
+            embed.add_field(
+                name="Academics",
+                value=f"{payload.get('college', '?')} — {payload.get('course', '?')} ({payload.get('stream', '?')})",
+                inline=False,
+            )
+            embed.add_field(name="Hobbies", value=str(payload.get("hobbies", "—"))[:250], inline=False)
+            if squad_match:
+                embed.add_field(name="Why Join?", value=str(payload.get("why_join") or "—")[:400], inline=False)
+                embed.add_field(name="Job / Role Offered", value=str(payload.get("team_job") or "—")[:300], inline=False)
+            embed.set_footer(text="Submitted via ZYRON Manual Onboarding Form")
+
+            admin_role = discord.utils.get(guild.roles, name="Admin")
+            leader_role = discord.utils.get(guild.roles, name="Team Leader")
+            ping_text = ""
+            if squad_match:
+                squad_role = discord.utils.get(guild.roles, name=squad_match[0])
+                leaders = [
+                    m for m in guild.members
+                    if not m.bot and leader_role and leader_role in m.roles and squad_role and squad_role in m.roles
+                ]
+                if leaders:
+                    ping_text = " ".join(m.mention for m in leaders)
+                elif admin_role:
+                    ping_text = f"{admin_role.mention} *(no {squad_match[0]} Team Leader assigned)*"
+            elif admin_role:
+                ping_text = admin_role.mention
+
+            await requests_ch.send(content=ping_text, embed=embed)
+            logger.info("Posted manual onboarding application for %s (%s) to #%s", name, team, requests_ch.name)
+            return web.json_response({"ok": True}, headers=cors_headers)
+
         app.router.add_get("/", ok)
         app.router.add_get("/health", ok)
+        app.router.add_route("OPTIONS", "/api/manual-onboarding", manual_onboarding_options)
+        app.router.add_post("/api/manual-onboarding", manual_onboarding_post)
         runner = web.AppRunner(app)
         await runner.setup()
         try:
