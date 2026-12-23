@@ -55,6 +55,7 @@ COUNTING_FILE = BASE_DIR / "counting_state.json"
 RULES_FILE = BASE_DIR / "rules_accepted.json"
 LEVELS_FILE = BASE_DIR / "levels.json"
 STATUS_FILE = BASE_DIR / "status_state.json"
+MANUAL_APPS_FILE = BASE_DIR / "manual_onboarding_apps.json"
 LOG_FILE = BASE_DIR / "ms_arc.log"
 
 logging.basicConfig(
@@ -72,6 +73,7 @@ GET_STARTED_TITLE = "✨ Welcome to ZYRON — Start Onboarding with Ms. Arc"
 ROLES_PANEL_TITLE = "🛡️ ZYRON Squad Selection"
 TICKET_PANEL_TITLE = "🎫 ZYRON Support Tickets"
 COLOR_PANEL_TITLE = "🎨 Profile Color Picker"
+EXTRA_ROLES_PANEL_TITLE = "✨ Extra Roles & Channels"
 
 MS_ARC_SYSTEM_PROMPT = (
     "You are Ms. Arc, a 19-year-old Indian female tech enthusiast and AI companion for the ZYRON Discord server, "
@@ -620,6 +622,76 @@ class ColorSelectView(discord.ui.View):
         self.add_item(ColorSelect())
 
 
+class ExtraOptInSelect(discord.ui.Select):
+    def __init__(self) -> None:
+        options = [
+            discord.SelectOption(label=name, value=slug, emoji=emoji, description=desc)
+            for name, slug, emoji, desc, _ in OPT_IN_ROLES
+        ]
+        super().__init__(
+            placeholder="Pick extra channels & pings (Fun, Music, Pings)...",
+            min_values=0,
+            max_values=len(options),
+            options=options,
+            custom_id="arc_extra_opt_select",
+        )
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return
+        await interaction.response.defer(ephemeral=True)
+        member = interaction.user
+        selected_names = {OPT_IN_BY_SLUG[slug][0] for slug in self.values if slug in OPT_IN_BY_SLUG}
+        all_opt_names = {name for name, _, _, _, _ in OPT_IN_ROLES}
+        to_remove = [r for r in member.roles if r.name in all_opt_names and r.name not in selected_names]
+        to_add = [
+            r for r in (discord.utils.get(interaction.guild.roles, name=n) for n in selected_names)
+            if r is not None and r not in member.roles
+        ]
+        if to_remove:
+            await member.remove_roles(*to_remove, reason="Updated extra roles in #extra-roles")
+        if to_add:
+            await member.add_roles(*to_add, reason="Updated extra roles in #extra-roles")
+        label = ", ".join(sorted(selected_names)) if selected_names else "None"
+        await interaction.followup.send(f"Updated your extra channel roles: **{label}**.", ephemeral=True)
+
+
+class ExtraTrackSelect(discord.ui.Select):
+    def __init__(self) -> None:
+        options = [
+            discord.SelectOption(label=name, value=slug, emoji=emoji, description=desc)
+            for name, slug, emoji, desc, _ in TRACK_ROLES
+        ]
+        super().__init__(
+            placeholder="Pick or switch your Track (Tech / Non-Tech)...",
+            min_values=1,
+            max_values=1,
+            options=options,
+            custom_id="arc_extra_track_select",
+        )
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return
+        await interaction.response.defer(ephemeral=True)
+        member = interaction.user
+        chosen_name = TRACK_BY_SLUG[self.values[0]][0]
+        to_remove = [r for r in member.roles if r.name in TRACK_NAMES and r.name != chosen_name]
+        if to_remove:
+            await member.remove_roles(*to_remove, reason="Switched track in #extra-roles")
+        role = discord.utils.get(interaction.guild.roles, name=chosen_name)
+        if role and role not in member.roles:
+            await member.add_roles(role, reason="Selected track in #extra-roles")
+        await interaction.followup.send(f"Your track is set to **{chosen_name}**!", ephemeral=True)
+
+
+class ExtraRolesView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+        self.add_item(ExtraOptInSelect())
+        self.add_item(ExtraTrackSelect())
+
+
 class TicketCloseView(discord.ui.View):
     def __init__(self) -> None:
         super().__init__(timeout=None)
@@ -686,6 +758,7 @@ class MsArcClient(discord.Client):
         self.add_view(TicketCreateView())
         self.add_view(TicketCloseView())
         self.add_view(ColorSelectView())
+        self.add_view(ExtraRolesView())
         await self._start_healthcheck()
 
     async def _start_healthcheck(self) -> None:
@@ -851,6 +924,11 @@ class MsArcClient(discord.Client):
                 return web.json_response({"error": "Failed to deliver application"}, status=502, headers=headers)
 
             logger.info("Posted manual onboarding application for %s (%s) to #%s", name, team, requests_ch.name)
+            apps = load_json(MANUAL_APPS_FILE, [])
+            if not isinstance(apps, list):
+                apps = []
+            apps.append({**clean, "submitted_at": int(time.time()), "introduced": False})
+            save_json(MANUAL_APPS_FILE, apps[-200:])
             return web.json_response({"ok": True}, headers=headers)
 
         app.router.add_get("/", ok)
@@ -1304,6 +1382,39 @@ async def ensure_all_panels(guild: discord.Guild, bot_user: discord.ClientUser |
         ),
         ColorSelectView(),
     )
+    extra_ch = find_channel_by_suffix(guild, "extra-roles")
+    if extra_ch is None:
+        pers_cat = discord.utils.find(lambda c: "PERSONALIZATION" in c.name.upper(), guild.categories)
+        if pers_cat is not None:
+            pf_ch = find_channel_by_suffix(guild, "pf-color")
+            overwrites = pf_ch.overwrites if pf_ch is not None else pers_cat.overwrites
+            try:
+                extra_ch = await guild.create_text_channel(
+                    "✨・extra-roles",
+                    category=pers_cat,
+                    overwrites=overwrites,
+                    topic="Pick optional roles: Fun & Games, Music & Stream, Announcement Pings & Track.",
+                    reason="Create extra-roles customization channel",
+                )
+            except discord.HTTPException as exc:
+                logger.warning("Could not create #✨・extra-roles: %s", exc)
+    await ensure_panel(
+        extra_ch,
+        bot_user,
+        EXTRA_ROLES_PANEL_TITLE,
+        discord.Embed(
+            title=EXTRA_ROLES_PANEL_TITLE,
+            description=(
+                "Customize your **ZYRON** experience here!\n\n"
+                "• **Fun & Games** — Unlock OwO, Counting, Tree, Mudae & more\n"
+                "• **Music & Stream** — Unlock Music Along & Watch Together\n"
+                "• **Announcement Pings** — Get pinged for events & hackathons\n"
+                "• **Track** — Switch between **Tech** and **Non-Tech**"
+            ),
+            color=discord.Color.teal(),
+        ),
+        ExtraRolesView(),
+    )
 
 
 async def ensure_bot_tags(guild: discord.Guild, bot_user: discord.ClientUser | None) -> None:
@@ -1491,6 +1602,215 @@ def register_commands(client: MsArcClient) -> None:
         embed.set_image(url=icon.with_size(1024).url)
         embed.set_footer(text=f"Requested by {interaction.user.display_name}")
         await interaction.response.send_message(embed=embed)
+
+    @client.tree.command(name="introduce", description="Post introduction card(s) in #introduction for manual onboarding applicants.")
+    @app_commands.describe(username="Applicant name, Discord username, email, or 'all' for everyone not yet introduced")
+    async def introduce(interaction: discord.Interaction, username: str | None = None) -> None:
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            return
+        if not (
+            interaction.user.guild_permissions.administrator
+            or any(r.name in ("Admin", "Moderator", "Team Leader") for r in interaction.user.roles)
+        ):
+            await interaction.response.send_message("Only Staff or Team Leaders can run `/introduce`.", ephemeral=True)
+            return
+
+        guild = interaction.guild
+        intro_ch = find_channel_by_suffix(guild, "introduction")
+        if intro_ch is None:
+            await interaction.response.send_message("`#introduction` channel not found.", ephemeral=True)
+            return
+
+        await interaction.response.defer(ephemeral=True)
+        apps = await _collect_manual_applications(guild)
+        if not apps:
+            await interaction.followup.send("No manual onboarding applications found yet.", ephemeral=True)
+            return
+
+        already_titles: set[str] = set()
+        async for msg in intro_ch.history(limit=150):
+            if msg.embeds:
+                title = (msg.embeds[0].title or "").strip().lower()
+                if title.startswith("👋 meet "):
+                    already_titles.add(title.removeprefix("👋 meet ").strip())
+
+        query = (username or "").strip()
+        is_mass = not query or query.lower() in {"all", "masses", "everyone", "*"}
+        clean_q = re.sub(r"^<@!?(\d+)>$", r"\1", query).lstrip("@").lower()
+
+        targets: list[dict] = []
+        if is_mass:
+            for app in apps:
+                name_key = str(app.get("name", "")).strip().lower()
+                if not app.get("introduced") and name_key and name_key not in already_titles:
+                    targets.append(app)
+        else:
+            q_member = guild.get_member(int(clean_q)) if clean_q.isdigit() else None
+            for app in reversed(apps):
+                app_name = str(app.get("name", "")).strip().lower()
+                app_disc = str(app.get("discord", "")).strip().lstrip("@").lower()
+                app_email = str(app.get("email", "")).strip().lower()
+                matched_q_member = bool(
+                    q_member
+                    and app_disc != "not provided"
+                    and app_disc in {q_member.name.lower(), q_member.display_name.lower(), str(q_member.id)}
+                )
+                if (
+                    matched_q_member
+                    or clean_q == app_disc
+                    or clean_q == app_email
+                    or clean_q in app_name
+                ):
+                    targets.append(app)
+                    break
+
+        if not targets:
+            msg = (
+                "Everyone in the manual onboarding queue has already been introduced!"
+                if is_mass
+                else f"No manual onboarding application matched `{query}`."
+            )
+            await interaction.followup.send(msg, ephemeral=True)
+            return
+
+        posted_names: list[str] = []
+        for app in targets:
+            embed = _build_manual_intro_embed(guild, app)
+            try:
+                await intro_ch.send(embed=embed)
+                app["introduced"] = True
+                posted_names.append(str(app.get("name", "Unknown")))
+            except discord.HTTPException as exc:
+                logger.warning("Failed to post manual intro for %s: %s", app.get("name"), exc)
+
+        save_json(MANUAL_APPS_FILE, apps[-200:])
+        summary = ", ".join(f"**{n}**" for n in posted_names[:15])
+        if len(posted_names) > 15:
+            summary += f" (+{len(posted_names) - 15} more)"
+        await interaction.followup.send(
+            f"Posted {len(posted_names)} introduction(s) in {intro_ch.mention}: {summary}",
+            ephemeral=True,
+        )
+
+
+def _parse_manual_embed_to_record(embed: discord.Embed) -> dict | None:
+    title = (embed.title or "").strip()
+    if not title.startswith("📝 Manual Onboarding — "):
+        return None
+    name = title.removeprefix("📝 Manual Onboarding — ").strip()
+    desc = embed.description or ""
+    discord_val = "Not provided"
+    note_val = ""
+    for line in desc.splitlines():
+        if line.startswith("**Discord:**"):
+            discord_val = line.removeprefix("**Discord:**").strip()
+        elif line.startswith("**Note:**"):
+            note_val = line.removeprefix("**Note:**").strip()
+
+    fields = {f.name: f.value for f in embed.fields}
+    basic = fields.get("Basic Info", "")
+    parts = [p.strip() for p in basic.split("•")]
+    age = parts[1].removeprefix("Age").strip() if len(parts) > 1 else "?"
+    city = parts[2] if len(parts) > 2 else "?"
+
+    contact = fields.get("Contact", "")
+    email = ""
+    for line in contact.splitlines():
+        if "📧" in line:
+            email = line.replace("📧", "").strip()
+
+    track_squad = fields.get("Track & Squad", "")
+    track = "Not specified"
+    for line in track_squad.splitlines():
+        if "🎯" in line:
+            track = line.replace("🎯", "").strip()
+
+    acad = fields.get("Academics", "")
+    college, course, stream = "?", "?", "?"
+    if "—" in acad:
+        left, right = acad.split("—", 1)
+        college = left.strip()
+        if "(" in right and right.endswith(")"):
+            c_part, s_part = right.rsplit("(", 1)
+            course = c_part.strip()
+            stream = s_part[:-1].strip()
+        else:
+            course = right.strip()
+
+    return {
+        "name": name,
+        "discord": discord_val,
+        "note": note_val,
+        "age": age,
+        "city": city,
+        "email": email,
+        "track": track,
+        "college": college,
+        "course": course,
+        "stream": stream,
+        "hobbies": fields.get("Hobbies", "—"),
+        "introduced": False,
+    }
+
+
+async def _collect_manual_applications(guild: discord.Guild) -> list[dict]:
+    apps = load_json(MANUAL_APPS_FILE, [])
+    if not isinstance(apps, list):
+        apps = []
+    seen_keys = {(str(a.get("name", "")).lower(), str(a.get("email", "")).lower()) for a in apps}
+
+    requests_ch = discord.utils.get(guild.text_channels, name="squad-requests")
+    if requests_ch is not None:
+        parsed: list[dict] = []
+        async for msg in requests_ch.history(limit=100):
+            if msg.embeds:
+                rec = _parse_manual_embed_to_record(msg.embeds[0])
+                if rec:
+                    key = (rec["name"].lower(), rec["email"].lower())
+                    if key not in seen_keys:
+                        seen_keys.add(key)
+                        parsed.append(rec)
+        apps.extend(reversed(parsed))
+    return apps
+
+
+def _build_manual_intro_embed(guild: discord.Guild, app: dict) -> discord.Embed:
+    name = str(app.get("name", "New Member"))
+    discord_raw = str(app.get("discord", "Not provided")).strip()
+    matched_member = None
+    if discord_raw and discord_raw != "Not provided":
+        m_id = re.search(r"<@!?(\d+)>", discord_raw)
+        if m_id:
+            matched_member = guild.get_member(int(m_id.group(1)))
+        else:
+            clean_handle = discord_raw.lstrip("@").lower()
+            matched_member = discord.utils.find(
+                lambda m: not m.bot and (m.name.lower() == clean_handle or m.display_name.lower() == clean_handle),
+                guild.members,
+            )
+
+    embed = discord.Embed(
+        title=f"👋 Meet {name}",
+        description=str(app.get("note", ""))[:400],
+        color=discord.Color.blurple(),
+    )
+    if matched_member:
+        embed.set_thumbnail(url=matched_member.display_avatar.url)
+    embed.add_field(
+        name="Member",
+        value=matched_member.mention if matched_member else (discord_raw if discord_raw != "Not provided" else name),
+        inline=True,
+    )
+    embed.add_field(name="Age / City", value=f"{app.get('age', '?')} • {app.get('city', '?')}", inline=True)
+    embed.add_field(name="Track", value=str(app.get("track", "Not specified")), inline=True)
+    embed.add_field(
+        name="Academics",
+        value=f"{app.get('college', '?')} — {app.get('course', '?')} ({app.get('stream', '?')})",
+        inline=False,
+    )
+    embed.add_field(name="Hobbies", value=str(app.get("hobbies", "—"))[:250], inline=False)
+    embed.set_footer(text="Introduced via ZYRON Manual Onboarding")
+    return embed
 
 
 def main() -> None:

@@ -306,6 +306,7 @@ async def apply_server_setup(guild: discord.Guild) -> None:
     pers_cat = await ensure_category(guild, "🎨 PERSONALIZATION", member_chat_ovs)
     await ensure_text_channel(guild, pers_cat, "🧾・introduction", member_ro_ovs, "Member introductions posted by Ms. Arc.")
     await ensure_text_channel(guild, pers_cat, "🎨・pf-color", member_ro_ovs, "Pick your profile name color.")
+    await ensure_text_channel(guild, pers_cat, "✨・extra-roles", member_ro_ovs, "Pick optional roles: Fun & Games, Music & Stream, Announcement Pings & Track.")
     await ensure_text_channel(guild, pers_cat, "🏆・level", member_chat_ovs, "Level-up announcements and rank checks.")
 
     # 7. FUN & GAMES (locked to @Fun & Games + @Bot)
