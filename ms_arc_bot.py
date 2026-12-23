@@ -1603,9 +1603,16 @@ def register_commands(client: MsArcClient) -> None:
         embed.set_footer(text=f"Requested by {interaction.user.display_name}")
         await interaction.response.send_message(embed=embed)
 
-    @client.tree.command(name="introduce", description="Post introduction card(s) in #introduction for manual onboarding applicants.")
-    @app_commands.describe(username="Applicant name, Discord username, email, or 'all' for everyone not yet introduced")
-    async def introduce(interaction: discord.Interaction, username: str | None = None) -> None:
+    @client.tree.command(name="introduce", description="Post or link introduction card(s) in #introduction for manual onboarding.")
+    @app_commands.describe(
+        username="Applicant name, Discord username, email, or 'all' for everyone not yet introduced",
+        member="Optional joined Discord member to bind to this onboarding application",
+    )
+    async def introduce(
+        interaction: discord.Interaction,
+        username: str | None = None,
+        member: discord.Member | None = None,
+    ) -> None:
         if not interaction.guild or not isinstance(interaction.user, discord.Member):
             return
         if not (
@@ -1627,22 +1634,28 @@ def register_commands(client: MsArcClient) -> None:
             await interaction.followup.send("No manual onboarding applications found yet.", ephemeral=True)
             return
 
-        already_titles: set[str] = set()
+        existing_msgs: dict[str, discord.Message] = {}
         async for msg in intro_ch.history(limit=150):
             if msg.embeds:
                 title = (msg.embeds[0].title or "").strip().lower()
                 if title.startswith("👋 meet "):
-                    already_titles.add(title.removeprefix("👋 meet ").strip())
+                    key = title.removeprefix("👋 meet ").strip()
+                    if key not in existing_msgs:
+                        existing_msgs[key] = msg
 
         query = (username or "").strip()
-        is_mass = not query or query.lower() in {"all", "masses", "everyone", "*"}
+        is_mass = (not query or query.lower() in {"all", "masses", "everyone", "*"}) and member is None
         clean_q = re.sub(r"^<@!?(\d+)>$", r"\1", query).lstrip("@").lower()
+
+        if member is not None and not query:
+            await interaction.followup.send("Please also provide `username` (applicant name or email) to bind to that member.", ephemeral=True)
+            return
 
         targets: list[dict] = []
         if is_mass:
             for app in apps:
                 name_key = str(app.get("name", "")).strip().lower()
-                if not app.get("introduced") and name_key and name_key not in already_titles:
+                if not app.get("introduced") and name_key and name_key not in existing_msgs:
                     targets.append(app)
         else:
             q_member = guild.get_member(int(clean_q)) if clean_q.isdigit() else None
@@ -1657,9 +1670,9 @@ def register_commands(client: MsArcClient) -> None:
                 )
                 if (
                     matched_q_member
-                    or clean_q == app_disc
-                    or clean_q == app_email
-                    or clean_q in app_name
+                    or (clean_q and clean_q == app_disc)
+                    or (clean_q and clean_q == app_email)
+                    or (clean_q and clean_q in app_name)
                 ):
                     targets.append(app)
                     break
@@ -1674,23 +1687,55 @@ def register_commands(client: MsArcClient) -> None:
             return
 
         posted_names: list[str] = []
+        updated_names: list[str] = []
+        bound_roles_note = ""
         for app in targets:
-            embed = _build_manual_intro_embed(guild, app)
+            if member is not None:
+                app["discord"] = f"@{member.name}"
+                app["discord_id"] = member.id
+                roles_to_add: list[discord.Role] = []
+                base_r = discord.utils.get(guild.roles, name=BASE_ROLE[0])
+                if base_r and base_r not in member.roles:
+                    roles_to_add.append(base_r)
+                track_name = str(app.get("track", "")).strip()
+                if track_name in TRACK_NAMES:
+                    track_r = discord.utils.get(guild.roles, name=track_name)
+                    if track_r and track_r not in member.roles:
+                        roles_to_add.append(track_r)
+                if roles_to_add:
+                    try:
+                        await member.add_roles(*roles_to_add, reason="Bound manual onboarding via /introduce")
+                        bound_roles_note = f" + assigned {', '.join(r.name for r in roles_to_add)}"
+                    except discord.HTTPException:
+                        pass
+
+            embed = _build_manual_intro_embed(guild, app, member_override=member)
+            name_key = str(app.get("name", "")).strip().lower()
+            existing_msg = existing_msgs.get(name_key)
             try:
-                await intro_ch.send(embed=embed)
-                app["introduced"] = True
-                posted_names.append(str(app.get("name", "Unknown")))
+                if member is not None and existing_msg and existing_msg.author.id == client.user.id:
+                    await existing_msg.edit(embed=embed)
+                    app["introduced"] = True
+                    updated_names.append(str(app.get("name", "Unknown")))
+                else:
+                    await intro_ch.send(embed=embed)
+                    app["introduced"] = True
+                    posted_names.append(str(app.get("name", "Unknown")))
             except discord.HTTPException as exc:
-                logger.warning("Failed to post manual intro for %s: %s", app.get("name"), exc)
+                logger.warning("Failed to post/update manual intro for %s: %s", app.get("name"), exc)
 
         save_json(MANUAL_APPS_FILE, apps[-200:])
-        summary = ", ".join(f"**{n}**" for n in posted_names[:15])
-        if len(posted_names) > 15:
-            summary += f" (+{len(posted_names) - 15} more)"
-        await interaction.followup.send(
-            f"Posted {len(posted_names)} introduction(s) in {intro_ch.mention}: {summary}",
-            ephemeral=True,
-        )
+        parts: list[str] = []
+        if posted_names:
+            summary = ", ".join(f"**{n}**" for n in posted_names[:15])
+            if len(posted_names) > 15:
+                summary += f" (+{len(posted_names) - 15} more)"
+            parts.append(f"Posted {len(posted_names)} introduction(s) in {intro_ch.mention}: {summary}")
+        if updated_names:
+            parts.append(f"Linked {member.mention} & updated introduction in {intro_ch.mention} for **{updated_names[0]}**{bound_roles_note}.")
+        elif member is not None and posted_names:
+            parts.append(f"Bound {member.mention}{bound_roles_note}.")
+        await interaction.followup.send("\n".join(parts) or "Done.", ephemeral=True)
 
 
 def _parse_manual_embed_to_record(embed: discord.Embed) -> dict | None:
@@ -1774,11 +1819,20 @@ async def _collect_manual_applications(guild: discord.Guild) -> list[dict]:
     return apps
 
 
-def _build_manual_intro_embed(guild: discord.Guild, app: dict) -> discord.Embed:
+def _build_manual_intro_embed(
+    guild: discord.Guild,
+    app: dict,
+    member_override: discord.Member | None = None,
+) -> discord.Embed:
     name = str(app.get("name", "New Member"))
     discord_raw = str(app.get("discord", "Not provided")).strip()
-    matched_member = None
-    if discord_raw and discord_raw != "Not provided":
+    matched_member = member_override
+    if matched_member is None and app.get("discord_id"):
+        try:
+            matched_member = guild.get_member(int(app["discord_id"]))
+        except (TypeError, ValueError):
+            matched_member = None
+    if matched_member is None and discord_raw and discord_raw != "Not provided":
         m_id = re.search(r"<@!?(\d+)>", discord_raw)
         if m_id:
             matched_member = guild.get_member(int(m_id.group(1)))
