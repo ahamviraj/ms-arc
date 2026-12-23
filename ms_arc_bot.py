@@ -20,6 +20,7 @@ from discord import app_commands
 from discord.ext import tasks
 
 from storage import load_state, save_state
+from security_guard import SecurityGuard, get_client_ip, is_origin_allowed, security_headers
 
 from ms_arc_config import (
     BASE_ROLE,
@@ -688,47 +689,89 @@ class MsArcClient(discord.Client):
         await self._start_healthcheck()
 
     async def _start_healthcheck(self) -> None:
-        """Start lightweight HTTP server on $PORT for free cloud container healthchecks."""
+        """Start hardened HTTP server on $PORT for healthchecks and manual onboarding."""
         port = int(os.getenv("PORT", "8080"))
-        app = web.Application()
+        app = web.Application(client_max_size=16 * 1024)
+        guard = SecurityGuard(fallback_file=BASE_DIR / "manual_onboarding_fallback.json")
+        valid_squads = {sname for sname, _, _ in SQUADS}
 
         async def ok(_request: web.Request) -> web.Response:
-            return web.Response(text="Ms. Arc is online!")
+            return web.Response(text="Ms. Arc is online!", headers={"X-Content-Type-Options": "nosniff"})
 
-        cors_headers = {
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods": "POST, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type",
-        }
+        async def challenge_options(request: web.Request) -> web.Response:
+            origin = request.headers.get("Origin")
+            if origin and not is_origin_allowed(origin):
+                return web.Response(status=403, headers=security_headers(None))
+            return web.Response(status=204, headers=security_headers(origin))
 
-        async def manual_onboarding_options(_request: web.Request) -> web.Response:
-            return web.Response(status=204, headers=cors_headers)
+        async def challenge_get(request: web.Request) -> web.Response:
+            origin = request.headers.get("Origin")
+            headers = security_headers(origin)
+            if origin and not is_origin_allowed(origin):
+                return web.json_response({"error": "Origin not allowed"}, status=403, headers=headers)
+            ip = get_client_ip(request.headers, request.transport.get_extra_info("peername") if request.transport else None)
+            allowed, retry_after = guard.check_challenge_rate(ip)
+            if not allowed:
+                headers["Retry-After"] = str(retry_after)
+                return web.json_response({"error": "Too many challenge requests"}, status=429, headers=headers)
+            return web.json_response(guard.issue_challenge(ip), headers=headers)
+
+        async def manual_onboarding_options(request: web.Request) -> web.Response:
+            origin = request.headers.get("Origin")
+            if origin and not is_origin_allowed(origin):
+                return web.Response(status=403, headers=security_headers(None))
+            return web.Response(status=204, headers=security_headers(origin))
 
         async def manual_onboarding_post(request: web.Request) -> web.Response:
+            origin = request.headers.get("Origin")
+            headers = security_headers(origin)
+            if origin and not is_origin_allowed(origin):
+                return web.json_response({"error": "Origin not allowed"}, status=403, headers=headers)
+
+            ip = get_client_ip(request.headers, request.transport.get_extra_info("peername") if request.transport else None)
+            rate_ok, rate_msg, rate_status, retry_after = guard.check_submission_rate(ip)
+            if not rate_ok:
+                if retry_after:
+                    headers["Retry-After"] = str(retry_after)
+                logger.warning("Blocked onboarding request from %s (%s): %s", ip, rate_status, rate_msg)
+                return web.json_response({"error": rate_msg}, status=rate_status, headers=headers)
+
             try:
                 payload = await request.json()
             except Exception:
-                return web.json_response({"error": "Invalid JSON"}, status=400, headers=cors_headers)
+                return web.json_response({"error": "Invalid JSON"}, status=400, headers=headers)
 
-            name = str(payload.get("name", "")).strip()
-            email = str(payload.get("email", "")).strip()
-            if not name or not email:
-                return web.json_response({"error": "Name and email are required"}, status=400, headers=cors_headers)
+            if not isinstance(payload, dict):
+                return web.json_response({"error": "Invalid payload format"}, status=400, headers=headers)
+
+            bot_ok, bot_msg, bot_status = guard.verify_bot_protection(payload, ip)
+            if not bot_ok:
+                logger.warning("Bot protection rejected %s (%s): %s", ip, bot_status, bot_msg)
+                return web.json_response({"error": bot_msg}, status=bot_status, headers=headers)
+
+            valid_ok, result, val_status = guard.validate_and_sanitize(payload, valid_squads)
+            if not valid_ok or not isinstance(result, dict):
+                return web.json_response({"error": str(result)}, status=val_status, headers=headers)
+
+            clean = result
+            name = clean["name"]
+            email = clean["email"]
+            team = clean["team"]
+            discord_handle = clean["discord"]
 
             guild_id_raw = os.getenv("DISCORD_GUILD_ID", "")
             guild = self.get_guild(int(guild_id_raw)) if guild_id_raw.isdigit() else None
-            if guild is None:
-                return web.json_response({"error": "Guild not ready"}, status=503, headers=cors_headers)
+            requests_ch = discord.utils.get(guild.text_channels, name="squad-requests") if guild else None
+            if guild is None or requests_ch is None:
+                reason = "guild_not_ready" if guild is None else "channel_not_found"
+                if guard.save_fallback_submission(clean, reason):
+                    logger.warning("Discord unavailable (%s); queued application for %s to fallback file", reason, name)
+                    return web.json_response({"ok": True, "fallback": True}, status=202, headers=headers)
+                return web.json_response({"error": "Service temporarily unavailable"}, status=503, headers=headers)
 
-            requests_ch = discord.utils.get(guild.text_channels, name="squad-requests")
-            if requests_ch is None:
-                return web.json_response({"error": "#squad-requests not found"}, status=500, headers=cors_headers)
-
-            team = str(payload.get("team", "Nothing — just chill")).strip()
             squad_match = next(((sname, scolor) for sname, _, scolor in SQUADS if sname.lower() == team.lower()), None)
             embed_color = squad_match[1] if squad_match else discord.Color.blurple()
 
-            discord_handle = str(payload.get("discord", "Not provided")).strip() or "Not provided"
             matched_member = None
             if discord_handle != "Not provided":
                 clean_handle = discord_handle.lstrip("@").lower()
@@ -741,7 +784,7 @@ class MsArcClient(discord.Client):
                 title=f"📝 Manual Onboarding — {name}",
                 description=(
                     f"**Discord:** {matched_member.mention if matched_member else discord_handle}\n"
-                    f"**Note:** {str(payload.get('note', '—'))[:400]}"
+                    f"**Note:** {clean['note']}"
                 ),
                 color=embed_color,
             )
@@ -749,52 +792,71 @@ class MsArcClient(discord.Client):
                 embed.set_thumbnail(url=matched_member.display_avatar.url)
             embed.add_field(
                 name="Basic Info",
-                value=f"{name} • Age {payload.get('age', '?')} • {payload.get('city', '?')}",
+                value=f"{name} • Age {clean['age']} • {clean['city']}",
                 inline=False,
             )
             embed.add_field(
                 name="Contact",
-                value=f"📧 {email}\n📱 {payload.get('mobile', 'Not provided')}",
+                value=f"📧 {email}\n📱 {clean['mobile']}",
                 inline=True,
             )
             embed.add_field(
                 name="Track & Squad",
-                value=f"🎯 {payload.get('track', '?')}\n🛡️ {team}",
+                value=f"🎯 {clean['track']}\n🛡️ {team}",
                 inline=True,
             )
             embed.add_field(
                 name="Academics",
-                value=f"{payload.get('college', '?')} — {payload.get('course', '?')} ({payload.get('stream', '?')})",
+                value=f"{clean['college']} — {clean['course']} ({clean['stream']})",
                 inline=False,
             )
-            embed.add_field(name="Hobbies", value=str(payload.get("hobbies", "—"))[:250], inline=False)
+            embed.add_field(name="Hobbies", value=clean["hobbies"], inline=False)
             if squad_match:
-                embed.add_field(name="Why Join?", value=str(payload.get("why_join") or "—")[:400], inline=False)
-                embed.add_field(name="Job / Role Offered", value=str(payload.get("team_job") or "—")[:300], inline=False)
-            embed.set_footer(text="Submitted via ZYRON Manual Onboarding Form")
+                embed.add_field(name="Why Join?", value=clean["why_join"] or "—", inline=False)
+                embed.add_field(name="Job / Role Offered", value=clean["team_job"] or "—", inline=False)
 
-            admin_role = discord.utils.get(guild.roles, name="Admin")
-            leader_role = discord.utils.get(guild.roles, name="Team Leader")
+            elevated = guard.is_elevated_mode()
+            embed.set_footer(
+                text="Submitted via ZYRON Manual Onboarding Form"
+                + (" (Elevated Security Mode)" if elevated else "")
+            )
+
             ping_text = ""
-            if squad_match:
-                squad_role = discord.utils.get(guild.roles, name=squad_match[0])
-                leaders = [
-                    m for m in guild.members
-                    if not m.bot and leader_role and leader_role in m.roles and squad_role and squad_role in m.roles
-                ]
-                if leaders:
-                    ping_text = " ".join(m.mention for m in leaders)
+            if not elevated:
+                admin_role = discord.utils.get(guild.roles, name="Admin")
+                leader_role = discord.utils.get(guild.roles, name="Team Leader")
+                if squad_match:
+                    squad_role = discord.utils.get(guild.roles, name=squad_match[0])
+                    leaders = [
+                        m for m in guild.members
+                        if not m.bot and leader_role and leader_role in m.roles and squad_role and squad_role in m.roles
+                    ]
+                    if leaders:
+                        ping_text = " ".join(m.mention for m in leaders)
+                    elif admin_role:
+                        ping_text = f"{admin_role.mention} *(no {squad_match[0]} Team Leader assigned)*"
                 elif admin_role:
-                    ping_text = f"{admin_role.mention} *(no {squad_match[0]} Team Leader assigned)*"
-            elif admin_role:
-                ping_text = admin_role.mention
+                    ping_text = admin_role.mention
 
-            await requests_ch.send(content=ping_text, embed=embed)
+            try:
+                await requests_ch.send(
+                    content=ping_text,
+                    embed=embed,
+                    allowed_mentions=discord.AllowedMentions(everyone=False, users=True, roles=True),
+                )
+            except discord.HTTPException as exc:
+                logger.error("Failed to send manual onboarding embed to Discord: %s", exc)
+                if guard.save_fallback_submission(clean, "discord_http_error"):
+                    return web.json_response({"ok": True, "fallback": True}, status=202, headers=headers)
+                return web.json_response({"error": "Failed to deliver application"}, status=502, headers=headers)
+
             logger.info("Posted manual onboarding application for %s (%s) to #%s", name, team, requests_ch.name)
-            return web.json_response({"ok": True}, headers=cors_headers)
+            return web.json_response({"ok": True}, headers=headers)
 
         app.router.add_get("/", ok)
         app.router.add_get("/health", ok)
+        app.router.add_route("OPTIONS", "/api/challenge", challenge_options)
+        app.router.add_get("/api/challenge", challenge_get)
         app.router.add_route("OPTIONS", "/api/manual-onboarding", manual_onboarding_options)
         app.router.add_post("/api/manual-onboarding", manual_onboarding_post)
         runner = web.AppRunner(app)
