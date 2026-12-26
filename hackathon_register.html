@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZYRON Forge — Duo Registration</title>
+<style>
+  :root{--bg:#090b10;--card:#11141e;--line:#22283a;--txt:#eef1f8;--mut:#929ab2;--a:#9d6bff;--c:#35d9d0;--err:#ff7a90;--ok:#22c55e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;padding:24px 16px 48px}
+  .wrap{max-width:680px;margin:0 auto;display:grid;gap:16px}
+  .banner{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1px solid var(--line);display:block;background:#0a0b0f}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mut);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .meta b{color:var(--txt)}
+  .org-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#0c0f17;margin-bottom:16px;font-size:13px;color:var(--mut)}
+  .sponsor{display:inline-flex;align-items:center;gap:8px;color:var(--txt);font-weight:600}
+  .sponsor img{width:22px;height:22px;border-radius:6px;display:block}
+  h1{font-size:22px;margin-bottom:4px}
+  .sub{font-size:14px;color:var(--mut);margin-bottom:18px}
+  .stack{display:grid;gap:14px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.row2{grid-template-columns:1fr}}
+  .ps-list{display:grid;gap:8px}
+  .ps-opt{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#0c0f17;transition:.15s}
+  .ps-opt:hover{border-color:var(--a)}
+  .ps-opt.on{border-color:var(--c);background:rgba(53,217,208,.07)}
+  .ps-opt input{margin-top:3px;accent-color:var(--c)}
+  .ps-opt b{display:block;font-size:14px}
+  .ps-opt span{font-size:12.5px;color:var(--mut)}
+  .f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+  .f input,.f select,.f textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0c0f17;color:var(--txt);font:inherit;font-size:14px;outline:none}
+  .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--a)}
+  .tag{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--c);font-weight:700;margin-top:4px}
+  .btn{cursor:pointer;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;font-size:15px;background:linear-gradient(135deg,var(--a),#6d4aff);color:#fff;width:100%}
+  .btn.sec{background:transparent;border:1px solid var(--line);width:auto;padding:9px 16px;font-size:13px}
+  .err{color:var(--err);font-size:13px;font-weight:600;min-height:18px}
+  .done{text-align:center}
+  .done h2{color:var(--ok);margin-bottom:6px}
+  .sum{text-align:left;background:#0c0f17;border:1px solid var(--line);border-radius:10px;padding:13px;margin:14px 0;font-size:13px;color:var(--mut);white-space:pre-wrap}
+  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);padding:4px 2px}
+  .foot a{color:var(--c);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <img src="assets/zyron/zyron-forge-banner.png" alt="ZYRON Forge Hackathon Banner" class="banner">
+
+  <section class="card">
+    <div class="org-row">
+      <span>Organized by <b style="color:var(--txt)">ZYRON Community</b></span>
+      <span class="sponsor"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI</span>
+    </div>
+
+    <div class="meta">
+      <span>👥 <b>Duo Only</b> (Team of 2 · Any School/College)</span>
+      <span>🕙 <b>Opens:</b> Today 10:00 AM</span>
+      <span>🏆 <b>Prize Reveal:</b> 8:00 PM</span>
+      <span>⏳ <b>Closes:</b> Tomorrow 8:00 AM</span>
+    </div>
+
+    <form id="regForm" class="stack" novalidate>
+      <div>
+        <h1>Register Your Duo</h1>
+        <p class="sub">Beginner-friendly Research &amp; Build Hackathon for school students (8th–12th) and college beginners.</p>
+      </div>
+
+      <label class="f">Team Name *<input type="text" id="teamName" required placeholder="e.g. Pixel Pioneers"></label>
+
+      <div class="f">Problem Statement *
+        <div class="ps-list" id="psList">
+          <label class="ps-opt"><input type="radio" name="ps" value="PS 1: Scam, Fake Internship & Phishing Checker"><div><b>PS 1 · Scam, Fake Internship &amp; Phishing Checker</b><span>Analyze student scam patterns &amp; explain URL/message red flags.</span></div></label>
+          <label class="ps-opt"><input type="radio" name="ps" value="PS 2: Zero-Jargon Coding Concept Visualizer"><div><b>PS 2 · "Zero-Jargon" Coding Concept Visualizer</b><span>Explain beginner coding topics in plain English / Hinglish with visuals.</span></div></label>
+          <label class="ps-opt"><input type="radio" name="ps" value="PS 3: Study vs. Doomscroll Focus Tracker"><div><b>PS 3 · "Study vs. Doomscroll" Focus Tracker</b><span>Research focus habits &amp; build a distraction-free study consistency tool.</span></div></label>
+          <label class="ps-opt"><input type="radio" name="ps" value="custom"><div><b>PS 4 · Choose Your Own Problem Statement</b><span>Have your own idea? Write your custom problem statement below.</span></div></label>
+        </div>
+      </div>
+
+      <label class="f" id="customPsWrap" hidden>Your Custom Problem Statement *
+        <textarea id="customPs" rows="2" placeholder="Describe your problem statement and what your duo will research/build"></textarea>
+      </label>
+
+      <div class="tag">Member 1 (Team Lead)</div>
+      <div class="row2">
+        <label class="f">Full Name *<input type="text" id="m1Name" required placeholder="Kiran Verma"></label>
+        <label class="f">Email *<input type="email" id="m1Email" required placeholder="kiran.verma@example.net"></label>
+      </div>
+      <div class="row2">
+        <label class="f">WhatsApp / Mobile *<input type="tel" id="m1Phone" required placeholder="+91 90000 12345"></label>
+        <label class="f">School / College *<input type="text" id="m1School" required placeholder="Maple High / Oakridge Tech"></label>
+      </div>
+      <label class="f">Class / Year *
+        <select id="m1Grade" required>
+          <option value="">Select class or year</option>
+          <option>8th Grade</option><option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
+          <option>1st Year (College)</option><option>2nd Year (College)</option><option>3rd Year (College)</option><option>4th Year (College)</option><option>Other</option>
+        </select>
+      </label>
+
+      <div class="tag">Member 2 (Teammate — Required)</div>
+      <div class="row2">
+        <label class="f">Full Name *<input type="text" id="m2Name" required placeholder="Riya Nair"></label>
+        <label class="f">Email *<input type="email" id="m2Email" required placeholder="riya.nair@example.net"></label>
+      </div>
+      <div class="row2">
+        <label class="f">WhatsApp / Mobile *<input type="tel" id="m2Phone" required placeholder="+91 90000 54321"></label>
+        <label class="f">School / College *<input type="text" id="m2School" required placeholder="Any school or college"></label>
+      </div>
+      <label class="f">Class / Year *
+        <select id="m2Grade" required>
+          <option value="">Select class or year</option>
+          <option>8th Grade</option><option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
+          <option>1st Year (College)</option><option>2nd Year (College)</option><option>3rd Year (College)</option><option>4th Year (College)</option><option>Other</option>
+        </select>
+      </label>
+
+      <label class="f">Short Idea Note (optional)<textarea id="idea" rows="2" placeholder="1–2 lines on what your duo plans to research and build"></textarea></label>
+      <p class="err" id="err"></p>
+      <button type="submit" class="btn">Register Duo Team</button>
+    </form>
+
+    <div id="doneBox" class="done" hidden>
+      <h2>✓ Duo Registered!</h2>
+      <p class="sub">Prize pool reveals today at <b>8:00 PM IST</b>. Join the WhatsApp Community for updates.</p>
+      <div class="sum" id="sumOut"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn sec" id="copyBtn">Copy Details</button>
+        <button type="button" class="btn sec" id="resetBtn">Register Another Team</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <a href="https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk" target="_blank" rel="noopener">💬 Join ZYRON WhatsApp Community</a>
+    <span>🔗 <a href="https://ahamviraj.github.io/ms-arc/hackathon_register.html">Share Page</a> · 📧 <a href="mailto:ahamviraj@gmail.com">ahamviraj@gmail.com</a> · 📱 <a href="tel:+919410829603">+91 9410829603</a></span>
+  </footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('input[name="ps"]').forEach(r=>r.onchange=()=>{
+  document.querySelectorAll(".ps-opt").forEach(el=>el.classList.remove("on"));
+  r.closest(".ps-opt").classList.add("on");
+  $("customPsWrap").hidden=r.value!=="custom";
+});
+$("regForm").onsubmit=e=>{
+  e.preventDefault();
+  const err=$("err");err.textContent="";
+  let ps=document.querySelector('input[name="ps"]:checked')?.value;
+  if(!ps){err.textContent="Please select a problem statement.";return}
+  if(ps==="custom"){
+    const cps=$("customPs").value.trim();
+    if(!cps){err.textContent="Please enter your custom problem statement.";$("customPs").focus();return}
+    ps=`Custom PS: ${cps}`;
+  }
+  for(const id of ["teamName","m1Name","m1Email","m1Phone","m1School","m1Grade","m2Name","m2Email","m2Phone","m2School","m2Grade"]){
+    if(!$(id).value.trim()){err.textContent="Please fill in all required fields for both duo members.";$(id).focus();return}
+  }
+  if($("m1Email").value.trim().toLowerCase()===$("m2Email").value.trim().toLowerCase()){
+    err.textContent="Member 1 and Member 2 must be different people (no solo entries).";return;
+  }
+  $("sumOut").textContent=`Team: ${$("teamName").value.trim()}\nProblem Statement: ${ps}\n\nMember 1: ${$("m1Name").value.trim()} · ${$("m1School").value.trim()} (${$("m1Grade").value})\n${$("m1Email").value.trim()} · ${$("m1Phone").value.trim()}\n\nMember 2: ${$("m2Name").value.trim()} · ${$("m2School").value.trim()} (${$("m2Grade").value})\n${$("m2Email").value.trim()} · ${$("m2Phone").value.trim()}\n\nIdea: ${$("idea").value.trim()||"Not provided"}`;
+  $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);
+};
+$("copyBtn").onclick=()=>{navigator.clipboard?.writeText($("sumOut").textContent);$("copyBtn").textContent="Copied ✓";setTimeout(()=>$("copyBtn").textContent="Copy Details",2000)};
+$("resetBtn").onclick=()=>{$("regForm").reset();$("customPsWrap").hidden=true;document.querySelectorAll(".ps-opt").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true};
+</script>
+</body>
+</html>

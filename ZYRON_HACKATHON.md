@@ -1,0 +1,76 @@
+# ⚡ ZYRON Forge — Beginner Research & Build Hackathon
+
+> **Alternate Name Ideas:** `ZYRON CoreHack` · `ZYRON Genesis` · `ZYRON NexusBuild` · `CORE // ZYRON`
+
+## 🚀 About the Hackathon
+
+**Organized by:** ZYRON Community  
+**Sponsored by:** Scar AI
+
+**ZYRON Forge** is a beginner-friendly, research-first hackathon built especially for school students (Class 8th–12th) and 1st-year college students taking their first steps into coding. Pick one of our problem statements — or bring your own — do quick hands-on research, and build a simple, meaningful prototype using HTML/CSS/JS, Python, or basic APIs!
+
+---
+
+## 🌐 Community Info
+
+- **WhatsApp Community:** https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk
+- **Contact 1 (Email):** `ahamviraj@gmail.com`
+- **Contact 2 (Phone / WhatsApp):** `+91 9410829603`
+
+---
+
+## 📅 Schedule & Registration
+
+| Milestone | Date & Time (IST) |
+| :--- | :--- |
+| **Registration Opens** | **Today, December 26, 2026 — 10:00 AM** |
+| **Prize Pool Reveal** | **Today, December 26, 2026 — 8:00 PM** |
+| **Registration Closes** | **Tomorrow, December 27, 2026 — 8:00 AM** |
+
+- **Team Size:** **Duo Only (Team of 2)** — **No solo participation allowed.** Teammates can be from **any school or college** (Class 8th–12th and college students welcome).
+- **Registration Link:** https://ahamviraj.github.io/ms-arc/hackathon_register.html
+
+---
+
+## 🔬 Official Problem Statements (Beginner-Friendly Track)
+
+Designed specifically for **1st-year students and beginners** — buildable with HTML/CSS/JS, Python, or simple APIs, while still encouraging real-world research.
+
+---
+
+### PS 1: Scam, Fake Internship & Phishing Checker for College Students
+- **Domain:** Web / Python Basics & Digital Safety
+- **The Problem:** First-year students constantly get targeted by fake "pay ₹500 for an internship certificate", suspicious scholarship links, and WhatsApp/Telegram phishing messages.
+- **What to Research:** Collect and study 15–20 real scam/spam patterns targeting students (suspicious domain tricks, urgency phrases, fake HR emails, shortened URLs) and document the red flags.
+- **What to Build:** A simple web page or Python tool where a student pastes a message or URL and gets a **Risk Score + plain-English explanation** of the red flags found.
+
+---
+
+### PS 2: "Zero-Jargon" Coding Concept Visualizer (in Plain English / Hinglish)
+- **Domain:** EdTech & Interactive Web
+- **The Problem:** Official documentation for beginner topics (Git branches, loops, recursion, APIs, pointers) feels intimidating to 1st-year coders.
+- **What to Research:** Survey/ask 10–15 classmates which 3 coding concepts confuse them the most and *why* existing tutorials fail them.
+- **What to Build:** A clean interactive mini-site or CLI guide that explains those concepts step-by-step using everyday analogies, simple animations/diagrams, and a quick 5-question self-check quiz.
+
+---
+
+### PS 3: "Study vs. Doomscroll" Focus & Consistency Tracker
+- **Domain:** Productivity & Habit Tech
+- **The Problem:** First-year students want to learn coding consistently, but get stuck in tutorial hell or lose track of hours spent scrolling.
+- **What to Research:** Research 3–4 proven study/focus methods (Pomodoro, active recall, habit streaks) and test what actually keeps beginners consistent without burnout.
+- **What to Build:** A clean, distraction-free web timer + daily coding log that shows a visual streak, focus-to-break ratio, and weekly reflection notes.
+
+---
+
+### PS 4: Open / Custom Problem Statement (Bring Your Own Idea)
+- **Domain:** Open Innovation (Any Tech / Student Life / Local Problem)
+- **The Problem:** Have a real-world problem from your school, college, neighborhood, or daily life that excites your duo? Propose your own problem statement!
+- **What to Research:** Clearly define who faces the problem, gather quick real-world observations or survey insights, and explain why existing tools fall short.
+- **What to Build:** A working beginner-friendly prototype (web app, script, or tool) that solves the problem cleanly.
+
+---
+
+## 🏆 Prize Pool
+
+- **Prize Pool Reveal:** Today, **December 26, 2026 at 8:00 PM IST**
+- **Full Hackathon Info & Updates:** Available on the hackathon website *(add live website URL when published)*.

@@ -1,0 +1,28 @@
+⚡ *ZYRON Forge — Beginner Research & Build Hackathon!* ⚡
+_Organized by ZYRON Community | Sponsored by Scar AI_ ✨
+
+Whether you're in school (*Class 8th–12th*) or college, or just starting out with coding — this hackathon is built for *you*! Pick a real-world problem (or bring your own!), do quick hands-on research, and build a simple prototype using HTML/CSS/JS, Python, or basic APIs. 🚀
+
+👥 *Team Rule:* *Duo Only (Team of 2)* — *No solo participation allowed.* Teammates can be from *any school or college*!
+
+🔬 *Problem Statements:*
+1️⃣ *Scam, Fake Internship & Phishing Checker* for students
+2️⃣ *"Zero-Jargon" Coding Concept Visualizer* (Plain English / Hinglish)
+3️⃣ *"Study vs. Doomscroll" Focus & Consistency Tracker*
+4️⃣ *Open / Custom PS* — Propose your own problem statement!
+
+📅 *Important Timings (IST):*
+• *Registration Opens:* Today, 10:00 AM
+• *Prize Pool Reveal:* Today, 8:00 PM 🏆
+• *Registration Closes:* Tomorrow, 8:00 AM ⏳
+
+📝 *Register Your Duo Here:* https://ahamviraj.github.io/ms-arc/hackathon_register.html
+
+💬 *Join the ZYRON WhatsApp Community for updates & finding a teammate:*
+https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk
+
+📩 *Questions?*
+• Email: ahamviraj@gmail.com
+• Phone / WhatsApp: +91 9410829603
+
+Team up as a duo and grab your spot! 🔥
