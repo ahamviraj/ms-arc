@@ -250,7 +250,7 @@
       <div class="top-bar">
         <div class="left">
           <span>Organized by <strong style="color:var(--text)">ZYRON Community</strong></span>
-          <span class="tag-pill glow">24 Hours</span>
+          <span class="tag-pill glow">12 Hours · 3 Rounds</span>
           <span class="tag-pill">Duo Only</span>
           <span class="tag-pill">Min. Age 16</span>
           <span class="tag-pill">Fee: ₹100 / team</span>
@@ -266,7 +266,7 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15 8.5L22 9.3L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.3L9 8.5L12 2Z"/></svg>
         Event Brief
       </h2>
-      <p class="lead">A beginner-friendly, research-first 24-hour hackathon. Research a real problem as a duo and ship a working prototype using HTML/CSS/JS, Python, or basic APIs.</p>
+      <p class="lead">A beginner-friendly, research-first <b>12-hour hackathon</b> across 3 rounds (Ideathon → Buildathon → Finale). Research a real problem as a duo and ship a working prototype.</p>
 
       <div class="strict-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -278,7 +278,9 @@
         <tr><td>Minimum Age</td><td>16 Years (Both Members)</td></tr>
         <tr><td>Registration Fee</td><td>₹100 per team</td></tr>
         <tr><td>Reg. Window</td><td>26 Dec 10 AM – 28 Dec 10 AM IST</td></tr>
-        <tr><td>Buildathon</td><td>28 Dec 12:01 PM – 29 Dec 11:59 AM</td></tr>
+        <tr><td>Round 1 (Ideathon)</td><td>28 Dec, 12 PM – 4 PM (4h · 1-pg .docx)</td></tr>
+        <tr><td>Round 2 (Buildathon)</td><td>28 Dec, 4 PM – 12 AM (8h · Ends 12 AM)</td></tr>
+        <tr><td>Round 3 (Finale)</td><td>Prototype polish, judging &amp; winners</td></tr>
       </table>
 
       <h2>
@@ -331,7 +333,7 @@
         <div><b>Presentation (Deck + Demo)</b><span>15 pts</span></div>
         <div><b>Bonus: Preview &amp; Command Log</b><span>5 pts</span></div>
       </div>
-      <p class="judge-note"><b>2-Step Inspection:</b> (1) AI screening shortlists top <b>50%</b> → (2) Human judges pick <b>3 Finalists</b>. Deliverables: <b>Pitch Deck PDF</b>, <b>Source Code</b> (GitHub or public G-Drive ZIP), &amp; <b>Pitch/Demo Video</b> (+ optional live preview).</p>
+      <p class="judge-note"><b>2-Step Inspection:</b> (1) AI screening shortlists top <b>50%</b> → (2) Human judges pick <b>3 Finalists</b>. Deliverables: <b>1-pg Ideathon .docx</b> (Round 1), <b>Pitch Deck PDF</b>, <b>Source Code</b> (GitHub or public G-Drive ZIP), &amp; <b>Pitch/Demo Video</b>.</p>
 
       <h2>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -714,11 +716,11 @@ $("regForm").onsubmit=async e=>{
       }
       const sbRes=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
       if(!sbRes.ok)throw new Error("Could not save to database. Please try again.");
-      $("doneSub").textContent="Saved to ZYRON Database & Discord. Buildathon runs 28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST (Fee: ₹100/team).";
+      $("doneSub").textContent="Saved to ZYRON Database & Discord. Hackathon runs 28 Dec, 12:00 PM – 12:00 AM IST (12h · 3 Rounds · Fee: ₹100/team).";
     }else{
       const sbRes=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
       if(!sbRes.ok)throw new Error("Could not save to database. Please try again.");
-      $("doneSub").textContent="Saved to ZYRON Database. Buildathon runs 28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST (Fee: ₹100/team).";
+      $("doneSub").textContent="Saved to ZYRON Database. Hackathon runs 28 Dec, 12:00 PM – 12:00 AM IST (12h · 3 Rounds · Fee: ₹100/team).";
     }
     sent=true;
     $("sumOut").textContent=`Team: ${payload.team_name}\nTrack: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} (${payload.member1_age}, ${payload.member1_gender}) · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}${payload.member1_portfolio?`\nPortfolio: ${payload.member1_portfolio}`:""}\n\nMember 2: ${payload.member2_name} (${payload.member2_age}, ${payload.member2_gender}) · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}${payload.member2_portfolio?`\nPortfolio: ${payload.member2_portfolio}`:""}\n\nNote: ${payload.idea||"Not provided"}`;

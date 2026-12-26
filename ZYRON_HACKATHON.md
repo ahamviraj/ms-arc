@@ -6,9 +6,9 @@
 
 **Organized by:** ZYRON Community  
 **Sponsored by:** Scar AI  
-**Format:** 24 Hours Hackathon
+**Format:** 12 Hours Hackathon (3 Rounds: Ideathon → Buildathon → Finale)
 
-**ZYRON Forge** is a beginner-friendly, research-first hackathon built especially for school students (Class 8th–12th) and 1st-year college students taking their first steps into coding. Pick one of our problem statements — or bring your own — do quick hands-on research, and build a simple, meaningful prototype using HTML/CSS/JS, Python, or basic APIs!
+**ZYRON Forge** is a beginner-friendly, research-first **12-hour hackathon** built especially for school students (Class 8th–12th), 1st-year college students, and just-started beginner freelancers taking their first steps into coding. Pick one of our problem statements — or bring your own — do quick hands-on research, and build a simple, meaningful prototype using HTML/CSS/JS, Python, or basic APIs!
 
 ---
 
@@ -26,9 +26,10 @@
 | :--- | :--- |
 | **Registration Starts** | **December 26, 2026 — 10:00 AM** |
 | **Registration Closes (Extended)** | **December 28, 2026 — 10:00 AM** |
-| **Buildathon Starts** | **December 28, 2026 — 12:01 PM** |
-| **Buildathon Ends** | **December 29, 2026 — 11:59 AM** |
-| **Duration** | **24 Hours Hackathon** |
+| **Round 1: Ideathon (4 Hours)** | **December 28, 2026 — 12:00 PM to 4:00 PM** |
+| **Round 2: Buildathon (8 Hours)** | **December 28, 2026 — 4:00 PM to 12:00 AM (Midnight)** |
+| **Round 3: The Finale** | **Prototype Refinement, Judging & Winners Announcement** |
+| **Total Duration** | **12 Hours Hackathon (Ends at 12:00 AM)** |
 | **Registration Fee** | **₹100 per team (Duo)** |
 | **Prize Pool** | **3 Finalists + Participation Certificates** |
 
@@ -99,6 +100,11 @@ Designed specifically for **1st-year students and beginners** — buildable with
 ### Two-Step Inspection
 1. **AI Screening:** Shortlists the top **50%** of participants.
 2. **Manual Human Judges' Inspection:** Evaluates shortlisted teams to select the **3 Finalists** (Winner, 1st Runner-up, 2nd Runner-up).
+
+### Three-Round Structure
+1. **Round 1 — Ideathon (4 Hours · 12:00 PM – 4:00 PM):** Teams submit a **single-page Word document (`.docx`)** presenting their chosen Problem Statement, Proposed Solution, and Expected Real-World Impact.
+2. **Round 2 — Buildathon (8 Hours · 4:00 PM – 12:00 AM Midnight):** Teams build their working prototype. The 12-hour hackathon concludes at **12:00 AM**.
+3. **Round 3 — The Finale:** Covers prototype improvement/polish, two-step judging inspection, and crowning the 3 Finalists (Winner, 1st Runner-up, 2nd Runner-up).
 
 ### Mandatory Submission Deliverables
 1. **Pitch Deck (PDF):** Problem statement, solution, real-world impact, architecture (what was built + future plan).

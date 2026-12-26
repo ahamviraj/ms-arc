@@ -1,6 +1,6 @@
 📢 *ZYRON Forge — Schedule Update & Registration Extended!* ⚡
 _Organized by ZYRON Community | Sponsored by Scar AI_ ✨
-*24 Hours Hackathon*
+*12 Hours Hackathon · 3 Rounds*
 
 Whether you're in school (*Class 8th–12th*) or college, or just starting out with coding — this hackathon is built for *you*! Pick a real-world problem (or bring your own!), do quick hands-on research, and build a simple prototype using HTML/CSS/JS, Python, or basic APIs. 🚀
 
@@ -15,7 +15,10 @@ Whether you're in school (*Class 8th–12th*) or college, or just starting out w
 
 📅 *Updated Timings (IST):*
 • *Registration Extended Till:* *28 Dec, 10:00 AM* ⏳
-• *Buildathon:* *28 Dec, 12:01 PM – 29 Dec, 11:59 AM* (24 Hours) 🚀
+• *Hackathon Window:* *28 Dec, 12:00 PM – 12:00 AM (Midnight)* (12 Hours) 🚀
+  ◦ *Round 1 — Ideathon (4 hrs):* Submit a 1-page Word doc (`.docx`) with Problem, Solution & Impact
+  ◦ *Round 2 — Buildathon (8 hrs):* Build your working prototype
+  ◦ *Round 3 — The Finale:* Prototype polish, judging & winners!
 
 🏆 *Prize Pool (3 Finalists):*
 🥇 *Winner:* _Grok Build (Cursor) Plus subscription for 1 month_ *+* _Scar AI's Research pack 25 for 6 months_ *+* _Certification of Winner_
