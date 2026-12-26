@@ -5,7 +5,8 @@
 ## 🚀 About the Hackathon
 
 **Organized by:** ZYRON Community  
-**Sponsored by:** Scar AI
+**Sponsored by:** Scar AI  
+**Format:** 24 Hours Hackathon
 
 **ZYRON Forge** is a beginner-friendly, research-first hackathon built especially for school students (Class 8th–12th) and 1st-year college students taking their first steps into coding. Pick one of our problem statements — or bring your own — do quick hands-on research, and build a simple, meaningful prototype using HTML/CSS/JS, Python, or basic APIs!
 
@@ -23,9 +24,11 @@
 
 | Milestone | Date & Time (IST) |
 | :--- | :--- |
-| **Registration Opens** | **Today, December 26, 2026 — 10:00 AM** |
-| **Prize Pool Reveal** | **Today, December 26, 2026 — 8:00 PM** |
-| **Registration Closes** | **Tomorrow, December 27, 2026 — 8:00 AM** |
+| **Registration Starts** | **December 26, 2026 — 10:00 AM** |
+| **Registration Closes** | **December 27, 2026 — 8:00 AM** |
+| **Build Begins** | **December 27, 2026 — 10:00 AM** |
+| **Duration** | **24 Hours Hackathon** |
+| **Prize Pool** | **Revealing soon** |
 
 - **Team Size:** **Duo Only (Team of 2)** — **No solo participation allowed.** Teammates can be from **any school or college** (Class 8th–12th and college students welcome).
 - **Registration Link:** https://ahamviraj.github.io/ms-arc/hackathon_register.html
@@ -72,5 +75,5 @@ Designed specifically for **1st-year students and beginners** — buildable with
 
 ## 🏆 Prize Pool
 
-- **Prize Pool Reveal:** Today, **December 26, 2026 at 8:00 PM IST**
+- **Prize Pool:** Revealing soon
 - **Full Hackathon Info & Updates:** Available on the hackathon website *(add live website URL when published)*.

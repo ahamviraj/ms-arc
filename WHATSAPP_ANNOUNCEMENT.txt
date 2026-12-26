@@ -1,5 +1,6 @@
 ⚡ *ZYRON Forge — Beginner Research & Build Hackathon!* ⚡
 _Organized by ZYRON Community | Sponsored by Scar AI_ ✨
+*24 Hours Hackathon*
 
 Whether you're in school (*Class 8th–12th*) or college, or just starting out with coding — this hackathon is built for *you*! Pick a real-world problem (or bring your own!), do quick hands-on research, and build a simple prototype using HTML/CSS/JS, Python, or basic APIs. 🚀
 
@@ -12,9 +13,10 @@ Whether you're in school (*Class 8th–12th*) or college, or just starting out w
 4️⃣ *Open / Custom PS* — Propose your own problem statement!
 
 📅 *Important Timings (IST):*
-• *Registration Opens:* Today, 10:00 AM
-• *Prize Pool Reveal:* Today, 8:00 PM 🏆
-• *Registration Closes:* Tomorrow, 8:00 AM ⏳
+• *Registration:* 26 Dec, 10:00 AM – 27 Dec, 8:00 AM ⏳
+• *Build Begins:* 27 Dec by 10:00 AM 🚀
+• *Duration:* 24 Hours Hackathon
+• *Prize Pool:* Revealing soon 🏆
 
 📝 *Register Your Duo Here:* https://ahamviraj.github.io/ms-arc/hackathon_register.html
 
