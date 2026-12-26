@@ -55,14 +55,17 @@
 
   .container{position:relative;z-index:1;max-width:1120px;margin:0 auto;display:grid;gap:20px}
 
-  .hero-wrap{position:relative;border-radius:16px;padding:1px;background:linear-gradient(135deg,rgba(157,107,255,.5),rgba(53,217,208,.35),rgba(252,163,17,.25));box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 42px rgba(157,107,255,.14);animation:rise .5s var(--ease) both}
-  .hero-banner{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:15px;display:block;background:#09090b}
+  .hero-card{
+    position:relative;border-radius:16px;padding:1px;
+    background:linear-gradient(135deg,rgba(157,107,255,.5),rgba(53,217,208,.35),rgba(252,163,17,.25));
+    box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 42px rgba(157,107,255,.14);animation:rise .5s var(--ease) both;
+  }
+  .hero-inner{background:var(--surface);backdrop-filter:blur(16px);border-radius:15px;overflow:hidden}
+  .hero-banner{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#09090b}
 
   .top-bar{
     display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
-    padding:12px 18px;background:var(--surface);backdrop-filter:blur(16px);
-    border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--muted);
-    box-shadow:0 8px 28px rgba(0,0,0,.3);animation:rise .55s var(--ease) .05s both;
+    padding:13px 18px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);
   }
   .top-bar .left{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .tag-pill{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text)}
@@ -241,19 +244,20 @@
 </div>
 
 <div class="container">
-  <div class="hero-wrap">
-    <img src="assets/zyron/zyron-forge-banner.png" alt="ZYRON Forge — 24-Hour Beginner Research & Build Hackathon" class="hero-banner">
-  </div>
-
-  <div class="top-bar">
-    <div class="left">
-      <span>Organized by <strong style="color:var(--text)">ZYRON Community</strong></span>
-      <span class="tag-pill glow">24 Hours</span>
-      <span class="tag-pill">Duo Only</span>
-      <span class="tag-pill">Min. Age 16</span>
-      <span class="tag-pill">Fee: ₹100 / team</span>
+  <div class="hero-card">
+    <div class="hero-inner">
+      <img src="assets/zyron/zyron-forge-banner.png" alt="ZYRON Forge — 24-Hour Beginner Research & Build Hackathon" class="hero-banner">
+      <div class="top-bar">
+        <div class="left">
+          <span>Organized by <strong style="color:var(--text)">ZYRON Community</strong></span>
+          <span class="tag-pill glow">24 Hours</span>
+          <span class="tag-pill">Duo Only</span>
+          <span class="tag-pill">Min. Age 16</span>
+          <span class="tag-pill">Fee: ₹100 / team</span>
+        </div>
+        <a class="sponsor" href="https://scar-ai-zeta.vercel.app/" target="_blank" rel="noopener"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI ↗</a>
+      </div>
     </div>
-    <a class="sponsor" href="https://scar-ai-zeta.vercel.app/" target="_blank" rel="noopener"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI ↗</a>
   </div>
 
   <div class="layout">
