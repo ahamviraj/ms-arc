@@ -16,7 +16,12 @@ Whether you're in school (*Class 8th–12th*) or college, or just starting out w
 📅 *Updated Timings (IST):*
 • *Registration Extended Till:* *28 Dec, 10:00 AM* ⏳
 • *Buildathon:* *28 Dec, 12:01 PM – 29 Dec, 11:59 AM* (24 Hours) 🚀
-• *Prize Pool:* Revealing soon 🏆
+
+🏆 *Prize Pool (3 Finalists):*
+🥇 *Winner:* _Grok Build (Cursor) for 1 month_ (₹750/-) + _Scar AI for 6 months_ (₹126/-) + _Certificate of Winner_
+🥈 *1st Runner-up:* _Scar AI for 6 months_ (₹126/-) + _Certificate of Runner-up_
+🥉 *2nd Runner-up:* _Scar AI for 3 months_ (₹33/-) + _Certificate of Runner-up_
+🎖️ *Everyone:* _Certificate of Participation_
 
 📝 *Register Your Duo Here:* https://ahamviraj.github.io/ms-arc/hackathon_register.html
 

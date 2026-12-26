@@ -30,7 +30,7 @@
 | **Buildathon Ends** | **December 29, 2026 — 11:59 AM** |
 | **Duration** | **24 Hours Hackathon** |
 | **Registration Fee** | **₹100 per team (Duo)** |
-| **Prize Pool** | **Revealing soon** |
+| **Prize Pool** | **3 Finalists + Participation Certificates** |
 
 - **Team Size:** **Duo Only (Team of 2)** — **No solo participation allowed.** Teammates can be from **any school or college** (Class 8th–12th and college students welcome).
 - **Registration Link:** https://ahamviraj.github.io/ms-arc/hackathon_register.html
@@ -75,7 +75,10 @@ Designed specifically for **1st-year students and beginners** — buildable with
 
 ---
 
-## 🏆 Prize Pool
+## 🏆 Prize Pool (3 Finalists)
 
-- **Prize Pool:** Revealing soon
-- **Full Hackathon Info & Updates:** Available on the hackathon website *(add live website URL when published)*.
+- 🥇 **Winner:** *Grok Build (Cursor) for 1 month* (₹750/-) + *Scar AI for 6 months* (₹21×6 = ₹126/-) + *Certificate of Winner*
+- 🥈 **1st Runner-up:** *Scar AI for 6 months* (₹21×6 = ₹126/-) + *Certificate of Runner-up*
+- 🥉 **2nd Runner-up:** *Scar AI for 3 months* (₹11×3 = ₹33/-) + *Certificate of Runner-up*
+- 🎖️ **Everyone:** *Certificate of Participation*
+- **Full Hackathon Info & Updates:** https://ahamviraj.github.io/ms-arc/hackathon_register.html
