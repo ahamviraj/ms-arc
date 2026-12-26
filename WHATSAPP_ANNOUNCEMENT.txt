@@ -13,12 +13,11 @@ Whether you're in school (*Class 8th–12th*) or college, or just starting out w
 3️⃣ *"Study vs. Doomscroll" Focus & Consistency Tracker*
 4️⃣ *Open / Custom PS* — Propose your own problem statement!
 
-📅 *Updated Timings (IST):*
+📅 *Updated Timings (28 Dec · IST):*
 • *Registration Extended Till:* *28 Dec, 10:00 AM* ⏳
-• *Hackathon Window:* *28 Dec, 12:00 PM – 12:00 AM (Midnight)* (12 Hours) 🚀
-  ◦ *Round 1 — Ideathon (4 hrs):* Submit a 1-page Word doc (`.docx`) with Problem, Solution & Impact
-  ◦ *Round 2 — Buildathon (8 hrs):* Build your working prototype
-  ◦ *Round 3 — The Finale:* Prototype polish, judging & winners!
+• *Round 1 — IDEATHON:* *12:00 PM ~ 03:00 PM* (Submit 1-page Word doc `.docx`: Problem, Solution & Impact)
+• *Round 2 — BUILDATHON:* *04:00 PM ~ 11:59 PM* (Build your working prototype) 🚀
+• *Round 3 — FINALE:* *To Be Announced* (Prototype polish, judging & winners!)
 
 🏆 *Prize Pool (3 Finalists):*
 🥇 *Winner:* _Grok Build (Cursor) Plus subscription for 1 month_ *+* _Scar AI's Research pack 25 for 6 months_ *+* _Certification of Winner_

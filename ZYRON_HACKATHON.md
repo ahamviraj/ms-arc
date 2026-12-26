@@ -26,10 +26,10 @@
 | :--- | :--- |
 | **Registration Starts** | **December 26, 2026 — 10:00 AM** |
 | **Registration Closes (Extended)** | **December 28, 2026 — 10:00 AM** |
-| **Round 1: Ideathon (4 Hours)** | **December 28, 2026 — 12:00 PM to 4:00 PM** |
-| **Round 2: Buildathon (8 Hours)** | **December 28, 2026 — 4:00 PM to 12:00 AM (Midnight)** |
-| **Round 3: The Finale** | **Prototype Refinement, Judging & Winners Announcement** |
-| **Total Duration** | **12 Hours Hackathon (Ends at 12:00 AM)** |
+| **Round 1: IDEATHON** | **December 28, 2026 — 12:00 PM ~ 03:00 PM** |
+| **Round 2: BUILDATHON** | **December 28, 2026 — 04:00 PM ~ 11:59 PM** |
+| **Round 3: FINALE** | **To Be Announced** |
+| **Total Duration** | **12 Hours Hackathon (Ends 11:59 PM)** |
 | **Registration Fee** | **₹100 per team (Duo)** |
 | **Prize Pool** | **3 Finalists + Participation Certificates** |
 
@@ -102,9 +102,9 @@ Designed specifically for **1st-year students and beginners** — buildable with
 2. **Manual Human Judges' Inspection:** Evaluates shortlisted teams to select the **3 Finalists** (Winner, 1st Runner-up, 2nd Runner-up).
 
 ### Three-Round Structure
-1. **Round 1 — Ideathon (4 Hours · 12:00 PM – 4:00 PM):** Teams submit a **single-page Word document (`.docx`)** presenting their chosen Problem Statement, Proposed Solution, and Expected Real-World Impact.
-2. **Round 2 — Buildathon (8 Hours · 4:00 PM – 12:00 AM Midnight):** Teams build their working prototype. The 12-hour hackathon concludes at **12:00 AM**.
-3. **Round 3 — The Finale:** Covers prototype improvement/polish, two-step judging inspection, and crowning the 3 Finalists (Winner, 1st Runner-up, 2nd Runner-up).
+1. **Round 1 — IDEATHON (12:00 PM ~ 03:00 PM · 28 Dec):** Teams submit a **single-page Word document (`.docx`)** presenting their chosen Problem Statement, Proposed Solution, and Expected Real-World Impact.
+2. **Round 2 — BUILDATHON (04:00 PM ~ 11:59 PM · 28 Dec):** Teams build their working prototype.
+3. **Round 3 — FINALE (To Be Announced):** Covers prototype improvement/polish, two-step judging inspection, and crowning the 3 Finalists (Winner, 1st Runner-up, 2nd Runner-up).
 
 ### Mandatory Submission Deliverables
 1. **Pitch Deck (PDF):** Problem statement, solution, real-world impact, architecture (what was built + future plan).
