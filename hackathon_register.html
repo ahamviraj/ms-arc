@@ -28,7 +28,17 @@
 
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   @keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes driftA{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(14px,-18px) rotate(8deg)}}
+  @keyframes driftB{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(-16px,14px) rotate(-8deg)}}
   @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(53,217,208,.35)}50%{box-shadow:0 0 18px 2px rgba(53,217,208,.22)}}
+  ::selection{background:rgba(157,107,255,.35);color:#fff}
+  .motion-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .doodle-bg{position:absolute;opacity:.16;filter:drop-shadow(0 0 10px currentColor)}
+  .d1{top:8%;left:4%;color:var(--a);animation:driftA 11s ease-in-out infinite}
+  .d2{top:18%;right:5%;color:var(--c);animation:driftB 13s ease-in-out infinite}
+  .d3{bottom:16%;left:7%;color:var(--g);animation:driftB 15s ease-in-out infinite}
+  .d4{bottom:10%;right:6%;color:var(--a);animation:driftA 12s ease-in-out infinite}
+  .d5{top:52%;left:2%;color:var(--c);animation:driftA 14s ease-in-out infinite}
 
   .hero-wrap{position:relative;border-radius:16px;padding:1px;background:linear-gradient(135deg,rgba(157,107,255,.45),rgba(53,217,208,.3),rgba(252,163,17,.25));box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 42px rgba(157,107,255,.14);animation:rise .5s var(--ease) both}
   .hero-banner{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:15px;display:block;background:#09090b}
@@ -77,21 +87,18 @@
   .spec-table td:last-child{color:var(--text);font-weight:500;text-align:right}
 
   /* Interactive Glowing Prizes */
-  .prize-list{display:grid;gap:9px;margin-bottom:18px}
-  .prize-card{
-    position:relative;cursor:pointer;padding:12px 13px;border-radius:12px;background:var(--surface-2);
-    border:1px solid var(--border);transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .25s var(--ease);
-    display:grid;gap:6px;
-  }
-  .prize-card:hover,.prize-card.active{transform:translateY(-2px);border-color:var(--pcolor,var(--a));box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 20px var(--pglow,rgba(157,107,255,.2))}
-  .prize-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .prize-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;color:var(--text)}
-  .prize-icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--pcolor,var(--a))}
-  .prize-chev{font-size:11px;color:var(--dim);transition:transform .2s var(--ease)}
-  .prize-card.active .prize-chev{transform:rotate(180deg);color:var(--pcolor,var(--a))}
-  .prize-sub{font-size:12.5px;color:var(--muted);line-height:1.45}
-  .prize-extra{font-size:12px;color:var(--text);padding-top:6px;border-top:1px dashed var(--border);display:none}
-  .prize-card.active .prize-extra{display:block;animation:rise .2s var(--ease)}
+  .prize-list{display:grid;gap:0;margin-bottom:18px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden}
+  .prize-tier{padding:12px 14px;border-bottom:1px solid var(--border);transition:background .2s var(--ease),box-shadow .25s var(--ease)}
+  .prize-tier:last-child{border-bottom:0}
+  .prize-tier:hover{background:rgba(255,255,255,.03);box-shadow:inset 0 0 24px var(--pglow,rgba(157,107,255,.12))}
+  .tier-label{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pcolor,var(--g));margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+  .tier-items{display:grid;gap:7px}
+  .tier-item{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text);line-height:1.35}
+  .tier-item img,.cert-badge{width:22px;height:22px;border-radius:6px;flex-shrink:0;display:grid;place-items:center;object-fit:cover;box-shadow:0 0 10px rgba(0,0,0,.35)}
+  .cert-badge{background:rgba(53,217,208,.12);border:1px solid rgba(53,217,208,.35);color:var(--c)}
+  .judge-list{display:grid;gap:6px;margin-bottom:16px;font-size:12.5px;color:var(--muted)}
+  .judge-list div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
+  .judge-list b{color:var(--text);font-weight:600}
 
   .doodle-strip{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.02);border:1px dashed var(--border);margin-bottom:14px;font-size:12px;color:var(--muted)}
   .doodle-strip svg{animation:floatSlow 4s ease-in-out infinite}
@@ -114,7 +121,7 @@
   .req-tag{color:var(--c);font-size:11px;font-weight:600}
   .field input,.field select,.field textarea{
     width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);
-    background:rgba(7,8,13,.85);color:var(--text);font:inherit;font-size:13.5px;outline:none;
+    background:rgba(7,8,13,.85);color:#d7fffc;caret-color:var(--c);accent-color:var(--c);font:inherit;font-size:13.5px;outline:none;
     transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)
   }
   .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(157,107,255,.18),0 0 18px rgba(157,107,255,.12);background:#0c0d14}
@@ -163,6 +170,13 @@
 </head>
 <body>
 <div class="spotlight" id="spotlight"></div>
+<div class="motion-bg" aria-hidden="true">
+  <svg class="doodle-bg d1" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+  <svg class="doodle-bg d2" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+  <svg class="doodle-bg d3" width="60" height="60" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="20" r="14" stroke-dasharray="4 4"/><circle cx="20" cy="20" r="4"/></svg>
+  <svg class="doodle-bg d4" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+  <svg class="doodle-bg d5" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+</div>
 <div class="container">
   <div class="hero-wrap">
     <img src="assets/zyron/zyron-forge-banner.png" alt="ZYRON Forge — 24-Hour Beginner Research & Build Hackathon" class="hero-banner">
@@ -200,56 +214,52 @@
 
       <h2>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-        Prizes · 3 Finalists (Tap to inspect)
+        Prize Pool · 3 Finalists
       </h2>
-      <div class="prize-list" id="prizeList">
-        <div class="prize-card active" style="--pcolor:#fca311;--pglow:rgba(252,163,17,.22)">
-          <div class="prize-head">
-            <div class="prize-title">
-              <span class="prize-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></span>
-              1st Place · Winner
-            </div>
-            <span class="prize-chev">▾</span>
+      <div class="prize-list">
+        <div class="prize-tier" style="--pcolor:#fca311;--pglow:rgba(252,163,17,.16)">
+          <div class="tier-label"><span>WINNER*</span><span>1ST PLACE</span></div>
+          <div class="tier-items">
+            <div class="tier-item"><img src="assets/zyron/grok-build-logo.png" alt="Grok Build"><span>Grok Build (Cursor) Plus subscription for 1 month</span></div>
+            <div class="tier-item"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI"><span>Scar AI's Research pack 25 for 6 months</span></div>
+            <div class="tier-item"><span class="cert-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="5"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg></span><span>Certification of Winner</span></div>
           </div>
-          <div class="prize-sub">Grok Build (Cursor) Plus (1 mo) + Scar AI's Research pack 25 (6 mo) + Certification of Winner</div>
-          <div class="prize-extra">Includes full AI coding &amp; research stack access for the winning duo plus verified Winner certificates.</div>
         </div>
 
-        <div class="prize-card" style="--pcolor:#35d9d0;--pglow:rgba(53,217,208,.2)">
-          <div class="prize-head">
-            <div class="prize-title">
-              <span class="prize-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></span>
-              2nd Place · 1st Runner-up
-            </div>
-            <span class="prize-chev">▾</span>
+        <div class="prize-tier" style="--pcolor:#35d9d0;--pglow:rgba(53,217,208,.14)">
+          <div class="tier-label"><span>1ST RUNNER-UP</span><span>2ND PLACE</span></div>
+          <div class="tier-items">
+            <div class="tier-item"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI"><span>Scar AI's Research pack 25 for 6 months</span></div>
+            <div class="tier-item"><span class="cert-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="5"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg></span><span>Certification of Runner-up</span></div>
           </div>
-          <div class="prize-sub">Scar AI's Research pack 25 (6 mo) + Certification of Runner-up</div>
-          <div class="prize-extra">6 months of Scar AI Research Pack 25 access to power your next projects + Runner-up certification.</div>
         </div>
 
-        <div class="prize-card" style="--pcolor:#9d6bff;--pglow:rgba(157,107,255,.22)">
-          <div class="prize-head">
-            <div class="prize-title">
-              <span class="prize-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-              3rd Place · 2nd Runner-up
-            </div>
-            <span class="prize-chev">▾</span>
+        <div class="prize-tier" style="--pcolor:#9d6bff;--pglow:rgba(157,107,255,.16)">
+          <div class="tier-label"><span>2ND RUNNER-UP</span><span>3RD PLACE</span></div>
+          <div class="tier-items">
+            <div class="tier-item"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI"><span>Scar AI's Research pack for 3 months</span></div>
+            <div class="tier-item"><span class="cert-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="5"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg></span><span>Certification of Runner-up</span></div>
           </div>
-          <div class="prize-sub">Scar AI's Research pack (3 mo) + Certification of Runner-up</div>
-          <div class="prize-extra">3 months of Scar AI Research Pack + official Runner-up certification for both teammates.</div>
         </div>
 
-        <div class="prize-card" style="--pcolor:#34d399;--pglow:rgba(52,211,153,.18)">
-          <div class="prize-head">
-            <div class="prize-title">
-              <span class="prize-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
-              All Participants
-            </div>
-            <span class="prize-chev">▾</span>
+        <div class="prize-tier" style="--pcolor:#34d399;--pglow:rgba(52,211,153,.14)">
+          <div class="tier-label"><span>EVERYONE</span><span>ALL TEAMS</span></div>
+          <div class="tier-items">
+            <div class="tier-item"><span class="cert-badge" style="color:#34d399;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.1)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span><span>Certification of Participation</span></div>
           </div>
-          <div class="prize-sub">Certification of Participation</div>
-          <div class="prize-extra">Every valid duo that submits a researched prototype receives a ZYRON Forge participation certificate.</div>
         </div>
+      </div>
+
+      <h2>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Judging Criteria
+      </h2>
+      <div class="judge-list">
+        <div><b>Technical Complexity</b><span>Clean working code</span></div>
+        <div><b>Real-World Impact</b><span>Solves a real need</span></div>
+        <div><b>Research &amp; Creativity</b><span>Original insights</span></div>
+        <div><b>Feasibility</b><span>Usable &amp; practical</span></div>
+        <div><b>Presentation</b><span>Clear live demo</span></div>
       </div>
 
       <div class="doodle-strip">
