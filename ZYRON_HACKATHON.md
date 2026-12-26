@@ -77,8 +77,8 @@ Designed specifically for **1st-year students and beginners** — buildable with
 
 ## 🏆 Prize Pool (3 Finalists)
 
-- 🥇 **Winner:** *Grok Build (Cursor) for 1 month* (₹750/-) + *Scar AI for 6 months* (₹21×6 = ₹126/-) + *Certificate of Winner*
-- 🥈 **1st Runner-up:** *Scar AI for 6 months* (₹21×6 = ₹126/-) + *Certificate of Runner-up*
-- 🥉 **2nd Runner-up:** *Scar AI for 3 months* (₹11×3 = ₹33/-) + *Certificate of Runner-up*
-- 🎖️ **Everyone:** *Certificate of Participation*
+- 🥇 **Winner:** *Grok Build (Cursor) Plus subscription for 1 month* + *Scar AI's Research pack 25 for 6 months* + *Certification of Winner*
+- 🥈 **1st Runner-up:** *Scar AI's Research pack 25 for 6 months* + *Certification of Runner-up*
+- 🥉 **2nd Runner-up:** *Scar AI's Research pack for 3 months* + *Certification of Runner-up*
+- 🎖️ **Everyone:** *Certification of Participation*
 - **Full Hackathon Info & Updates:** https://ahamviraj.github.io/ms-arc/hackathon_register.html
