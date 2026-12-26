@@ -931,12 +931,101 @@ class MsArcClient(discord.Client):
             save_json(MANUAL_APPS_FILE, apps[-200:])
             return web.json_response({"ok": True}, headers=headers)
 
+        async def hackathon_register_post(request: web.Request) -> web.Response:
+            origin = request.headers.get("Origin")
+            headers = security_headers(origin)
+            if origin and not is_origin_allowed(origin):
+                return web.json_response({"error": "Origin not allowed"}, status=403, headers=headers)
+
+            ip = get_client_ip(request.headers, request.transport.get_extra_info("peername") if request.transport else None)
+            rate_ok, rate_msg, rate_status, retry_after = guard.check_submission_rate(ip)
+            if not rate_ok:
+                if retry_after:
+                    headers["Retry-After"] = str(retry_after)
+                return web.json_response({"error": rate_msg}, status=rate_status, headers=headers)
+
+            try:
+                payload = await request.json()
+            except Exception:
+                return web.json_response({"error": "Invalid JSON"}, status=400, headers=headers)
+            if not isinstance(payload, dict):
+                return web.json_response({"error": "Invalid payload format"}, status=400, headers=headers)
+
+            bot_ok, bot_msg, bot_status = guard.verify_bot_protection(payload, ip)
+            if not bot_ok:
+                return web.json_response({"error": bot_msg}, status=bot_status, headers=headers)
+
+            valid_ok, result, val_status = guard.validate_and_sanitize_hackathon(payload)
+            if not valid_ok or not isinstance(result, dict):
+                return web.json_response({"error": str(result)}, status=val_status, headers=headers)
+
+            clean = result
+            guild_id_raw = os.getenv("DISCORD_GUILD_ID", "")
+            guild = self.get_guild(int(guild_id_raw)) if guild_id_raw.isdigit() else None
+            target_ch = None
+            if guild:
+                target_ch = (
+                    discord.utils.get(guild.text_channels, name="hackathon-registrations")
+                    or discord.utils.get(guild.text_channels, name="squad-requests")
+                )
+
+            if guild is None or target_ch is None:
+                if guard.save_fallback_submission(clean, "hackathon_discord_unavailable"):
+                    return web.json_response({"ok": True, "fallback": True}, status=202, headers=headers)
+                return web.json_response({"error": "Service temporarily unavailable"}, status=503, headers=headers)
+
+            embed = discord.Embed(
+                title=f"🏆 ZYRON Forge Duo — {clean['team_name']}",
+                description=f"**Problem Statement:** {clean['problem_statement']}",
+                color=discord.Color.from_rgb(157, 107, 255),
+            )
+            embed.add_field(
+                name="Member 1 (Lead)",
+                value=(
+                    f"**{clean['member1_name']}**\n"
+                    f"🏫 {clean['member1_school']} ({clean['member1_grade']})\n"
+                    f"📧 {clean['member1_email']}\n📱 {clean['member1_phone']}"
+                ),
+                inline=True,
+            )
+            embed.add_field(
+                name="Member 2 (Teammate)",
+                value=(
+                    f"**{clean['member2_name']}**\n"
+                    f"🏫 {clean['member2_school']} ({clean['member2_grade']})\n"
+                    f"📧 {clean['member2_email']}\n📱 {clean['member2_phone']}"
+                ),
+                inline=True,
+            )
+            if clean.get("idea"):
+                embed.add_field(name="Idea / Research Plan", value=clean["idea"], inline=False)
+            embed.set_footer(text="ZYRON Forge · Organized by ZYRON Community · Sponsored by Scar AI")
+
+            admin_role = discord.utils.get(guild.roles, name="Admin")
+            ping_text = "" if guard.is_elevated_mode() else (admin_role.mention if admin_role else "")
+            try:
+                await target_ch.send(
+                    content=ping_text,
+                    embed=embed,
+                    allowed_mentions=discord.AllowedMentions(everyone=False, users=True, roles=True),
+                )
+            except discord.HTTPException as exc:
+                logger.error("Failed to send hackathon registration embed: %s", exc)
+                if guard.save_fallback_submission(clean, "hackathon_discord_http_error"):
+                    return web.json_response({"ok": True, "fallback": True}, status=202, headers=headers)
+                return web.json_response({"error": "Failed to deliver registration"}, status=502, headers=headers)
+
+            logger.info("Posted ZYRON Forge duo registration '%s' to #%s", clean["team_name"], target_ch.name)
+            return web.json_response({"ok": True}, headers=headers)
+
         app.router.add_get("/", ok)
         app.router.add_get("/health", ok)
         app.router.add_route("OPTIONS", "/api/challenge", challenge_options)
         app.router.add_get("/api/challenge", challenge_get)
         app.router.add_route("OPTIONS", "/api/manual-onboarding", manual_onboarding_options)
         app.router.add_post("/api/manual-onboarding", manual_onboarding_post)
+        app.router.add_route("OPTIONS", "/api/hackathon-register", manual_onboarding_options)
+        app.router.add_post("/api/hackathon-register", hackathon_register_post)
         runner = web.AppRunner(app)
         await runner.setup()
         try:

@@ -369,6 +369,69 @@ class SecurityGuard:
             "team_job": team_job,
         }, 200
 
+    def validate_and_sanitize_hackathon(
+        self,
+        payload: dict[str, Any],
+    ) -> tuple[bool, dict[str, Any] | str, int]:
+        """Validate schema, enforce Duo-only rule, block spam links, and sanitize fields."""
+        team_name = clean_text(payload.get("team_name"), 80)
+        ps = clean_text(payload.get("problem_statement"), 300)
+        idea = clean_text(payload.get("idea") or "", 400) or None
+
+        m1_name = clean_text(payload.get("member1_name"), 80)
+        m1_email = clean_text(payload.get("member1_email"), 120).lower()
+        m1_phone = clean_text(payload.get("member1_phone"), 25)
+        m1_school = clean_text(payload.get("member1_school"), 120)
+        m1_grade = clean_text(payload.get("member1_grade"), 40)
+
+        m2_name = clean_text(payload.get("member2_name"), 80)
+        m2_email = clean_text(payload.get("member2_email"), 120).lower()
+        m2_phone = clean_text(payload.get("member2_phone"), 25)
+        m2_school = clean_text(payload.get("member2_school"), 120)
+        m2_grade = clean_text(payload.get("member2_grade"), 40)
+
+        if len(team_name) < 2 or len(ps) < 3:
+            return False, "Team name and problem statement are required.", 400
+
+        required = [m1_name, m1_school, m1_grade, m2_name, m2_school, m2_grade]
+        if any(len(v) < 2 for v in required):
+            return False, "All fields for both duo members are required.", 400
+
+        if not EMAIL_RE.match(m1_email) or not EMAIL_RE.match(m2_email):
+            return False, "Valid email addresses are required for both members.", 400
+        if m1_email == m2_email:
+            return False, "Member 1 and Member 2 must be different people (no solo entries).", 400
+
+        if not PHONE_RE.match(m1_phone) or not PHONE_RE.match(m2_phone):
+            return False, "Valid phone numbers are required for both members.", 400
+
+        now = time.time()
+        self._prune(now)
+        if m1_email in self._email_last_seen or m2_email in self._email_last_seen:
+            return False, "One of these emails was recently registered.", 429
+
+        spam_fields = [team_name, ps, m1_name, m1_school, m2_name, m2_school, idea or ""]
+        if any(URL_SPAM_RE.search(f) for f in spam_fields):
+            return False, "Links and invite URLs are not allowed in registration fields.", 400
+
+        self._email_last_seen[m1_email] = now
+        self._email_last_seen[m2_email] = now
+        return True, {
+            "team_name": team_name,
+            "problem_statement": ps,
+            "member1_name": m1_name,
+            "member1_email": m1_email,
+            "member1_phone": m1_phone,
+            "member1_school": m1_school,
+            "member1_grade": m1_grade,
+            "member2_name": m2_name,
+            "member2_email": m2_email,
+            "member2_phone": m2_phone,
+            "member2_school": m2_school,
+            "member2_grade": m2_grade,
+            "idea": idea,
+        }, 200
+
     def save_fallback_submission(self, clean_data: dict[str, Any], reason: str) -> bool:
         """Persist validated submission locally if Discord delivery fails (capped at 100 entries)."""
         if not self.fallback_file:

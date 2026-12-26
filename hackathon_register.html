@@ -170,14 +170,23 @@
         </select>
       </label>
 
+      <div id="fallbackBox" class="ps-brief" hidden>
+        <span class="brief-tag">Quick Human Check</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <span id="fbPrompt"></span>
+          <input type="number" id="fbAns" inputmode="numeric" placeholder="Answer" style="max-width:110px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0c0f17;color:var(--txt)">
+        </div>
+      </div>
+      <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+
       <label class="f">Short Idea Note (optional)<textarea id="idea" rows="2" placeholder="1–2 lines on what your duo plans to research and build"></textarea></label>
       <p class="err" id="err"></p>
-      <button type="submit" class="btn">Register Duo Team</button>
+      <button type="submit" class="btn" id="submitBtn">Register Duo Team</button>
     </form>
 
     <div id="doneBox" class="done" hidden>
       <h2>✓ Duo Registered!</h2>
-      <p class="sub">Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon). Prize pool: <b>Revealing soon</b>. Join the WhatsApp Community for updates.</p>
+      <p class="sub" id="doneSub">Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon). Prize pool: <b>Revealing soon</b>. Join the WhatsApp Community for updates.</p>
       <div class="sum" id="sumOut"></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
         <button type="button" class="btn sec" id="copyBtn">Copy Details</button>
@@ -235,9 +244,17 @@ document.querySelectorAll('input[name="ps"]').forEach(r=>r.onchange=()=>{
   $("customPsWrap").hidden=r.value!=="custom";
 });
 
-$("regForm").onsubmit=e=>{
+const SB_URL="https://rwcrgwpvrjvadmahyrfm.supabase.co/rest/v1/zyron_hackathon_registrations",SB_KEY="sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2",DC_URL="https://ms-arc.onrender.com/api/hackathon-register",CH_URL="https://ms-arc.onrender.com/api/challenge";
+const formStartedAt=Date.now();let sent=false,fbA=0,fbB=0,fbActive=false;
+function hasZeroBits(buf,bits){const b=new Uint8Array(buf),full=bits>>3,rem=bits&7;for(let i=0;i<full;i++)if(b[i]!==0)return false;return !rem||((b[full]&((0xff<<(8-rem))&0xff))===0)}
+async function solvePow(nonce,diff){const enc=new TextEncoder();for(let i=0;i<250000;i++){const h=await crypto.subtle.digest("SHA-256",enc.encode(`${nonce}:${i}`));if(hasZeroBits(h,diff))return String(i)}throw new Error("PoW timeout")}
+function enableFallback(){fbA=1+Math.floor(Math.random()*12);fbB=1+Math.floor(Math.random()*12);fbActive=true;$("fbPrompt").textContent=`What is ${fbA} + ${fbB}?`;$("fbAns").value="";$("fallbackBox").hidden=false}
+async function getProof(){const base={website:$("website").value,form_started_at:formStartedAt};if(fbActive){const ans=$("fbAns").value.trim();if(!ans)throw new Error("Answer the quick human check above.");return {...base,fallback_a:fbA,fallback_b:fbB,fallback_answer:ans}}try{if(!crypto?.subtle)throw new Error("No WebCrypto");const r=await fetch(CH_URL);if(!r.ok)throw new Error("Challenge unavailable");const ch=await r.json();const sol=await solvePow(ch.nonce,ch.difficulty);return {...base,challenge_nonce:ch.nonce,challenge_ts:ch.ts,challenge_difficulty:ch.difficulty,challenge_sig:ch.sig,pow_solution:sol}}catch(_){enableFallback();throw new Error("Complete the quick human check above, then click Register Duo Team again.")}}
+
+$("regForm").onsubmit=async e=>{
   e.preventDefault();
-  const err=$("err");err.textContent="";
+  if(sent)return;
+  const err=$("err"),btn=$("submitBtn");err.textContent="";
   let ps=document.querySelector('input[name="ps"]:checked')?.value;
   if(!ps){err.textContent="Please select a problem statement.";return}
   if(ps==="custom"){
@@ -251,11 +268,52 @@ $("regForm").onsubmit=e=>{
   if($("m1Email").value.trim().toLowerCase()===$("m2Email").value.trim().toLowerCase()){
     err.textContent="Member 1 and Member 2 must be different people (no solo entries).";return;
   }
-  $("sumOut").textContent=`Team: ${$("teamName").value.trim()}\nProblem Statement: ${ps}\n\nMember 1: ${$("m1Name").value.trim()} · ${$("m1School").value.trim()} (${$("m1Grade").value})\n${$("m1Email").value.trim()} · ${$("m1Phone").value.trim()}\n\nMember 2: ${$("m2Name").value.trim()} · ${$("m2School").value.trim()} (${$("m2Grade").value})\n${$("m2Email").value.trim()} · ${$("m2Phone").value.trim()}\n\nIdea: ${$("idea").value.trim()||"Not provided"}`;
-  $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);
+  const payload={
+    team_name:$("teamName").value.trim(),
+    problem_statement:ps,
+    member1_name:$("m1Name").value.trim(),
+    member1_email:$("m1Email").value.trim(),
+    member1_phone:$("m1Phone").value.trim(),
+    member1_school:$("m1School").value.trim(),
+    member1_grade:$("m1Grade").value,
+    member2_name:$("m2Name").value.trim(),
+    member2_email:$("m2Email").value.trim(),
+    member2_phone:$("m2Phone").value.trim(),
+    member2_school:$("m2School").value.trim(),
+    member2_grade:$("m2Grade").value,
+    idea:$("idea").value.trim()||null
+  };
+  btn.disabled=true;btn.textContent="Verifying & Registering...";
+  try{
+    let proof=null;
+    try{proof=await getProof()}catch(pe){
+      const sbOnly=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
+      if(!sbOnly.ok)throw pe;
+      sent=true;
+      $("doneSub").innerHTML="Saved to <b>ZYRON Database</b>! Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon).";
+      $("sumOut").textContent=`Team: ${payload.team_name}\nProblem Statement: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}\n\nMember 2: ${payload.member2_name} · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}\n\nIdea: ${payload.idea||"Not provided"}`;
+      $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);return;
+    }
+    const [sbRes,dcRes]=await Promise.allSettled([
+      fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)}),
+      fetch(DC_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,...proof})})
+    ]);
+    const sbOk=sbRes.status==="fulfilled"&&sbRes.value.ok;
+    const dcOk=dcRes.status==="fulfilled"&&dcRes.value.ok;
+    if(!sbOk&&!dcOk)throw new Error("Could not submit right now. Please try again.");
+    sent=true;
+    $("doneSub").innerHTML=dcOk
+      ?"Saved to <b>ZYRON Database &amp; Discord</b>! Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon)."
+      :"Saved to <b>ZYRON Database</b>! Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon).";
+    $("sumOut").textContent=`Team: ${payload.team_name}\nProblem Statement: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}\n\nMember 2: ${payload.member2_name} · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}\n\nIdea: ${payload.idea||"Not provided"}`;
+    $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);
+  }catch(ex){
+    btn.disabled=false;btn.textContent="Register Duo Team";
+    err.textContent=ex.message||"Could not submit right now. Please try again.";
+  }
 };
 $("copyBtn").onclick=()=>{navigator.clipboard?.writeText($("sumOut").textContent);$("copyBtn").textContent="Copied ✓";setTimeout(()=>$("copyBtn").textContent="Copy Details",2000)};
-$("resetBtn").onclick=()=>{$("regForm").reset();$("customPsWrap").hidden=true;$("psBrief").hidden=true;document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true};
+$("resetBtn").onclick=()=>{$("regForm").reset();sent=false;fbActive=false;$("fallbackBox").hidden=true;$("submitBtn").disabled=false;$("submitBtn").textContent="Register Duo Team";$("customPsWrap").hidden=true;$("psBrief").hidden=true;document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true};
 </script>
 </body>
 </html>
