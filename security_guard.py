@@ -416,13 +416,34 @@ class SecurityGuard:
         m1_email = clean_text(payload.get("member1_email"), 120).lower()
         m1_phone = clean_text(payload.get("member1_phone"), 25)
         m1_school = clean_text(payload.get("member1_school"), 120)
-        m1_grade = clean_text(payload.get("member1_grade"), 40)
+        m1_grade = clean_text(payload.get("member1_grade"), 50)
+        m1_portfolio = clean_text(payload.get("member1_portfolio") or "", 200) or None
 
         m2_name = clean_text(payload.get("member2_name"), 80)
         m2_email = clean_text(payload.get("member2_email"), 120).lower()
         m2_phone = clean_text(payload.get("member2_phone"), 25)
         m2_school = clean_text(payload.get("member2_school"), 120)
-        m2_grade = clean_text(payload.get("member2_grade"), 40)
+        m2_grade = clean_text(payload.get("member2_grade"), 50)
+        m2_portfolio = clean_text(payload.get("member2_portfolio") or "", 200) or None
+
+        allowed_grades = {
+            "8th Grade", "9th Grade", "10th Grade", "11th Grade", "12th Grade",
+            "1st Year (College)", "Beginner Freelancer (Just Started)",
+        }
+        if m1_grade not in allowed_grades or m2_grade not in allowed_grades:
+            return False, "Only school students (8th–12th), 1st-year college builders, or beginner freelancers are eligible.", 400
+
+        if m1_grade == "Beginner Freelancer (Just Started)" and not m1_portfolio:
+            return False, "Portfolio link is required for Member 1 (Beginner Freelancer).", 400
+        if m2_grade == "Beginner Freelancer (Just Started)" and not m2_portfolio:
+            return False, "Portfolio link is required for Member 2 (Beginner Freelancer).", 400
+
+        for label, pf in (("Member 1", m1_portfolio), ("Member 2", m2_portfolio)):
+            if pf:
+                if not re.match(r"^https?://[^\s/$.?#].[^\s]*$", pf, re.IGNORECASE):
+                    return False, f"{label} portfolio must be a valid http(s) URL.", 400
+                if re.search(r"(discord\.gg/|discord\.com/invite/|t\.me/)", pf, re.IGNORECASE):
+                    return False, f"{label} portfolio cannot be a chat invite link.", 400
 
         if len(team_name) < 2 or len(ps) < 3:
             return False, "Team name and problem statement are required.", 400
@@ -446,7 +467,7 @@ class SecurityGuard:
 
         spam_fields = [team_name, ps, m1_name, m1_school, m2_name, m2_school, idea or ""]
         if any(URL_SPAM_RE.search(f) for f in spam_fields):
-            return False, "Links and invite URLs are not allowed in registration fields.", 400
+            return False, "Links and invite URLs are not allowed in non-portfolio fields.", 400
 
         self._email_last_seen[m1_email] = now
         self._email_last_seen[m2_email] = now
@@ -458,11 +479,13 @@ class SecurityGuard:
             "member1_phone": m1_phone,
             "member1_school": m1_school,
             "member1_grade": m1_grade,
+            "member1_portfolio": m1_portfolio,
             "member2_name": m2_name,
             "member2_email": m2_email,
             "member2_phone": m2_phone,
             "member2_school": m2_school,
             "member2_grade": m2_grade,
+            "member2_portfolio": m2_portfolio,
             "idea": idea,
         }, 200
 
