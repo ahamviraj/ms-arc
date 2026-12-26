@@ -82,3 +82,25 @@ Designed specifically for **1st-year students and beginners** — buildable with
 - 🥉 **2nd Runner-up:** *Scar AI's Research pack for 3 months* + *Certification of Runner-up*
 - 🎖️ **Everyone:** *Certification of Participation*
 - **Full Hackathon Info & Updates:** https://ahamviraj.github.io/ms-arc/hackathon_register.html
+
+---
+
+## ⚖️ Judging Criteria (Total: 100 Marks)
+
+| Criterion | Marks | Focus |
+| :--- | :---: | :--- |
+| **Real-World Impact & Problem Fit** | **25** | Significance of problem, alignment with PS, real-world value |
+| **Technical Complexity** | **20** | Engineering depth, clean implementation, APIs/logic |
+| **Creativity & Novelty** | **20** | Originality of approach and research angle |
+| **Feasibility** | **15** | Practicality, usability, and scalability |
+| **Presentation** | **15** | Live demo / pitch video + Pitch Deck clarity |
+| **Bonus: Preview & Command Logging** | **5** | 2–3 pts for a live preview link + bonus for logging every command & GitHub hosting |
+
+### Two-Step Inspection
+1. **AI Screening:** Shortlists the top **50%** of participants.
+2. **Manual Human Judges' Inspection:** Evaluates shortlisted teams to select the **3 Finalists** (Winner, 1st Runner-up, 2nd Runner-up).
+
+### Mandatory Submission Deliverables
+1. **Pitch Deck (PDF):** Problem statement, solution, real-world impact, architecture (what was built + future plan).
+2. **Source Code:** Public **GitHub** repo *(bonus-eligible)* or a `.zip` uploaded to **Google Drive** with sharing set to **Public ("Anyone with the link can view")**.
+3. **Demo / Pitch Video + Optional Live Preview Link:** Prototype walkthrough video plus optional deployed preview URL.
