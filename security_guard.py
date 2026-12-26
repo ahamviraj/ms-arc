@@ -417,6 +417,7 @@ class SecurityGuard:
         m1_phone = clean_text(payload.get("member1_phone"), 25)
         m1_school = clean_text(payload.get("member1_school"), 120)
         m1_grade = clean_text(payload.get("member1_grade"), 50)
+        m1_gender = clean_text(payload.get("member1_gender"), 30)
         m1_portfolio = clean_text(payload.get("member1_portfolio") or "", 200) or None
 
         m2_name = clean_text(payload.get("member2_name"), 80)
@@ -424,7 +425,20 @@ class SecurityGuard:
         m2_phone = clean_text(payload.get("member2_phone"), 25)
         m2_school = clean_text(payload.get("member2_school"), 120)
         m2_grade = clean_text(payload.get("member2_grade"), 50)
+        m2_gender = clean_text(payload.get("member2_gender"), 30)
         m2_portfolio = clean_text(payload.get("member2_portfolio") or "", 200) or None
+
+        try:
+            m1_age = int(str(payload.get("member1_age", "")).strip())
+            m2_age = int(str(payload.get("member2_age", "")).strip())
+        except ValueError:
+            return False, "Age must be a valid number (minimum 16) for both members.", 400
+        if m1_age < 16 or m1_age > 99 or m2_age < 16 or m2_age > 99:
+            return False, "Minimum age to participate is 16 for both duo members.", 400
+
+        allowed_genders = {"Male", "Female", "Non-binary", "Prefer not to say"}
+        if m1_gender not in allowed_genders or m2_gender not in allowed_genders:
+            return False, "Please select a valid gender option for both members.", 400
 
         allowed_grades = {
             "8th Grade", "9th Grade", "10th Grade", "11th Grade", "12th Grade",
@@ -475,12 +489,16 @@ class SecurityGuard:
             "team_name": team_name,
             "problem_statement": ps,
             "member1_name": m1_name,
+            "member1_age": m1_age,
+            "member1_gender": m1_gender,
             "member1_email": m1_email,
             "member1_phone": m1_phone,
             "member1_school": m1_school,
             "member1_grade": m1_grade,
             "member1_portfolio": m1_portfolio,
             "member2_name": m2_name,
+            "member2_age": m2_age,
+            "member2_gender": m2_gender,
             "member2_email": m2_email,
             "member2_phone": m2_phone,
             "member2_school": m2_school,

@@ -6,41 +6,56 @@
 <title>ZYRON Forge — Team Registration</title>
 <style>
   :root{
-    --bg:#07080d;--surface:rgba(16,18,27,.86);--surface-2:rgba(24,27,40,.85);--border:rgba(255,255,255,.09);--border-glow:rgba(157,107,255,.45);
+    --bg:#07080d;--surface:rgba(16,18,27,.86);--surface-2:rgba(24,27,40,.88);--border:rgba(255,255,255,.09);
     --text:#f4f5fa;--muted:#9ea4bc;--dim:#6e748d;
     --a:#9d6bff;--c:#35d9d0;--g:#fca311;--err:#ff7a90;--ok:#34d399;
     --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
     --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,monospace;
     --ease:cubic-bezier(.22,1,.36,1);
+    --cur-default:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 3l14 9.5-6.2 1.6L8.8 20L4 3z' fill='%230b0d14' stroke='%23f4f5fa' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, default;
+    --cur-pointer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 3l14 9.5-6.2 1.6L8.8 20L4 3z' fill='%2335d9d0' stroke='%2307080d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='18' r='2.5' fill='%239d6bff'/%3E%3C/svg%3E") 4 3, pointer;
+    --cur-text:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M9 4h6M12 4v16M9 20h6' stroke='%2335d9d0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, text;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
+    cursor:var(--cur-default);
     font-family:var(--sans);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;
     background:
-      radial-gradient(800px 420px at 12% 4%,rgba(157,107,255,.16),transparent 60%),
-      radial-gradient(700px 380px at 88% 12%,rgba(53,217,208,.12),transparent 60%),
-      radial-gradient(500px 300px at 50% 95%,rgba(252,163,17,.08),transparent 65%),
+      radial-gradient(820px 440px at 10% 4%,rgba(157,107,255,.16),transparent 60%),
+      radial-gradient(720px 400px at 90% 10%,rgba(53,217,208,.12),transparent 60%),
+      radial-gradient(560px 320px at 50% 95%,rgba(252,163,17,.08),transparent 65%),
       var(--bg);
-    min-height:100vh;padding:28px 18px 72px;overflow-x:hidden;
+    min-height:100vh;padding:24px 18px 72px;overflow-x:hidden;
   }
-  .spotlight{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(520px circle at var(--mx,50%) var(--my,20%),rgba(157,107,255,.07),transparent 60%)}
-  .container{position:relative;z-index:1;max-width:1100px;margin:0 auto;display:grid;gap:22px}
+  a,button,label,.ps-card,.cselect-btn,.cselect-opt,.prize-tier{cursor:var(--cur-pointer)}
+  input,textarea{cursor:var(--cur-text)}
+  ::selection{background:rgba(157,107,255,.35);color:#fff}
 
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  @keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  @keyframes driftA{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(14px,-18px) rotate(8deg)}}
-  @keyframes driftB{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(-16px,14px) rotate(-8deg)}}
-  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(53,217,208,.35)}50%{box-shadow:0 0 18px 2px rgba(53,217,208,.22)}}
-  ::selection{background:rgba(157,107,255,.35);color:#fff}
-  .motion-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  .doodle-bg{position:absolute;opacity:.16;filter:drop-shadow(0 0 10px currentColor)}
-  .d1{top:8%;left:4%;color:var(--a);animation:driftA 11s ease-in-out infinite}
-  .d2{top:18%;right:5%;color:var(--c);animation:driftB 13s ease-in-out infinite}
-  .d3{bottom:16%;left:7%;color:var(--g);animation:driftB 15s ease-in-out infinite}
-  .d4{bottom:10%;right:6%;color:var(--a);animation:driftA 12s ease-in-out infinite}
-  .d5{top:52%;left:2%;color:var(--c);animation:driftA 14s ease-in-out infinite}
+  @keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes driftA{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(18px,-22px) rotate(10deg)}}
+  @keyframes driftB{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(-18px,16px) rotate(-10deg)}}
+  @keyframes orbPulse{0%,100%{transform:scale(1) translate(0,0);opacity:.26}50%{transform:scale(1.12) translate(16px,-12px);opacity:.4}}
 
-  .hero-wrap{position:relative;border-radius:16px;padding:1px;background:linear-gradient(135deg,rgba(157,107,255,.45),rgba(53,217,208,.3),rgba(252,163,17,.25));box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 42px rgba(157,107,255,.14);animation:rise .5s var(--ease) both}
+  .spotlight{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(520px circle at var(--mx,50%) var(--my,20%),rgba(157,107,255,.08),transparent 60%)}
+  .motion-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .orb{position:absolute;border-radius:50%;filter:blur(75px);animation:orbPulse 14s ease-in-out infinite}
+  .orb.o1{width:340px;height:340px;top:-60px;left:-80px;background:rgba(157,107,255,.22)}
+  .orb.o2{width:300px;height:300px;bottom:8%;right:-60px;background:rgba(53,217,208,.18);animation-delay:-5s}
+  .orb.o3{width:240px;height:240px;top:45%;left:45%;background:rgba(252,163,17,.1);animation-delay:-9s}
+  .doodle-bg{position:absolute;opacity:.17;filter:drop-shadow(0 0 10px currentColor)}
+  .d1{top:6%;left:4%;color:var(--a);animation:driftA 11s ease-in-out infinite}
+  .d2{top:14%;right:5%;color:var(--c);animation:driftB 13s ease-in-out infinite}
+  .d3{bottom:18%;left:6%;color:var(--g);animation:driftB 15s ease-in-out infinite}
+  .d4{bottom:8%;right:6%;color:var(--a);animation:driftA 12s ease-in-out infinite}
+  .d5{top:46%;left:2%;color:var(--c);animation:driftA 14s ease-in-out infinite}
+  .d6{top:34%;right:3%;color:var(--g);animation:driftB 16s ease-in-out infinite}
+  .d7{top:72%;right:4%;color:var(--c);animation:driftA 12.5s ease-in-out infinite}
+  .d8{top:26%;left:48%;color:var(--a);opacity:.1;animation:driftB 18s ease-in-out infinite}
+
+  .container{position:relative;z-index:1;max-width:1120px;margin:0 auto;display:grid;gap:20px}
+
+  .hero-wrap{position:relative;border-radius:16px;padding:1px;background:linear-gradient(135deg,rgba(157,107,255,.5),rgba(53,217,208,.35),rgba(252,163,17,.25));box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 42px rgba(157,107,255,.14);animation:rise .5s var(--ease) both}
   .hero-banner{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:15px;display:block;background:#09090b}
 
   .top-bar{
@@ -49,14 +64,14 @@
     border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--muted);
     box-shadow:0 8px 28px rgba(0,0,0,.3);animation:rise .55s var(--ease) .05s both;
   }
-  .top-bar .left{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .top-bar .left{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .tag-pill{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text)}
   .tag-pill.glow{border-color:rgba(53,217,208,.45);color:var(--c);background:rgba(53,217,208,.08)}
-  .sponsor{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:600}
+  .sponsor{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:600;text-decoration:none}
   .sponsor img{width:22px;height:22px;border-radius:6px;display:block;box-shadow:0 0 12px rgba(252,163,17,.25)}
 
-  .layout{display:grid;grid-template-columns:385px 1fr;gap:22px;align-items:start}
-  @media(max-width:920px){.layout{grid-template-columns:1fr}}
+  .layout{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:start}
+  @media(max-width:960px){.layout{grid-template-columns:1fr}}
 
   .panel{
     position:relative;background:var(--surface);backdrop-filter:blur(18px);
@@ -66,44 +81,48 @@
   }
   .panel:hover{border-color:rgba(255,255,255,.15)}
   .sticky{position:sticky;top:20px}
-  @media(max-width:920px){.sticky{position:static}}
+  @media(max-width:960px){.sticky{position:static}}
 
   h1{font-size:21px;font-weight:650;letter-spacing:-.02em;margin-bottom:4px;display:flex;align-items:center;gap:9px}
-  h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin-bottom:12px;display:flex;align-items:center;gap:8px}
-  .lead{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+  h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--c);margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+  h2:first-child{margin-top:0}
+  .lead{font-size:13.5px;color:var(--muted);margin-bottom:14px}
 
   .strict-box{
-    padding:11px 13px;border-radius:10px;background:linear-gradient(135deg,rgba(157,107,255,.11),rgba(53,217,208,.06));
+    padding:11px 13px;border-radius:10px;background:linear-gradient(135deg,rgba(157,107,255,.12),rgba(53,217,208,.06));
     border:1px solid rgba(157,107,255,.35);font-size:12.5px;color:var(--text);margin-bottom:16px;display:flex;gap:10px;align-items:flex-start;
     box-shadow:0 0 22px rgba(157,107,255,.1);
   }
   .strict-box svg{flex-shrink:0;margin-top:2px;color:var(--a)}
 
-  .spec-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px}
+  .spec-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px}
   .spec-table tr{border-top:1px solid var(--border)}
   .spec-table tr:last-child{border-bottom:1px solid var(--border)}
-  .spec-table td{padding:9px 0;vertical-align:top}
+  .spec-table td{padding:8px 0;vertical-align:top}
   .spec-table td:first-child{color:var(--dim);width:42%;padding-right:8px}
   .spec-table td:last-child{color:var(--text);font-weight:500;text-align:right}
 
-  /* Interactive Glowing Prizes */
-  .prize-list{display:grid;gap:0;margin-bottom:18px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden}
-  .prize-tier{padding:12px 14px;border-bottom:1px solid var(--border);transition:background .2s var(--ease),box-shadow .25s var(--ease)}
+  .prize-list{display:grid;gap:0;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden}
+  .prize-tier{padding:11px 13px;border-bottom:1px solid var(--border);transition:background .2s var(--ease),box-shadow .25s var(--ease)}
   .prize-tier:last-child{border-bottom:0}
   .prize-tier:hover{background:rgba(255,255,255,.03);box-shadow:inset 0 0 24px var(--pglow,rgba(157,107,255,.12))}
-  .tier-label{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pcolor,var(--g));margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
-  .tier-items{display:grid;gap:7px}
+  .tier-label{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pcolor,var(--g));margin-bottom:7px;display:flex;align-items:center;justify-content:space-between}
+  .tier-items{display:grid;gap:6px}
   .tier-item{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text);line-height:1.35}
   .tier-item img,.cert-badge{width:22px;height:22px;border-radius:6px;flex-shrink:0;display:grid;place-items:center;object-fit:cover;box-shadow:0 0 10px rgba(0,0,0,.35)}
   .cert-badge{background:rgba(53,217,208,.12);border:1px solid rgba(53,217,208,.35);color:var(--c)}
-  .judge-list{display:grid;gap:6px;margin-bottom:16px;font-size:12.5px;color:var(--muted)}
+
+  .judge-list{display:grid;gap:6px;font-size:12.5px;color:var(--muted)}
   .judge-list div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
   .judge-list b{color:var(--text);font-weight:600}
+  .judge-note{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.45}
 
-  .doodle-strip{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.02);border:1px dashed var(--border);margin-bottom:14px;font-size:12px;color:var(--muted)}
-  .doodle-strip svg{animation:floatSlow 4s ease-in-out infinite}
+  .about-org{display:grid;gap:8px;font-size:12.5px;color:var(--muted)}
+  .org-card{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
+  .org-card b{color:var(--text);display:flex;align-items:center;gap:7px;margin-bottom:3px;font-size:13px}
+  .org-card a{color:var(--c);text-decoration:none}
 
-  .contact-links{display:grid;gap:7px;font-size:13px;padding-top:14px;border-top:1px solid var(--border)}
+  .contact-links{display:grid;gap:7px;font-size:13px;padding-top:14px;margin-top:14px;border-top:1px solid var(--border)}
   .contact-links a{display:flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;transition:color .15s,transform .15s}
   .contact-links a:hover{color:var(--c);transform:translateX(2px)}
 
@@ -113,25 +132,55 @@
   .section-title span.badge{font-family:var(--mono);font-size:10.5px;color:var(--c);background:rgba(53,217,208,.08);border:1px solid rgba(53,217,208,.25);padding:2px 7px;border-radius:999px}
 
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:580px){.grid-2{grid-template-columns:1fr}}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
 
-  .field{display:grid;gap:6px;margin-bottom:14px}
+  .field{display:grid;gap:6px;margin-bottom:14px;position:relative}
   .field:last-child{margin-bottom:0}
   .field label{font-size:12.5px;font-weight:500;color:var(--muted)}
   .req-tag{color:var(--c);font-size:11px;font-weight:600}
-  .field input,.field select,.field textarea{
+  .field input,.field textarea{
     width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);
-    background:rgba(7,8,13,.85);color:#d7fffc;caret-color:var(--c);accent-color:var(--c);font:inherit;font-size:13.5px;outline:none;
+    background:rgba(7,8,13,.88);color:#d7fffc;caret-color:var(--c);font:inherit;font-size:13.5px;outline:none;
     transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)
   }
-  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(157,107,255,.18),0 0 18px rgba(157,107,255,.12);background:#0c0d14}
+  .field input:focus,.field textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(157,107,255,.18),0 0 18px rgba(157,107,255,.12);background:#0c0d14}
   .field input::placeholder,.field textarea::placeholder{color:#52586e}
 
+  /* Custom Glass Dropdown */
+  .cselect{position:relative}
+  .cselect-btn{
+    width:100%;padding:10px 34px 10px 12px;border-radius:9px;border:1px solid var(--border);
+    background:rgba(7,8,13,.88);color:#52586e;font:inherit;font-size:13.5px;text-align:left;
+    position:relative;transition:border-color .18s var(--ease),box-shadow .18s var(--ease),color .18s var(--ease);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .cselect-btn.has-val{color:#d7fffc}
+  .cselect-btn::after{
+    content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    color:var(--muted);font-size:12px;transition:transform .2s var(--ease),color .2s;
+  }
+  .cselect.open .cselect-btn{border-color:var(--a);box-shadow:0 0 0 3px rgba(157,107,255,.18),0 0 18px rgba(157,107,255,.12)}
+  .cselect.open .cselect-btn::after{transform:translateY(-50%) rotate(180deg);color:var(--c)}
+  .cselect-menu{
+    position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;
+    background:#121420;border:1px solid rgba(157,107,255,.35);border-radius:10px;
+    padding:5px;box-shadow:0 16px 36px rgba(0,0,0,.65),0 0 22px rgba(157,107,255,.15);
+    display:none;max-height:240px;overflow-y:auto;
+  }
+  .cselect.open .cselect-menu{display:grid;gap:2px;animation:rise .16s var(--ease)}
+  .cselect-opt{
+    padding:9px 10px;border-radius:7px;font-size:13px;color:var(--muted);
+    background:transparent;border:0;text-align:left;font-family:inherit;transition:background .12s,color .12s;
+  }
+  .cselect-opt:hover{background:rgba(157,107,255,.16);color:var(--text)}
+  .cselect-opt.sel{background:rgba(53,217,208,.14);color:var(--c);font-weight:600}
+
   .ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  @media(max-width:580px){.ps-grid{grid-template-columns:1fr}}
+  @media(max-width:600px){.ps-grid{grid-template-columns:1fr}}
   .ps-card{
     position:relative;display:flex;flex-direction:column;gap:5px;padding:13px 14px;border:1px solid var(--border);
-    border-radius:10px;cursor:pointer;background:rgba(7,8,13,.75);transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .25s var(--ease),background .2s var(--ease);
+    border-radius:10px;background:rgba(7,8,13,.75);transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .25s var(--ease),background .2s var(--ease);
   }
   .ps-card:hover{border-color:rgba(157,107,255,.5);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 18px rgba(157,107,255,.12)}
   .ps-card.on{border-color:var(--c);background:rgba(53,217,208,.08);box-shadow:0 0 24px rgba(53,217,208,.18)}
@@ -144,16 +193,16 @@
   .ps-brief{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid rgba(53,217,208,.35);font-size:12.5px;color:var(--muted);display:grid;gap:5px;animation:rise .25s var(--ease);box-shadow:0 0 20px rgba(53,217,208,.08)}
   .ps-brief b{color:var(--text)}
 
-  .captcha-box{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px;border-radius:10px;background:rgba(7,8,13,.85);border:1px solid var(--border)}
+  .captcha-box{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px;border-radius:10px;background:rgba(7,8,13,.88);border:1px solid var(--border)}
   .captcha-img-wrap{display:flex;align-items:center;gap:8px}
   .captcha-img{height:52px;width:150px;object-fit:contain;border-radius:7px;border:1px solid var(--border);background:#fff}
-  .btn-ghost{cursor:pointer;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font:inherit;font-size:12px;font-weight:500;transition:color .15s,border-color .15s,box-shadow .15s}
+  .btn-ghost{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font:inherit;font-size:12px;font-weight:500;transition:color .15s,border-color .15s,box-shadow .15s}
   .btn-ghost:hover{color:var(--text);border-color:var(--a);box-shadow:0 0 12px rgba(157,107,255,.18)}
   .captcha-input{flex:1;min-width:160px}
   .captcha-input input{text-transform:uppercase;font-family:var(--mono);letter-spacing:.12em}
 
   .btn-primary{
-    cursor:pointer;width:100%;padding:13px 18px;border:0;border-radius:10px;
+    width:100%;padding:13px 18px;border:0;border-radius:10px;
     background:linear-gradient(135deg,var(--a),#6344ff);color:#fff;font:inherit;font-size:14.5px;font-weight:650;
     box-shadow:0 8px 24px rgba(157,107,255,.32);transition:transform .18s var(--ease),box-shadow .2s var(--ease),filter .18s;margin-top:18px
   }
@@ -164,19 +213,33 @@
   .done{text-align:center;animation:rise .4s var(--ease)}
   .done svg.doodle{width:130px;height:130px;margin:0 auto 10px;display:block;animation:floatSlow 4s ease-in-out infinite}
   .done h2{color:var(--ok);justify-content:center;text-transform:none;letter-spacing:0;font-size:20px;margin-bottom:6px}
-  .summary-pre{text-align:left;margin:14px 0;padding:14px;border-radius:10px;background:rgba(7,8,13,.85);border:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.6}
+  .summary-pre{text-align:left;margin:14px 0;padding:14px;border-radius:10px;background:rgba(7,8,13,.88);border:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.6}
   .done-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  @media(max-width:600px){
+    body{padding:14px 12px 48px}
+    .panel{padding:18px 15px}
+    .top-bar{padding:10px 14px}
+    .field input,.field textarea,.cselect-btn{font-size:16px}
+    .captcha-box{flex-direction:column;align-items:stretch}
+    .captcha-img-wrap{justify-content:space-between}
+  }
 </style>
 </head>
 <body>
 <div class="spotlight" id="spotlight"></div>
 <div class="motion-bg" aria-hidden="true">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
   <svg class="doodle-bg d1" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
   <svg class="doodle-bg d2" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-  <svg class="doodle-bg d3" width="60" height="60" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="20" r="14" stroke-dasharray="4 4"/><circle cx="20" cy="20" r="4"/></svg>
+  <svg class="doodle-bg d3" width="62" height="62" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="20" r="14" stroke-dasharray="4 4"/><circle cx="20" cy="20" r="4"/></svg>
   <svg class="doodle-bg d4" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
   <svg class="doodle-bg d5" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+  <svg class="doodle-bg d6" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+  <svg class="doodle-bg d7" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12c2.5-4 5.5-4 8 0s5.5 4 8 0 3.5-2 4 0"/></svg>
+  <svg class="doodle-bg d8" width="64" height="64" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="8" y="8" width="24" height="24" rx="5" transform="rotate(15 20 20)"/></svg>
 </div>
+
 <div class="container">
   <div class="hero-wrap">
     <img src="assets/zyron/zyron-forge-banner.png" alt="ZYRON Forge — 24-Hour Beginner Research & Build Hackathon" class="hero-banner">
@@ -187,9 +250,10 @@
       <span>Organized by <strong style="color:var(--text)">ZYRON Community</strong></span>
       <span class="tag-pill glow">24 Hours</span>
       <span class="tag-pill">Duo Only</span>
+      <span class="tag-pill">Min. Age 16</span>
       <span class="tag-pill">Fee: ₹100 / team</span>
     </div>
-    <span class="sponsor"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI</span>
+    <a class="sponsor" href="https://scar-ai-zeta.vercel.app/" target="_blank" rel="noopener"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI ↗</a>
   </div>
 
   <div class="layout">
@@ -198,17 +262,18 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15 8.5L22 9.3L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.3L9 8.5L12 2Z"/></svg>
         Event Brief
       </h2>
-      <p class="lead">A beginner-friendly, research-first 24-hour hackathon. Research a real problem as a duo and ship a working prototype.</p>
+      <p class="lead">A beginner-friendly, research-first 24-hour hackathon. Research a real problem as a duo and ship a working prototype using HTML/CSS/JS, Python, or basic APIs.</p>
 
       <div class="strict-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <div><b>Strict Eligibility:</b> Only <b>school students (Class 8th–12th)</b>, <b>1st-year college builders</b>, and <b>just-started beginner freelancers</b> (portfolio required) may join — none other.</div>
+        <div><b>Strict Eligibility:</b> Minimum age <b>16</b>. Only <b>school students (Class 8th–12th)</b>, <b>1st-year college builders</b>, and <b>just-started beginner freelancers</b> (portfolio required) may join — none other.</div>
       </div>
 
       <table class="spec-table">
-        <tr><td>Team Format</td><td>Duo Only (2 Members)</td></tr>
+        <tr><td>Team Format</td><td>Duo Only (2 Members · No Solo)</td></tr>
+        <tr><td>Minimum Age</td><td>16 Years (Both Members)</td></tr>
         <tr><td>Registration Fee</td><td>₹100 per team</td></tr>
-        <tr><td>Reg. Closes</td><td>28 Dec, 10:00 AM IST</td></tr>
+        <tr><td>Reg. Window</td><td>26 Dec 10 AM – 28 Dec 10 AM IST</td></tr>
         <tr><td>Buildathon</td><td>28 Dec 12:01 PM – 29 Dec 11:59 AM</td></tr>
       </table>
 
@@ -252,23 +317,30 @@
 
       <h2>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        Judging Criteria
+        Judging Criteria (AngelHack Framework)
       </h2>
       <div class="judge-list">
-        <div><b>Technical Complexity</b><span>Clean working code</span></div>
-        <div><b>Real-World Impact</b><span>Solves a real need</span></div>
-        <div><b>Research &amp; Creativity</b><span>Original insights</span></div>
-        <div><b>Feasibility</b><span>Usable &amp; practical</span></div>
-        <div><b>Presentation</b><span>Clear live demo</span></div>
+        <div><b>Technical Complexity</b><span>Architecture, APIs &amp; code</span></div>
+        <div><b>Real-World Impact</b><span>Significance &amp; user value</span></div>
+        <div><b>Creativity / Innovation</b><span>Originality &amp; research</span></div>
+        <div><b>Feasibility</b><span>Practical &amp; extensible</span></div>
+        <div><b>Presentation Quality</b><span>Working demo &amp; Q&amp;A</span></div>
       </div>
+      <p class="judge-note">Judges score 1–5 per criterion using written anchors, calibrated for fair comparison. All code must be built during the 24-hour window.</p>
 
-      <div class="doodle-strip">
-        <span>Built for first-time hackers &amp; young builders</span>
-        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <circle cx="20" cy="20" r="16" stroke="#9d6bff" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <path d="M20 9l2.4 6.6L29 18l-6.6 2.4L20 27l-2.4-6.6L11 18l6.6-2.4L20 9z" fill="#35d9d0" opacity=".85"/>
-          <circle cx="31" cy="10" r="2" fill="#fca311"/>
-        </svg>
+      <h2>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        About Community &amp; Sponsor
+      </h2>
+      <div class="about-org">
+        <div class="org-card">
+          <b><img src="assets/zyron/zyron.png" alt="ZYRON" style="width:18px;height:18px;border-radius:4px"> ZYRON Community</b>
+          <span>A student-led Indian tech, hackathon, and gaming community helping young builders learn by shipping real projects together across squads (Arc, Astra, Nexus, X).</span>
+        </div>
+        <div class="org-card">
+          <b><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI" style="width:18px;height:18px;border-radius:4px"> SCAR AI (Sponsor)</b>
+          <span><b>Self-Correcting Agent for Research</b> — reads across sources, extracts key findings, and backs every claim with a transparent evidence trail. <a href="https://scar-ai-zeta.vercel.app/" target="_blank" rel="noopener">Visit Scar AI ↗</a></span>
+        </div>
       </div>
 
       <div class="contact-links">
@@ -285,7 +357,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#35d9d0" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Team Registration
         </h1>
-        <p class="lead">Register your duo before <b>28 Dec, 10:00 AM IST</b>. Solo entries and 2nd+ year college students are not eligible.</p>
+        <p class="lead">Register your duo before <b>28 Dec, 10:00 AM IST</b>. Solo entries, participants under 16, and 2nd+ year college students are not eligible.</p>
 
         <div class="field">
           <label for="teamName">Team Name *</label>
@@ -337,24 +409,45 @@
             <div class="field"><label for="m1Name">Full Name *</label><input type="text" id="m1Name" required placeholder="Kiran Verma"></div>
             <div class="field"><label for="m1Email">Email Address *</label><input type="email" id="m1Email" required placeholder="kiran.verma@example.net"></div>
           </div>
-          <div class="grid-2">
+          <div class="grid-3">
+            <div class="field"><label for="m1Age">Age (min. 16) *</label><input type="number" id="m1Age" min="16" max="99" inputmode="numeric" required placeholder="17"></div>
+            <div class="field">
+              <label>Gender *</label>
+              <div class="cselect" data-target="m1Gender">
+                <input type="hidden" id="m1Gender" required>
+                <button type="button" class="cselect-btn">Select gender</button>
+                <div class="cselect-menu" role="listbox">
+                  <button type="button" class="cselect-opt" data-val="Male">Male</button>
+                  <button type="button" class="cselect-opt" data-val="Female">Female</button>
+                  <button type="button" class="cselect-opt" data-val="Non-binary">Non-binary</button>
+                  <button type="button" class="cselect-opt" data-val="Prefer not to say">Prefer not to say</button>
+                </div>
+              </div>
+            </div>
             <div class="field"><label for="m1Phone">WhatsApp / Phone *</label><input type="tel" id="m1Phone" required placeholder="+91 90000 12345"></div>
-            <div class="field"><label for="m1School">School / College / Freelance *</label><input type="text" id="m1School" required placeholder="School, college, or Independent"></div>
           </div>
           <div class="grid-2">
+            <div class="field"><label for="m1School">School / College / Freelance *</label><input type="text" id="m1School" required placeholder="School, college, or Independent"></div>
             <div class="field">
-              <label for="m1Grade">Eligibility Category *</label>
-              <select id="m1Grade" required>
-                <option value="">Select eligible level</option>
-                <option>8th Grade</option><option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
-                <option>1st Year (College)</option>
-                <option>Beginner Freelancer (Just Started)</option>
-              </select>
+              <label>Eligibility Category *</label>
+              <div class="cselect" data-target="m1Grade">
+                <input type="hidden" id="m1Grade" required>
+                <button type="button" class="cselect-btn">Select eligible level</button>
+                <div class="cselect-menu" role="listbox">
+                  <button type="button" class="cselect-opt" data-val="8th Grade">8th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="9th Grade">9th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="10th Grade">10th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="11th Grade">11th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="12th Grade">12th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="1st Year (College)">1st Year (College)</button>
+                  <button type="button" class="cselect-opt" data-val="Beginner Freelancer (Just Started)">Beginner Freelancer (Just Started)</button>
+                </div>
+              </div>
             </div>
-            <div class="field">
-              <label for="m1Portfolio">Portfolio / GitHub URL <span class="req-tag" id="m1PfReq">(optional)</span></label>
-              <input type="url" id="m1Portfolio" placeholder="https://github.com/username">
-            </div>
+          </div>
+          <div class="field">
+            <label for="m1Portfolio">Portfolio / GitHub URL <span class="req-tag" id="m1PfReq">(optional — required for freelancers)</span></label>
+            <input type="url" id="m1Portfolio" placeholder="https://github.com/username">
           </div>
         </div>
 
@@ -367,24 +460,45 @@
             <div class="field"><label for="m2Name">Full Name *</label><input type="text" id="m2Name" required placeholder="Riya Nair"></div>
             <div class="field"><label for="m2Email">Email Address *</label><input type="email" id="m2Email" required placeholder="riya.nair@example.net"></div>
           </div>
-          <div class="grid-2">
+          <div class="grid-3">
+            <div class="field"><label for="m2Age">Age (min. 16) *</label><input type="number" id="m2Age" min="16" max="99" inputmode="numeric" required placeholder="17"></div>
+            <div class="field">
+              <label>Gender *</label>
+              <div class="cselect" data-target="m2Gender">
+                <input type="hidden" id="m2Gender" required>
+                <button type="button" class="cselect-btn">Select gender</button>
+                <div class="cselect-menu" role="listbox">
+                  <button type="button" class="cselect-opt" data-val="Male">Male</button>
+                  <button type="button" class="cselect-opt" data-val="Female">Female</button>
+                  <button type="button" class="cselect-opt" data-val="Non-binary">Non-binary</button>
+                  <button type="button" class="cselect-opt" data-val="Prefer not to say">Prefer not to say</button>
+                </div>
+              </div>
+            </div>
             <div class="field"><label for="m2Phone">WhatsApp / Phone *</label><input type="tel" id="m2Phone" required placeholder="+91 90000 54321"></div>
-            <div class="field"><label for="m2School">School / College / Freelance *</label><input type="text" id="m2School" required placeholder="Any school, college, or Independent"></div>
           </div>
           <div class="grid-2">
+            <div class="field"><label for="m2School">School / College / Freelance *</label><input type="text" id="m2School" required placeholder="Any school, college, or Independent"></div>
             <div class="field">
-              <label for="m2Grade">Eligibility Category *</label>
-              <select id="m2Grade" required>
-                <option value="">Select eligible level</option>
-                <option>8th Grade</option><option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
-                <option>1st Year (College)</option>
-                <option>Beginner Freelancer (Just Started)</option>
-              </select>
+              <label>Eligibility Category *</label>
+              <div class="cselect" data-target="m2Grade">
+                <input type="hidden" id="m2Grade" required>
+                <button type="button" class="cselect-btn">Select eligible level</button>
+                <div class="cselect-menu" role="listbox">
+                  <button type="button" class="cselect-opt" data-val="8th Grade">8th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="9th Grade">9th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="10th Grade">10th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="11th Grade">11th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="12th Grade">12th Grade</button>
+                  <button type="button" class="cselect-opt" data-val="1st Year (College)">1st Year (College)</button>
+                  <button type="button" class="cselect-opt" data-val="Beginner Freelancer (Just Started)">Beginner Freelancer (Just Started)</button>
+                </div>
+              </div>
             </div>
-            <div class="field">
-              <label for="m2Portfolio">Portfolio / GitHub URL <span class="req-tag" id="m2PfReq">(optional)</span></label>
-              <input type="url" id="m2Portfolio" placeholder="https://github.com/teammate">
-            </div>
+          </div>
+          <div class="field">
+            <label for="m2Portfolio">Portfolio / GitHub URL <span class="req-tag" id="m2PfReq">(optional — required for freelancers)</span></label>
+            <input type="url" id="m2Portfolio" placeholder="https://github.com/teammate">
           </div>
         </div>
 
@@ -445,18 +559,33 @@
 const $=id=>document.getElementById(id);
 window.addEventListener("pointermove",e=>{document.documentElement.style.setProperty("--mx",e.clientX+"px");document.documentElement.style.setProperty("--my",e.clientY+"px")},{passive:true});
 
-document.querySelectorAll(".prize-card").forEach(card=>card.onclick=()=>{
-  document.querySelectorAll(".prize-card").forEach(c=>c.classList.remove("active"));
-  card.classList.add("active");
-});
-
 const syncPortfolioReq=(gradeId,pfId,tagId)=>{
   const isFree=$(gradeId).value==="Beginner Freelancer (Just Started)";
   $(pfId).required=isFree;
-  $(tagId).textContent=isFree?"* (required for freelancers)":"(optional)";
+  $(tagId).textContent=isFree?"* (required for freelancers)":"(optional — required for freelancers)";
 };
-$("m1Grade").onchange=()=>syncPortfolioReq("m1Grade","m1Portfolio","m1PfReq");
-$("m2Grade").onchange=()=>syncPortfolioReq("m2Grade","m2Portfolio","m2PfReq");
+
+document.querySelectorAll(".cselect").forEach(cs=>{
+  const inp=$(cs.dataset.target),btn=cs.querySelector(".cselect-btn"),opts=[...cs.querySelectorAll(".cselect-opt")];
+  const ph=btn.textContent;
+  btn.onclick=e=>{
+    e.stopPropagation();
+    const was=cs.classList.contains("open");
+    document.querySelectorAll(".cselect.open").forEach(x=>x.classList.remove("open"));
+    if(!was)cs.classList.add("open");
+  };
+  opts.forEach(o=>o.onclick=()=>{
+    inp.value=o.dataset.val;
+    btn.textContent=o.textContent;
+    btn.classList.add("has-val");
+    opts.forEach(x=>x.classList.toggle("sel",x===o));
+    cs.classList.remove("open");
+    if(cs.dataset.target==="m1Grade")syncPortfolioReq("m1Grade","m1Portfolio","m1PfReq");
+    if(cs.dataset.target==="m2Grade")syncPortfolioReq("m2Grade","m2Portfolio","m2PfReq");
+  });
+  cs._reset=()=>{inp.value="";btn.textContent=ph;btn.classList.remove("has-val");opts.forEach(x=>x.classList.remove("sel"))};
+});
+document.addEventListener("click",()=>document.querySelectorAll(".cselect.open").forEach(x=>x.classList.remove("open")));
 
 const SB_URL="https://rwcrgwpvrjvadmahyrfm.supabase.co/rest/v1/zyron_hackathon_registrations";
 const SB_KEY="sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2";
@@ -530,8 +659,12 @@ $("regForm").onsubmit=async e=>{
     if(!cps){err.textContent="Please enter your custom problem statement.";$("customPs").focus();return}
     ps=`Custom PS: ${cps}`;
   }
-  for(const id of ["teamName","m1Name","m1Email","m1Phone","m1School","m1Grade","m2Name","m2Email","m2Phone","m2School","m2Grade"]){
-    if(!$(id).value.trim()){err.textContent="Please complete all required fields for both team members.";$(id).focus();return}
+  for(const id of ["teamName","m1Name","m1Email","m1Age","m1Gender","m1Phone","m1School","m1Grade","m2Name","m2Email","m2Age","m2Gender","m2Phone","m2School","m2Grade"]){
+    if(!$(id).value.trim()){err.textContent="Please complete all required fields for both team members.";return}
+  }
+  const m1Age=Number($("m1Age").value),m2Age=Number($("m2Age").value);
+  if(!Number.isInteger(m1Age)||m1Age<16||m1Age>99||!Number.isInteger(m2Age)||m2Age<16||m2Age>99){
+    err.textContent="Minimum age is 16 for both team members.";return;
   }
   if($("m1Grade").value==="Beginner Freelancer (Just Started)"&&!$("m1Portfolio").value.trim()){
     err.textContent="Portfolio URL is required for Member 1 (Beginner Freelancer).";$("m1Portfolio").focus();return;
@@ -557,8 +690,8 @@ $("regForm").onsubmit=async e=>{
 
   const payload={
     team_name:$("teamName").value.trim(),problem_statement:ps,
-    member1_name:$("m1Name").value.trim(),member1_email:$("m1Email").value.trim(),member1_phone:$("m1Phone").value.trim(),member1_school:$("m1School").value.trim(),member1_grade:$("m1Grade").value,member1_portfolio:$("m1Portfolio").value.trim()||null,
-    member2_name:$("m2Name").value.trim(),member2_email:$("m2Email").value.trim(),member2_phone:$("m2Phone").value.trim(),member2_school:$("m2School").value.trim(),member2_grade:$("m2Grade").value,member2_portfolio:$("m2Portfolio").value.trim()||null,
+    member1_name:$("m1Name").value.trim(),member1_age:m1Age,member1_gender:$("m1Gender").value,member1_email:$("m1Email").value.trim(),member1_phone:$("m1Phone").value.trim(),member1_school:$("m1School").value.trim(),member1_grade:$("m1Grade").value,member1_portfolio:$("m1Portfolio").value.trim()||null,
+    member2_name:$("m2Name").value.trim(),member2_age:m2Age,member2_gender:$("m2Gender").value,member2_email:$("m2Email").value.trim(),member2_phone:$("m2Phone").value.trim(),member2_school:$("m2School").value.trim(),member2_grade:$("m2Grade").value,member2_portfolio:$("m2Portfolio").value.trim()||null,
     idea:$("idea").value.trim()||null
   };
 
@@ -583,7 +716,7 @@ $("regForm").onsubmit=async e=>{
       $("doneSub").textContent="Saved to ZYRON Database. Buildathon runs 28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST (Fee: ₹100/team).";
     }
     sent=true;
-    $("sumOut").textContent=`Team: ${payload.team_name}\nTrack: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}${payload.member1_portfolio?`\nPortfolio: ${payload.member1_portfolio}`:""}\n\nMember 2: ${payload.member2_name} · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}${payload.member2_portfolio?`\nPortfolio: ${payload.member2_portfolio}`:""}\n\nNote: ${payload.idea||"Not provided"}`;
+    $("sumOut").textContent=`Team: ${payload.team_name}\nTrack: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} (${payload.member1_age}, ${payload.member1_gender}) · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}${payload.member1_portfolio?`\nPortfolio: ${payload.member1_portfolio}`:""}\n\nMember 2: ${payload.member2_name} (${payload.member2_age}, ${payload.member2_gender}) · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}${payload.member2_portfolio?`\nPortfolio: ${payload.member2_portfolio}`:""}\n\nNote: ${payload.idea||"Not provided"}`;
     $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);
   }catch(ex){
     btn.disabled=false;btn.textContent="Submit Duo Registration";
@@ -592,7 +725,7 @@ $("regForm").onsubmit=async e=>{
 };
 
 $("copyBtn").onclick=()=>{navigator.clipboard?.writeText($("sumOut").textContent);$("copyBtn").textContent="Copied ✓";setTimeout(()=>$("copyBtn").textContent="Copy Summary",2000)};
-$("resetBtn").onclick=()=>{$("regForm").reset();sent=false;$("submitBtn").disabled=false;$("submitBtn").textContent="Submit Duo Registration";syncPortfolioReq("m1Grade","m1Portfolio","m1PfReq");syncPortfolioReq("m2Grade","m2Portfolio","m2PfReq");$("customPsWrap").hidden=true;$("psBrief").hidden=true;document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true;loadCaptcha()};
+$("resetBtn").onclick=()=>{$("regForm").reset();document.querySelectorAll(".cselect").forEach(cs=>cs._reset());sent=false;$("submitBtn").disabled=false;$("submitBtn").textContent="Submit Duo Registration";syncPortfolioReq("m1Grade","m1Portfolio","m1PfReq");syncPortfolioReq("m2Grade","m2Portfolio","m2PfReq");$("customPsWrap").hidden=true;$("psBrief").hidden=true;document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true;loadCaptcha()};
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@ _Organized by ZYRON Community | Sponsored by Scar AI_ ✨
 
 Whether you're in school (*Class 8th–12th*) or college, or just starting out with coding — this hackathon is built for *you*! Pick a real-world problem (or bring your own!), do quick hands-on research, and build a simple prototype using HTML/CSS/JS, Python, or basic APIs. 🚀
 
-👥 *Team & Strict Eligibility:* *Duo Only (Team of 2)* — *No solo participation.* *ONLY* school students (*Class 8th–12th*), *1st-year college builders*, or *just-started beginner freelancers* (portfolio link required) can join — none other! Teammates can be from any school or college.
+👥 *Team & Strict Eligibility:* *Duo Only (Team of 2)* — *No solo participation.* *Min. Age: 16.* *ONLY* school students (*Class 8th–12th*), *1st-year college builders*, or *just-started beginner freelancers* (portfolio link required) can join — none other! Teammates can be from any school or college.
 💳 *Registration Fee:* *₹100 per team*
 
 🔬 *Problem Statements:*

@@ -1024,7 +1024,7 @@ class MsArcClient(discord.Client):
             embed.add_field(
                 name="Member 1 (Lead)",
                 value=(
-                    f"**{clean['member1_name']}**\n"
+                    f"**{clean['member1_name']}** ({clean['member1_age']} · {clean['member1_gender']})\n"
                     f"🏫 {clean['member1_school']} ({clean['member1_grade']})\n"
                     f"📧 {clean['member1_email']}\n📱 {clean['member1_phone']}"
                     + (f"\n🔗 {clean['member1_portfolio']}" if clean.get("member1_portfolio") else "")
@@ -1034,7 +1034,7 @@ class MsArcClient(discord.Client):
             embed.add_field(
                 name="Member 2 (Teammate)",
                 value=(
-                    f"**{clean['member2_name']}**\n"
+                    f"**{clean['member2_name']}** ({clean['member2_age']} · {clean['member2_gender']})\n"
                     f"🏫 {clean['member2_school']} ({clean['member2_grade']})\n"
                     f"📧 {clean['member2_email']}\n📱 {clean['member2_phone']}"
                     + (f"\n🔗 {clean['member2_portfolio']}" if clean.get("member2_portfolio") else "")
