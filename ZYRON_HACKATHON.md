@@ -25,9 +25,11 @@
 | Milestone | Date & Time (IST) |
 | :--- | :--- |
 | **Registration Starts** | **December 26, 2026 — 10:00 AM** |
-| **Registration Closes** | **December 27, 2026 — 8:00 AM** |
-| **Build Begins** | **December 27, 2026 — 10:00 AM** |
+| **Registration Closes (Extended)** | **December 28, 2026 — 10:00 AM** |
+| **Buildathon Starts** | **December 28, 2026 — 12:01 PM** |
+| **Buildathon Ends** | **December 29, 2026 — 11:59 AM** |
 | **Duration** | **24 Hours Hackathon** |
+| **Registration Fee** | **₹100 per team (Duo)** |
 | **Prize Pool** | **Revealing soon** |
 
 - **Team Size:** **Duo Only (Team of 2)** — **No solo participation allowed.** Teammates can be from **any school or college** (Class 8th–12th and college students welcome).

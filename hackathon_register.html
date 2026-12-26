@@ -74,22 +74,22 @@
     </div>
 
     <div class="meta">
-      <div class="meta-item"><small>Team Rule</small><b>Duo Only (Team of 2)</b></div>
-      <div class="meta-item"><small>Registration Window</small><b>26 Dec, 10 AM – 27 Dec, 8 AM</b></div>
-      <div class="meta-item"><small>Build Begins</small><b>27 Dec by 10:00 AM IST</b></div>
+      <div class="meta-item"><small>Team Rule &amp; Fee</small><b>Duo Only · ₹100 / team</b></div>
+      <div class="meta-item"><small>Registration Extended</small><b>Till 28 Dec, 10:00 AM IST</b></div>
+      <div class="meta-item"><small>Buildathon (24h)</small><b>28 Dec 12:01 PM – 29 Dec 11:59 AM</b></div>
       <div class="meta-item"><small>Prize Pool</small><b>Revealing soon</b></div>
     </div>
 
     <div class="about-box">
       <h2 class="sec-title" style="margin-bottom:0">About ZYRON Forge</h2>
       <p>A beginner-friendly, research-first <b>24-hour hackathon</b> built for school students (<b>Class 8th–12th</b>) and 1st-year college students taking their first steps into coding. Pick one of our official problem statements — or bring your own — do quick hands-on research, and build a simple prototype using <b>HTML/CSS/JS, Python, or basic APIs</b>.</p>
-      <p><b>Eligibility:</b> Duo only (no solo participation allowed). Teammates can be from <b>any school or college</b>.</p>
+      <p><b>Eligibility &amp; Fee:</b> Duo only (no solo participation allowed). Teammates can be from <b>any school or college</b>. Registration fee is <b>₹100 per team</b>.</p>
     </div>
 
     <form id="regForm" class="stack" novalidate>
       <div>
         <h1>Register Your Duo</h1>
-        <p class="sub">Fill in your team details below to lock in your spot before registration closes on <b>27 Dec at 8:00 AM IST</b>.</p>
+        <p class="sub">Fill in your team details below to lock in your spot before registration closes on <b>28 Dec at 10:00 AM IST</b> (₹100 per team).</p>
       </div>
 
       <label class="f">Team Name *<input type="text" id="teamName" required placeholder="e.g. Pixel Pioneers"></label>
@@ -290,7 +290,7 @@ $("regForm").onsubmit=async e=>{
       const sbOnly=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
       if(!sbOnly.ok)throw pe;
       sent=true;
-      $("doneSub").innerHTML="Saved to <b>ZYRON Database</b>! Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon).";
+      $("doneSub").innerHTML="Saved to <b>ZYRON Database</b>! Buildathon runs <b>28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST</b> (Fee: <b>₹100/team</b>).";
       $("sumOut").textContent=`Team: ${payload.team_name}\nProblem Statement: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}\n\nMember 2: ${payload.member2_name} · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}\n\nIdea: ${payload.idea||"Not provided"}`;
       $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);return;
     }
@@ -303,8 +303,8 @@ $("regForm").onsubmit=async e=>{
     if(!sbOk&&!dcOk)throw new Error("Could not submit right now. Please try again.");
     sent=true;
     $("doneSub").innerHTML=dcOk
-      ?"Saved to <b>ZYRON Database &amp; Discord</b>! Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon)."
-      :"Saved to <b>ZYRON Database</b>! Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon).";
+      ?"Saved to <b>ZYRON Database &amp; Discord</b>! Buildathon runs <b>28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST</b> (Fee: <b>₹100/team</b>)."
+      :"Saved to <b>ZYRON Database</b>! Buildathon runs <b>28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST</b> (Fee: <b>₹100/team</b>).";
     $("sumOut").textContent=`Team: ${payload.team_name}\nProblem Statement: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}\n\nMember 2: ${payload.member2_name} · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}\n\nIdea: ${payload.idea||"Not provided"}`;
     $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);
   }catch(ex){
