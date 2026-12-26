@@ -8,26 +8,45 @@
   :root{--bg:#090b10;--card:#11141e;--line:#22283a;--txt:#eef1f8;--mut:#929ab2;--a:#9d6bff;--c:#35d9d0;--err:#ff7a90;--ok:#22c55e}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;padding:24px 16px 48px}
-  .wrap{max-width:680px;margin:0 auto;display:grid;gap:16px}
+  .wrap{max-width:740px;margin:0 auto;display:grid;gap:16px}
   .banner{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1px solid var(--line);display:block;background:#0a0b0f}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-  .meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mut);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
-  .meta b{color:var(--txt)}
-  .org-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#0c0f17;margin-bottom:16px;font-size:13px;color:var(--mut)}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:13px;color:var(--mut);padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .meta-item{background:#0c0f17;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .meta-item small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--c);font-weight:700;margin-bottom:2px}
+  .meta-item b{color:var(--txt);font-size:13.5px}
+  .org-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#0c0f17;margin-bottom:14px;font-size:13px;color:var(--mut)}
+  .org-left{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:999px;background:rgba(157,107,255,.15);color:#c7a8ff;border:1px solid rgba(157,107,255,.35)}
   .sponsor{display:inline-flex;align-items:center;gap:8px;color:var(--txt);font-weight:600}
   .sponsor img{width:22px;height:22px;border-radius:6px;display:block}
   h1{font-size:22px;margin-bottom:4px}
-  .sub{font-size:14px;color:var(--mut);margin-bottom:18px}
+  h2.sec-title{font-size:16px;margin-bottom:8px;color:var(--txt)}
+  .sub{font-size:14px;color:var(--mut);margin-bottom:14px}
+  .about-box{background:#0c0f17;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13.5px;color:var(--mut);display:grid;gap:8px;margin-bottom:18px}
+  .about-box b{color:var(--txt)}
   .stack{display:grid;gap:14px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:560px){.row2{grid-template-columns:1fr}}
-  .ps-list{display:grid;gap:8px}
-  .ps-opt{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#0c0f17;transition:.15s}
-  .ps-opt:hover{border-color:var(--a)}
-  .ps-opt.on{border-color:var(--c);background:rgba(53,217,208,.07)}
-  .ps-opt input{margin-top:3px;accent-color:var(--c)}
-  .ps-opt b{display:block;font-size:14px}
-  .ps-opt span{font-size:12.5px;color:var(--mut)}
+  @media(max-width:580px){.row2{grid-template-columns:1fr}}
+
+  /* Reformatted Problem Statement Selector */
+  .ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:580px){.ps-grid{grid-template-columns:1fr}}
+  .ps-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#0c0f17;transition:border-color .15s,background .15s,transform .15s}
+  .ps-card:hover{border-color:var(--a);transform:translateY(-1px)}
+  .ps-card.on{border-color:var(--c);background:rgba(53,217,208,.07);box-shadow:0 0 0 1px rgba(53,217,208,.25) inset}
+  .ps-card input{position:absolute;opacity:0;pointer-events:none}
+  .ps-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ps-badge{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--c);background:rgba(53,217,208,.1);border:1px solid rgba(53,217,208,.25);padding:2px 7px;border-radius:6px}
+  .ps-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;color:transparent;transition:.15s}
+  .ps-card.on .ps-check{background:var(--c);border-color:var(--c);color:#090b10;font-weight:900}
+  .ps-card b{font-size:14px;color:var(--txt);line-height:1.3}
+  .ps-domain{font-size:11.5px;color:#b8bfff;font-weight:600}
+  .ps-desc{font-size:12.5px;color:var(--mut);line-height:1.4}
+  .ps-brief{background:#0c0f17;border:1px solid rgba(53,217,208,.35);border-radius:12px;padding:13px 14px;font-size:13px;color:var(--mut);display:grid;gap:6px;margin-top:4px}
+  .ps-brief b{color:var(--txt)}
+  .ps-brief .brief-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+
   .f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
   .f input,.f select,.f textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0c0f17;color:var(--txt);font:inherit;font-size:14px;outline:none}
   .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--a)}
@@ -48,32 +67,70 @@
 
   <section class="card">
     <div class="org-row">
-      <span>Organized by <b style="color:var(--txt)">ZYRON Community</b></span>
+      <div class="org-left">
+        <span>Organized by <b style="color:var(--txt)">ZYRON Community</b></span>
+        <span class="pill">24 Hours Hackathon</span>
+      </div>
       <span class="sponsor"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI</span>
     </div>
 
     <div class="meta">
-      <span>👥 <b>Duo Only</b> (Team of 2 · Any School/College)</span>
-      <span>🕙 <b>Opens:</b> Today 10:00 AM</span>
-      <span>🏆 <b>Prize Reveal:</b> 8:00 PM</span>
-      <span>⏳ <b>Closes:</b> Tomorrow 8:00 AM</span>
+      <div class="meta-item"><small>Team Rule</small><b>Duo Only (Team of 2)</b></div>
+      <div class="meta-item"><small>Registration Window</small><b>26 Dec, 10 AM – 27 Dec, 8 AM</b></div>
+      <div class="meta-item"><small>Build Begins</small><b>27 Dec by 10:00 AM IST</b></div>
+      <div class="meta-item"><small>Prize Pool</small><b>Revealing soon</b></div>
+    </div>
+
+    <div class="about-box">
+      <h2 class="sec-title" style="margin-bottom:0">About ZYRON Forge</h2>
+      <p>A beginner-friendly, research-first <b>24-hour hackathon</b> built for school students (<b>Class 8th–12th</b>) and 1st-year college students taking their first steps into coding. Pick one of our official problem statements — or bring your own — do quick hands-on research, and build a simple prototype using <b>HTML/CSS/JS, Python, or basic APIs</b>.</p>
+      <p><b>Eligibility:</b> Duo only (no solo participation allowed). Teammates can be from <b>any school or college</b>.</p>
     </div>
 
     <form id="regForm" class="stack" novalidate>
       <div>
         <h1>Register Your Duo</h1>
-        <p class="sub">Beginner-friendly Research &amp; Build Hackathon for school students (8th–12th) and college beginners.</p>
+        <p class="sub">Fill in your team details below to lock in your spot before registration closes on <b>27 Dec at 8:00 AM IST</b>.</p>
       </div>
 
       <label class="f">Team Name *<input type="text" id="teamName" required placeholder="e.g. Pixel Pioneers"></label>
 
-      <div class="f">Problem Statement *
-        <div class="ps-list" id="psList">
-          <label class="ps-opt"><input type="radio" name="ps" value="PS 1: Scam, Fake Internship & Phishing Checker"><div><b>PS 1 · Scam, Fake Internship &amp; Phishing Checker</b><span>Analyze student scam patterns &amp; explain URL/message red flags.</span></div></label>
-          <label class="ps-opt"><input type="radio" name="ps" value="PS 2: Zero-Jargon Coding Concept Visualizer"><div><b>PS 2 · "Zero-Jargon" Coding Concept Visualizer</b><span>Explain beginner coding topics in plain English / Hinglish with visuals.</span></div></label>
-          <label class="ps-opt"><input type="radio" name="ps" value="PS 3: Study vs. Doomscroll Focus Tracker"><div><b>PS 3 · "Study vs. Doomscroll" Focus Tracker</b><span>Research focus habits &amp; build a distraction-free study consistency tool.</span></div></label>
-          <label class="ps-opt"><input type="radio" name="ps" value="custom"><div><b>PS 4 · Choose Your Own Problem Statement</b><span>Have your own idea? Write your custom problem statement below.</span></div></label>
+      <div class="f">Choose Your Problem Statement *
+        <div class="ps-grid" id="psList">
+          <label class="ps-card" data-ps="1">
+            <input type="radio" name="ps" value="PS 1: Scam, Fake Internship & Phishing Checker">
+            <div class="ps-head"><span class="ps-badge">PS 1</span><span class="ps-check">✓</span></div>
+            <b>Scam, Fake Internship &amp; Phishing Checker</b>
+            <span class="ps-domain">Web / Python Basics &amp; Digital Safety</span>
+            <span class="ps-desc">Study scam patterns targeting students &amp; build a Risk Score + red-flag explainer.</span>
+          </label>
+
+          <label class="ps-card" data-ps="2">
+            <input type="radio" name="ps" value="PS 2: Zero-Jargon Coding Concept Visualizer">
+            <div class="ps-head"><span class="ps-badge">PS 2</span><span class="ps-check">✓</span></div>
+            <b>"Zero-Jargon" Coding Concept Visualizer</b>
+            <span class="ps-domain">EdTech &amp; Interactive Web</span>
+            <span class="ps-desc">Explain intimidating beginner concepts in plain English / Hinglish with visuals &amp; quizzes.</span>
+          </label>
+
+          <label class="ps-card" data-ps="3">
+            <input type="radio" name="ps" value="PS 3: Study vs. Doomscroll Focus Tracker">
+            <div class="ps-head"><span class="ps-badge">PS 3</span><span class="ps-check">✓</span></div>
+            <b>"Study vs. Doomscroll" Focus Tracker</b>
+            <span class="ps-domain">Productivity &amp; Habit Tech</span>
+            <span class="ps-desc">Research focus habits &amp; build a distraction-free web timer + daily coding log.</span>
+          </label>
+
+          <label class="ps-card" data-ps="custom">
+            <input type="radio" name="ps" value="custom">
+            <div class="ps-head"><span class="ps-badge">PS 4</span><span class="ps-check">✓</span></div>
+            <b>Open / Custom Problem Statement</b>
+            <span class="ps-domain">Open Innovation (Bring Your Own Idea)</span>
+            <span class="ps-desc">Propose a real-world problem from your school, college, neighborhood, or daily life.</span>
+          </label>
         </div>
+
+        <div id="psBrief" class="ps-brief" hidden></div>
       </div>
 
       <label class="f" id="customPsWrap" hidden>Your Custom Problem Statement *
@@ -121,7 +178,7 @@
 
     <div id="doneBox" class="done" hidden>
       <h2>✓ Duo Registered!</h2>
-      <p class="sub">Prize pool reveals today at <b>8:00 PM IST</b>. Join the WhatsApp Community for updates.</p>
+      <p class="sub">Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon). Prize pool: <b>Revealing soon</b>. Join the WhatsApp Community for updates.</p>
       <div class="sum" id="sumOut"></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
         <button type="button" class="btn sec" id="copyBtn">Copy Details</button>
@@ -138,11 +195,47 @@
 
 <script>
 const $=id=>document.getElementById(id);
+const PS_DETAILS={
+  "1":{
+    title:"PS 1 · Scam, Fake Internship & Phishing Checker",
+    problem:"First-year students constantly get targeted by fake 'pay ₹500 for an internship certificate', suspicious scholarship links, and WhatsApp/Telegram phishing messages.",
+    research:"Collect and study 15–20 real scam/spam patterns targeting students (suspicious domain tricks, urgency phrases, fake HR emails, shortened URLs) and document the red flags.",
+    build:"A simple web page or Python tool where a student pastes a message or URL and gets a Risk Score + plain-English explanation of the red flags found."
+  },
+  "2":{
+    title:"PS 2 · 'Zero-Jargon' Coding Concept Visualizer",
+    problem:"Official documentation for beginner topics (Git branches, loops, recursion, APIs, pointers) feels intimidating to 1st-year coders.",
+    research:"Survey/ask 10–15 classmates which 3 coding concepts confuse them the most and why existing tutorials fail them.",
+    build:"A clean interactive mini-site or CLI guide that explains those concepts step-by-step using everyday analogies, simple animations/diagrams, and a quick 5-question self-check quiz."
+  },
+  "3":{
+    title:"PS 3 · 'Study vs. Doomscroll' Focus Tracker",
+    problem:"First-year students want to learn coding consistently, but get stuck in tutorial hell or lose track of hours spent scrolling.",
+    research:"Research 3–4 proven study/focus methods (Pomodoro, active recall, habit streaks) and test what actually keeps beginners consistent without burnout.",
+    build:"A clean, distraction-free web timer + daily coding log that shows a visual streak, focus-to-break ratio, and weekly reflection notes."
+  },
+  "custom":{
+    title:"PS 4 · Open / Custom Problem Statement",
+    problem:"Have a real-world problem from your school, college, neighborhood, or daily life that excites your duo? Propose your own problem statement!",
+    research:"Clearly define who faces the problem, gather quick real-world observations or survey insights, and explain why existing tools fall short.",
+    build:"A working beginner-friendly prototype (web app, script, or tool) that solves the problem cleanly."
+  }
+};
+
 document.querySelectorAll('input[name="ps"]').forEach(r=>r.onchange=()=>{
-  document.querySelectorAll(".ps-opt").forEach(el=>el.classList.remove("on"));
-  r.closest(".ps-opt").classList.add("on");
+  document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));
+  const card=r.closest(".ps-card");
+  card.classList.add("on");
+  const key=card.dataset.ps;
+  const info=PS_DETAILS[key];
+  const brief=$("psBrief");
+  if(info){
+    brief.innerHTML=`<span class="brief-tag">${info.title}</span><p><b>The Problem:</b> ${info.problem}</p><p><b>What to Research:</b> ${info.research}</p><p><b>What to Build:</b> ${info.build}</p>`;
+    brief.hidden=false;
+  }
   $("customPsWrap").hidden=r.value!=="custom";
 });
+
 $("regForm").onsubmit=e=>{
   e.preventDefault();
   const err=$("err");err.textContent="";
@@ -163,7 +256,7 @@ $("regForm").onsubmit=e=>{
   $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);
 };
 $("copyBtn").onclick=()=>{navigator.clipboard?.writeText($("sumOut").textContent);$("copyBtn").textContent="Copied ✓";setTimeout(()=>$("copyBtn").textContent="Copy Details",2000)};
-$("resetBtn").onclick=()=>{$("regForm").reset();$("customPsWrap").hidden=true;document.querySelectorAll(".ps-opt").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true};
+$("resetBtn").onclick=()=>{$("regForm").reset();$("customPsWrap").hidden=true;$("psBrief").hidden=true;document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true};
 </script>
 </body>
 </html>
