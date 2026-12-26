@@ -3,254 +3,339 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZYRON Forge — Duo Registration</title>
+<title>ZYRON Forge — Team Registration</title>
 <style>
-  :root{--bg:#090b10;--card:#11141e;--line:#22283a;--txt:#eef1f8;--mut:#929ab2;--a:#9d6bff;--c:#35d9d0;--err:#ff7a90;--ok:#22c55e}
+  :root{
+    --bg:#09090b;--surface:#111115;--surface-2:#16161c;--border:#24242d;--border-hover:#3a3a48;
+    --text:#f4f4f5;--muted:#a1a1aa;--dim:#71717a;
+    --accent:#7c5cff;--accent-soft:rgba(124,92,255,.12);
+    --teal:#2dd4bf;--err:#f87171;--ok:#34d399;
+    --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,monospace;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;padding:24px 16px 48px}
-  .wrap{max-width:740px;margin:0 auto;display:grid;gap:16px}
-  .banner{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1px solid var(--line);display:block;background:#0a0b0f}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:13px;color:var(--mut);padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:16px}
-  .meta-item{background:#0c0f17;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-  .meta-item small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--c);font-weight:700;margin-bottom:2px}
-  .meta-item b{color:var(--txt);font-size:13.5px}
-  .org-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#0c0f17;margin-bottom:14px;font-size:13px;color:var(--mut)}
-  .org-left{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:999px;background:rgba(157,107,255,.15);color:#c7a8ff;border:1px solid rgba(157,107,255,.35)}
-  .sponsor{display:inline-flex;align-items:center;gap:8px;color:var(--txt);font-weight:600}
-  .sponsor img{width:22px;height:22px;border-radius:6px;display:block}
-  h1{font-size:22px;margin-bottom:4px}
-  h2.sec-title{font-size:16px;margin-bottom:8px;color:var(--txt)}
-  .sub{font-size:14px;color:var(--mut);margin-bottom:14px}
-  .about-box{background:#0c0f17;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13.5px;color:var(--mut);display:grid;gap:8px;margin-bottom:18px}
-  .about-box b{color:var(--txt)}
-  .stack{display:grid;gap:14px}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:580px){.row2{grid-template-columns:1fr}}
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;padding:32px 20px 64px}
+  .container{max-width:1080px;margin:0 auto;display:grid;gap:24px}
+
+  .hero-banner{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--border);display:block;background:#09090b}
+
+  .top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--muted)}
+  .top-bar .left{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .tag-pill{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--text)}
+  .sponsor{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:500}
+  .sponsor img{width:20px;height:20px;border-radius:5px;display:block}
+
+  .layout{display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start}
+  @media(max-width:880px){.layout{grid-template-columns:1fr}}
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px}
+  .sticky{position:sticky;top:24px}
+  @media(max-width:880px){.sticky{position:static}}
+
+  h1{font-size:20px;font-weight:600;letter-spacing:-.015em;margin-bottom:4px}
+  h2{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
+  .lead{font-size:13.5px;color:var(--muted);margin-bottom:18px}
+
+  .spec-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px}
+  .spec-table tr{border-top:1px solid var(--border)}
+  .spec-table tr:last-child{border-bottom:1px solid var(--border)}
+  .spec-table td{padding:9px 0;vertical-align:top}
+  .spec-table td:first-child{color:var(--dim);width:42%;padding-right:8px}
+  .spec-table td:last-child{color:var(--text);font-weight:500;text-align:right}
+
+  .prize-list{display:grid;gap:8px;font-size:13px;margin-bottom:20px}
+  .prize-row{padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px}
+  .prize-row b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text);margin-bottom:2px}
+  .prize-row span{color:var(--muted);font-size:12.5px}
+
+  .contact-links{display:grid;gap:6px;font-size:13px;padding-top:14px;border-top:1px solid var(--border)}
+  .contact-links a{color:var(--muted);text-decoration:none;transition:color .15s}
+  .contact-links a:hover{color:var(--text)}
+
+  .section{padding-top:20px;margin-top:20px;border-top:1px solid var(--border)}
+  .section-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+  .section-title span{font-family:var(--mono);font-size:11px;color:var(--dim);font-weight:500}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:580px){.grid-2{grid-template-columns:1fr}}
+
+  .field{display:grid;gap:6px;margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  .field label{font-size:12.5px;font-weight:500;color:var(--muted)}
+  .field input,.field select,.field textarea{
+    width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg);color:var(--text);font:inherit;font-size:13.5px;outline:none;transition:border-color .15s,box-shadow .15s
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .field input::placeholder,.field textarea::placeholder{color:#52525b}
 
   .ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:580px){.ps-grid{grid-template-columns:1fr}}
-  .ps-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#0c0f17;transition:border-color .15s,background .15s,transform .15s}
-  .ps-card:hover{border-color:var(--a);transform:translateY(-1px)}
-  .ps-card.on{border-color:var(--c);background:rgba(53,217,208,.07);box-shadow:0 0 0 1px rgba(53,217,208,.25) inset}
+  .ps-card{position:relative;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s}
+  .ps-card:hover{border-color:var(--border-hover)}
+  .ps-card.on{border-color:var(--accent);background:var(--accent-soft)}
   .ps-card input{position:absolute;opacity:0;pointer-events:none}
-  .ps-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .ps-badge{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--c);background:rgba(53,217,208,.1);border:1px solid rgba(53,217,208,.25);padding:2px 7px;border-radius:6px}
-  .ps-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;color:transparent;transition:.15s}
-  .ps-card.on .ps-check{background:var(--c);border-color:var(--c);color:#090b10;font-weight:900}
-  .ps-card b{font-size:14px;color:var(--txt);line-height:1.3}
-  .ps-domain{font-size:11.5px;color:#b8bfff;font-weight:600}
-  .ps-desc{font-size:12.5px;color:var(--mut);line-height:1.4}
-  .ps-brief{background:#0c0f17;border:1px solid rgba(53,217,208,.35);border-radius:12px;padding:13px 14px;font-size:13px;color:var(--mut);display:grid;gap:6px;margin-top:4px}
-  .ps-brief b{color:var(--txt)}
-  .ps-brief .brief-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+  .ps-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .ps-card.on .ps-top{color:#c4b5fd}
+  .ps-card b{font-size:13.5px;font-weight:600;color:var(--text)}
+  .ps-card p{font-size:12px;color:var(--muted);line-height:1.45}
 
-  .f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
-  .f input,.f select,.f textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0c0f17;color:var(--txt);font:inherit;font-size:14px;outline:none}
-  .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--a)}
-  .tag{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--c);font-weight:700;margin-top:4px}
-  .btn{cursor:pointer;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;font-size:15px;background:linear-gradient(135deg,var(--a),#6d4aff);color:#fff;width:100%}
-  .btn.sec{background:transparent;border:1px solid var(--line);width:auto;padding:9px 16px;font-size:13px}
-  .err{color:var(--err);font-size:13px;font-weight:600;min-height:18px}
-  .done{text-align:center}
-  .done h2{color:var(--ok);margin-bottom:6px}
-  .sum{text-align:left;background:#0c0f17;border:1px solid var(--line);border-radius:10px;padding:13px;margin:14px 0;font-size:13px;color:var(--mut);white-space:pre-wrap}
-  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);padding:4px 2px}
-  .foot a{color:var(--c);text-decoration:none;font-weight:600}
+  .ps-brief{margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;color:var(--muted);display:grid;gap:5px}
+  .ps-brief b{color:var(--text)}
+
+  .captcha-box{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px;border-radius:8px;background:var(--bg);border:1px solid var(--border)}
+  .captcha-img-wrap{display:flex;align-items:center;gap:8px}
+  .captcha-img{height:52px;width:150px;object-fit:contain;border-radius:6px;border:1px solid var(--border);background:#fff}
+  .btn-ghost{cursor:pointer;padding:8px 11px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font:inherit;font-size:12px;font-weight:500;transition:color .15s,border-color .15s}
+  .btn-ghost:hover{color:var(--text);border-color:var(--border-hover)}
+  .captcha-input{flex:1;min-width:160px}
+  .captcha-input input{text-transform:uppercase;font-family:var(--mono);letter-spacing:.12em}
+
+  .btn-primary{
+    cursor:pointer;width:100%;padding:12px 18px;border:0;border-radius:8px;
+    background:var(--text);color:var(--bg);font:inherit;font-size:14px;font-weight:600;
+    transition:opacity .15s;margin-top:18px
+  }
+  .btn-primary:hover{opacity:.9}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+
+  .err{color:var(--err);font-size:13px;font-weight:500;margin-top:10px;min-height:18px}
+  .done{text-align:left}
+  .done h2{color:var(--ok);text-transform:none;letter-spacing:0;font-size:18px;margin-bottom:6px}
+  .summary-pre{margin:14px 0;padding:14px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.6}
+  .done-actions{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<main class="wrap">
-  <img src="assets/zyron/zyron-forge-banner.png" alt="ZYRON Forge Hackathon Banner" class="banner">
+<div class="container">
+  <img src="assets/zyron/zyron-forge-banner.png" alt="ZYRON Forge — 24-Hour Beginner Research & Build Hackathon" class="hero-banner">
 
-  <section class="card">
-    <div class="org-row">
-      <div class="org-left">
-        <span>Organized by <b style="color:var(--txt)">ZYRON Community</b></span>
-        <span class="pill">24 Hours Hackathon</span>
+  <div class="top-bar">
+    <div class="left">
+      <span>Organized by <strong style="color:var(--text)">ZYRON Community</strong></span>
+      <span class="tag-pill">24 Hours</span>
+      <span class="tag-pill">Duo Only</span>
+    </div>
+    <span class="sponsor"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI</span>
+  </div>
+
+  <div class="layout">
+    <aside class="panel sticky">
+      <h2>Event Brief</h2>
+      <p class="lead">A beginner-friendly, research-first 24-hour hackathon for school students (Class 8th–12th) and 1st-year college builders. Research a real problem as a duo and ship a working prototype.</p>
+
+      <table class="spec-table">
+        <tr><td>Team Format</td><td>Duo Only (2 Members)</td></tr>
+        <tr><td>Eligibility</td><td>Class 8th–12th &amp; College</td></tr>
+        <tr><td>Registration Fee</td><td>₹100 per team</td></tr>
+        <tr><td>Reg. Closes</td><td>28 Dec, 10:00 AM IST</td></tr>
+        <tr><td>Buildathon</td><td>28 Dec 12:01 PM – 29 Dec 11:59 AM</td></tr>
+      </table>
+
+      <h2>Prizes · 3 Finalists</h2>
+      <div class="prize-list">
+        <div class="prize-row"><b>1st Place · Winner</b><span>Grok Build (Cursor) Plus (1 month) + Scar AI's Research pack 25 (6 months) + Certification of Winner</span></div>
+        <div class="prize-row"><b>2nd Place · 1st Runner-up</b><span>Scar AI's Research pack 25 (6 months) + Certification of Runner-up</span></div>
+        <div class="prize-row"><b>3rd Place · 2nd Runner-up</b><span>Scar AI's Research pack (3 months) + Certification of Runner-up</span></div>
+        <div class="prize-row"><b>All Participants</b><span>Certification of Participation</span></div>
       </div>
-      <span class="sponsor"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI</span>
-    </div>
 
-    <div class="meta">
-      <div class="meta-item"><small>Team Rule &amp; Fee</small><b>Duo Only · ₹100 / team</b></div>
-      <div class="meta-item"><small>Registration Extended</small><b>Till 28 Dec, 10:00 AM IST</b></div>
-      <div class="meta-item"><small>Buildathon (24h)</small><b>28 Dec 12:01 PM – 29 Dec 11:59 AM</b></div>
-      <div class="meta-item"><small>Prize Pool</small><b>3 Finalists + Certs</b></div>
-    </div>
-
-    <div class="about-box">
-      <h2 class="sec-title" style="margin-bottom:0">About ZYRON Forge</h2>
-      <p>A beginner-friendly, research-first <b>24-hour hackathon</b> built for school students (<b>Class 8th–12th</b>) and 1st-year college students taking their first steps into coding. Pick one of our official problem statements — or bring your own — do quick hands-on research, and build a simple prototype using <b>HTML/CSS/JS, Python, or basic APIs</b>.</p>
-      <p><b>Eligibility &amp; Fee:</b> Duo only (no solo participation allowed). Teammates can be from <b>any school or college</b>. Registration fee is <b>₹100 per team</b>.</p>
-      <p><b>🏆 Prizes (3 Finalists):</b> <b>Winner:</b> Grok Build (Cursor) Plus subscription 1 mo + Scar AI's Research pack 25 (6 mo) + Certification of Winner · <b>1st Runner-up:</b> Scar AI's Research pack 25 (6 mo) + Certification of Runner-up · <b>2nd Runner-up:</b> Scar AI's Research pack (3 mo) + Certification of Runner-up · <b>Everyone:</b> Certification of Participation.</p>
-    </div>
-
-    <form id="regForm" class="stack" novalidate>
-      <div>
-        <h1>Register Your Duo</h1>
-        <p class="sub">Fill in your team details below to lock in your spot before registration closes on <b>28 Dec at 10:00 AM IST</b> (₹100 per team).</p>
+      <div class="contact-links">
+        <a href="https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk" target="_blank" rel="noopener">WhatsApp Community →</a>
+        <a href="mailto:ahamviraj@gmail.com">ahamviraj@gmail.com</a>
+        <a href="tel:+919410829603">+91 9410829603</a>
+        <a href="https://ahamviraj.github.io/ms-arc/hackathon_register.html">Share Registration Link</a>
       </div>
+    </aside>
 
-      <label class="f">Team Name *<input type="text" id="teamName" required placeholder="e.g. Pixel Pioneers"></label>
+    <section class="panel">
+      <form id="regForm" novalidate>
+        <h1>Team Registration</h1>
+        <p class="lead">Both teammates must be registered together. Solo entries are not accepted.</p>
 
-      <div class="f">Choose Your Problem Statement *
-        <div class="ps-grid" id="psList">
-          <label class="ps-card" data-ps="1">
-            <input type="radio" name="ps" value="PS 1: Scam, Fake Internship & Phishing Checker">
-            <div class="ps-head"><span class="ps-badge">PS 1</span><span class="ps-check">✓</span></div>
-            <b>Scam, Fake Internship &amp; Phishing Checker</b>
-            <span class="ps-domain">Web / Python Basics &amp; Digital Safety</span>
-            <span class="ps-desc">Study scam patterns targeting students &amp; build a Risk Score + red-flag explainer.</span>
-          </label>
-
-          <label class="ps-card" data-ps="2">
-            <input type="radio" name="ps" value="PS 2: Zero-Jargon Coding Concept Visualizer">
-            <div class="ps-head"><span class="ps-badge">PS 2</span><span class="ps-check">✓</span></div>
-            <b>"Zero-Jargon" Coding Concept Visualizer</b>
-            <span class="ps-domain">EdTech &amp; Interactive Web</span>
-            <span class="ps-desc">Explain intimidating beginner concepts in plain English / Hinglish with visuals &amp; quizzes.</span>
-          </label>
-
-          <label class="ps-card" data-ps="3">
-            <input type="radio" name="ps" value="PS 3: Study vs. Doomscroll Focus Tracker">
-            <div class="ps-head"><span class="ps-badge">PS 3</span><span class="ps-check">✓</span></div>
-            <b>"Study vs. Doomscroll" Focus Tracker</b>
-            <span class="ps-domain">Productivity &amp; Habit Tech</span>
-            <span class="ps-desc">Research focus habits &amp; build a distraction-free web timer + daily coding log.</span>
-          </label>
-
-          <label class="ps-card" data-ps="custom">
-            <input type="radio" name="ps" value="custom">
-            <div class="ps-head"><span class="ps-badge">PS 4</span><span class="ps-check">✓</span></div>
-            <b>Open / Custom Problem Statement</b>
-            <span class="ps-domain">Open Innovation (Bring Your Own Idea)</span>
-            <span class="ps-desc">Propose a real-world problem from your school, college, neighborhood, or daily life.</span>
-          </label>
+        <div class="field">
+          <label for="teamName">Team Name *</label>
+          <input type="text" id="teamName" required placeholder="e.g. Pixel Pioneers">
         </div>
 
-        <div id="psBrief" class="ps-brief" hidden></div>
-      </div>
+        <div class="field">
+          <label>Problem Statement *</label>
+          <div class="ps-grid" id="psList">
+            <label class="ps-card" data-ps="1">
+              <input type="radio" name="ps" value="PS 1: Scam, Fake Internship & Phishing Checker">
+              <div class="ps-top"><span>PS 01</span><span>SAFETY</span></div>
+              <b>Scam &amp; Phishing Checker</b>
+              <p>Analyze student scam patterns &amp; explain URL/message red flags.</p>
+            </label>
+            <label class="ps-card" data-ps="2">
+              <input type="radio" name="ps" value="PS 2: Zero-Jargon Coding Concept Visualizer">
+              <div class="ps-top"><span>PS 02</span><span>EDTECH</span></div>
+              <b>Zero-Jargon Concept Visualizer</b>
+              <p>Explain beginner coding concepts in plain English / Hinglish.</p>
+            </label>
+            <label class="ps-card" data-ps="3">
+              <input type="radio" name="ps" value="PS 3: Study vs. Doomscroll Focus Tracker">
+              <div class="ps-top"><span>PS 03</span><span>FOCUS</span></div>
+              <b>Study vs. Doomscroll Tracker</b>
+              <p>Research focus habits &amp; build a distraction-free study log.</p>
+            </label>
+            <label class="ps-card" data-ps="custom">
+              <input type="radio" name="ps" value="custom">
+              <div class="ps-top"><span>PS 04</span><span>OPEN</span></div>
+              <b>Custom Problem Statement</b>
+              <p>Propose your own real-world problem and research plan.</p>
+            </label>
+          </div>
+          <div id="psBrief" class="ps-brief" hidden></div>
+        </div>
 
-      <label class="f" id="customPsWrap" hidden>Your Custom Problem Statement *
-        <textarea id="customPs" rows="2" placeholder="Describe your problem statement and what your duo will research/build"></textarea>
-      </label>
+        <div class="field" id="customPsWrap" hidden style="margin-top:12px">
+          <label for="customPs">Custom Problem Statement *</label>
+          <textarea id="customPs" rows="2" placeholder="Describe the problem your duo will research and build for"></textarea>
+        </div>
 
-      <div class="tag">Member 1 (Team Lead)</div>
-      <div class="row2">
-        <label class="f">Full Name *<input type="text" id="m1Name" required placeholder="Kiran Verma"></label>
-        <label class="f">Email *<input type="email" id="m1Email" required placeholder="kiran.verma@example.net"></label>
-      </div>
-      <div class="row2">
-        <label class="f">WhatsApp / Mobile *<input type="tel" id="m1Phone" required placeholder="+91 90000 12345"></label>
-        <label class="f">School / College *<input type="text" id="m1School" required placeholder="Maple High / Oakridge Tech"></label>
-      </div>
-      <label class="f">Class / Year *
-        <select id="m1Grade" required>
-          <option value="">Select class or year</option>
-          <option>8th Grade</option><option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
-          <option>1st Year (College)</option><option>2nd Year (College)</option><option>3rd Year (College)</option><option>4th Year (College)</option><option>Other</option>
-        </select>
-      </label>
+        <div class="section">
+          <div class="section-title">Member 1 — Team Lead <span>REQUIRED</span></div>
+          <div class="grid-2">
+            <div class="field"><label for="m1Name">Full Name *</label><input type="text" id="m1Name" required placeholder="Kiran Verma"></div>
+            <div class="field"><label for="m1Email">Email Address *</label><input type="email" id="m1Email" required placeholder="kiran.verma@example.net"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="m1Phone">WhatsApp / Phone *</label><input type="tel" id="m1Phone" required placeholder="+91 90000 12345"></div>
+            <div class="field"><label for="m1School">School / College *</label><input type="text" id="m1School" required placeholder="Institution name"></div>
+          </div>
+          <div class="field">
+            <label for="m1Grade">Class / Year *</label>
+            <select id="m1Grade" required>
+              <option value="">Select class or year</option>
+              <option>8th Grade</option><option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
+              <option>1st Year (College)</option><option>2nd Year (College)</option><option>3rd Year (College)</option><option>4th Year (College)</option><option>Other</option>
+            </select>
+          </div>
+        </div>
 
-      <div class="tag">Member 2 (Teammate — Required)</div>
-      <div class="row2">
-        <label class="f">Full Name *<input type="text" id="m2Name" required placeholder="Riya Nair"></label>
-        <label class="f">Email *<input type="email" id="m2Email" required placeholder="riya.nair@example.net"></label>
-      </div>
-      <div class="row2">
-        <label class="f">WhatsApp / Mobile *<input type="tel" id="m2Phone" required placeholder="+91 90000 54321"></label>
-        <label class="f">School / College *<input type="text" id="m2School" required placeholder="Any school or college"></label>
-      </div>
-      <label class="f">Class / Year *
-        <select id="m2Grade" required>
-          <option value="">Select class or year</option>
-          <option>8th Grade</option><option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
-          <option>1st Year (College)</option><option>2nd Year (College)</option><option>3rd Year (College)</option><option>4th Year (College)</option><option>Other</option>
-        </select>
-      </label>
+        <div class="section">
+          <div class="section-title">Member 2 — Teammate <span>REQUIRED</span></div>
+          <div class="grid-2">
+            <div class="field"><label for="m2Name">Full Name *</label><input type="text" id="m2Name" required placeholder="Riya Nair"></div>
+            <div class="field"><label for="m2Email">Email Address *</label><input type="email" id="m2Email" required placeholder="riya.nair@example.net"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="m2Phone">WhatsApp / Phone *</label><input type="tel" id="m2Phone" required placeholder="+91 90000 54321"></div>
+            <div class="field"><label for="m2School">School / College *</label><input type="text" id="m2School" required placeholder="Any school or college"></div>
+          </div>
+          <div class="field">
+            <label for="m2Grade">Class / Year *</label>
+            <select id="m2Grade" required>
+              <option value="">Select class or year</option>
+              <option>8th Grade</option><option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
+              <option>1st Year (College)</option><option>2nd Year (College)</option><option>3rd Year (College)</option><option>4th Year (College)</option><option>Other</option>
+            </select>
+          </div>
+        </div>
 
-      <div id="fallbackBox" class="ps-brief" hidden>
-        <span class="brief-tag">Quick Human Check</span>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <span id="fbPrompt"></span>
-          <input type="number" id="fbAns" inputmode="numeric" placeholder="Answer" style="max-width:110px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0c0f17;color:var(--txt)">
+        <div class="section">
+          <div class="field">
+            <label for="idea">Project Idea / Research Note (optional)</label>
+            <textarea id="idea" rows="2" placeholder="Briefly describe what your duo plans to explore"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Human Verification <span>CAPTCHA</span></div>
+          <div class="captcha-box">
+            <div class="captcha-img-wrap">
+              <img id="capImg" class="captcha-img" alt="CAPTCHA verification image">
+              <button type="button" class="btn-ghost" id="capRefresh">Refresh</button>
+            </div>
+            <div class="field captcha-input">
+              <label for="capAns">Enter the characters shown *</label>
+              <input type="text" id="capAns" maxlength="10" autocomplete="off" spellcheck="false" required placeholder="e.g. RBSKW">
+            </div>
+          </div>
+        </div>
+
+        <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <p class="err" id="err" role="alert"></p>
+        <button type="submit" class="btn-primary" id="submitBtn">Submit Duo Registration</button>
+      </form>
+
+      <div id="doneBox" class="done" hidden>
+        <h2>Registration Confirmed</h2>
+        <p class="lead" id="doneSub">Your duo has been registered for ZYRON Forge.</p>
+        <pre class="summary-pre" id="sumOut"></pre>
+        <div class="done-actions">
+          <button type="button" class="btn-ghost" id="copyBtn">Copy Summary</button>
+          <button type="button" class="btn-ghost" id="resetBtn">Register Another Duo</button>
         </div>
       </div>
-      <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
-
-      <label class="f">Short Idea Note (optional)<textarea id="idea" rows="2" placeholder="1–2 lines on what your duo plans to research and build"></textarea></label>
-      <p class="err" id="err"></p>
-      <button type="submit" class="btn" id="submitBtn">Register Duo Team</button>
-    </form>
-
-    <div id="doneBox" class="done" hidden>
-      <h2>✓ Duo Registered!</h2>
-      <p class="sub" id="doneSub">Build begins on <b>27 Dec by 10:00 AM IST</b> (24 Hours Hackathon). Prize pool: <b>Revealing soon</b>. Join the WhatsApp Community for updates.</p>
-      <div class="sum" id="sumOut"></div>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button type="button" class="btn sec" id="copyBtn">Copy Details</button>
-        <button type="button" class="btn sec" id="resetBtn">Register Another Team</button>
-      </div>
-    </div>
-  </section>
-
-  <footer class="foot">
-    <a href="https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk" target="_blank" rel="noopener">💬 Join ZYRON WhatsApp Community</a>
-    <span>🔗 <a href="https://ahamviraj.github.io/ms-arc/hackathon_register.html">Share Page</a> · 📧 <a href="mailto:ahamviraj@gmail.com">ahamviraj@gmail.com</a> · 📱 <a href="tel:+919410829603">+91 9410829603</a></span>
-  </footer>
-</main>
+    </section>
+  </div>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
+const SB_URL="https://rwcrgwpvrjvadmahyrfm.supabase.co/rest/v1/zyron_hackathon_registrations";
+const SB_KEY="sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2";
+const DC_URL="https://ms-arc.onrender.com/api/hackathon-register";
+const CAP_URL="https://ms-arc.onrender.com/api/captcha";
+const FALLBACK_CAPTCHAS=[
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_1.jpg",h:"48ca605b0ba1e119f5a082c818e3864283aedbc68c65b253755a56943c13cda8"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_2.jpg",h:"2011d84e24fb30b9cfaa7037dd2e424cadff2559fc5af4ae8e0a84e53bf90d0e"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_3.jpg",h:"58098c9545df7e2e7b99940f6ea5a8c20ce3f21e6c0c588af3865652c11b6b00"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_4.jpg",h:"f6119e5fc5d2f2dc8dd0cf263a1a8d55b10eb24907e3c4f83298bcfd4a84b459"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_5.jpg",h:"72dd6ceb830f7c33bd4f46d0a34911e6a20840a64d4ac9158ed6beb0a5a05bcd"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_6.jpg",h:"32ea49b2b37afa397886c2a06a5dd1c4c9eb35c95a4a7e7b66aed53310d78022"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_7.jpg",h:"58107b6db484f1440bc10cafb5a3597524f5ccc483dc8425f2be8b9c31eba476"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_8.jpg",h:"16eea86a52bb051ce2984f7aa3e752dd55d129b5923b5518b2819a6a3449165d"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_9.jpg",h:"6b2754322245742a4b73cdf55d61e56af0d3c25c0546d7b574b90f19ebb943f8"},
+  {u:"https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_10.jpg",h:"8087d472cb77048afb8fc04a38868beea438558cb7b53158cef188a8933118d6"}
+];
+
 const PS_DETAILS={
-  "1":{
-    title:"PS 1 · Scam, Fake Internship & Phishing Checker",
-    problem:"First-year students constantly get targeted by fake 'pay ₹500 for an internship certificate', suspicious scholarship links, and WhatsApp/Telegram phishing messages.",
-    research:"Collect and study 15–20 real scam/spam patterns targeting students (suspicious domain tricks, urgency phrases, fake HR emails, shortened URLs) and document the red flags.",
-    build:"A simple web page or Python tool where a student pastes a message or URL and gets a Risk Score + plain-English explanation of the red flags found."
-  },
-  "2":{
-    title:"PS 2 · 'Zero-Jargon' Coding Concept Visualizer",
-    problem:"Official documentation for beginner topics (Git branches, loops, recursion, APIs, pointers) feels intimidating to 1st-year coders.",
-    research:"Survey/ask 10–15 classmates which 3 coding concepts confuse them the most and why existing tutorials fail them.",
-    build:"A clean interactive mini-site or CLI guide that explains those concepts step-by-step using everyday analogies, simple animations/diagrams, and a quick 5-question self-check quiz."
-  },
-  "3":{
-    title:"PS 3 · 'Study vs. Doomscroll' Focus Tracker",
-    problem:"First-year students want to learn coding consistently, but get stuck in tutorial hell or lose track of hours spent scrolling.",
-    research:"Research 3–4 proven study/focus methods (Pomodoro, active recall, habit streaks) and test what actually keeps beginners consistent without burnout.",
-    build:"A clean, distraction-free web timer + daily coding log that shows a visual streak, focus-to-break ratio, and weekly reflection notes."
-  },
-  "custom":{
-    title:"PS 4 · Open / Custom Problem Statement",
-    problem:"Have a real-world problem from your school, college, neighborhood, or daily life that excites your duo? Propose your own problem statement!",
-    research:"Clearly define who faces the problem, gather quick real-world observations or survey insights, and explain why existing tools fall short.",
-    build:"A working beginner-friendly prototype (web app, script, or tool) that solves the problem cleanly."
-  }
+  "1":{title:"PS 01 · Scam, Fake Internship & Phishing Checker",problem:"First-year students are frequently targeted by fake internship fees, suspicious scholarship links, and WhatsApp phishing.",research:"Collect and analyze 15–20 real student-targeted scam patterns (domain tricks, urgency cues, shortened URLs).",build:"A web or Python tool that outputs a Risk Score and plain-English explanation of detected red flags."},
+  "2":{title:"PS 02 · Zero-Jargon Coding Concept Visualizer",problem:"Official docs for beginner topics (Git, loops, recursion, APIs) feel intimidating to newcomers.",research:"Ask 10–15 peers which 3 concepts confuse them most and why standard tutorials fall short.",build:"An interactive guide explaining concepts with everyday analogies, visuals, and a 5-question quiz."},
+  "3":{title:"PS 03 · Study vs. Doomscroll Focus Tracker",problem:"Beginners struggle with consistency and lose track of study vs. scrolling time.",research:"Compare 3–4 focus methods (Pomodoro, active recall, streaks) to see what prevents burnout.",build:"A distraction-free timer and coding log showing streaks, focus-to-break ratio, and notes."},
+  "custom":{title:"PS 04 · Open / Custom Problem Statement",problem:"Propose a real-world problem from your school, college, neighborhood, or daily life.",research:"Define who faces the issue, gather quick observations, and note why existing tools fall short.",build:"A working beginner-friendly prototype that addresses the problem cleanly."}
 };
+
+const formStartedAt=Date.now();
+let sent=false,capState=null;
+
+async function sha256Hex(str){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+async function loadCaptcha(){
+  $("capAns").value="";
+  try{
+    const r=await fetch(CAP_URL);
+    if(!r.ok)throw new Error("Server captcha unavailable");
+    const d=await r.json();
+    capState={mode:"server",nonce:d.nonce,ts:d.ts,sig:d.sig};
+    $("capImg").src=d.image_url;
+  }catch(_){
+    const item=FALLBACK_CAPTCHAS[Math.floor(Math.random()*FALLBACK_CAPTCHAS.length)];
+    capState={mode:"local",hash:item.h};
+    $("capImg").src=item.u;
+  }
+}
+
+$("capRefresh").onclick=loadCaptcha;
+loadCaptcha();
 
 document.querySelectorAll('input[name="ps"]').forEach(r=>r.onchange=()=>{
   document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));
-  const card=r.closest(".ps-card");
-  card.classList.add("on");
-  const key=card.dataset.ps;
-  const info=PS_DETAILS[key];
-  const brief=$("psBrief");
+  const card=r.closest(".ps-card");card.classList.add("on");
+  const info=PS_DETAILS[card.dataset.ps];
   if(info){
-    brief.innerHTML=`<span class="brief-tag">${info.title}</span><p><b>The Problem:</b> ${info.problem}</p><p><b>What to Research:</b> ${info.research}</p><p><b>What to Build:</b> ${info.build}</p>`;
-    brief.hidden=false;
+    $("psBrief").innerHTML=`<div><b>Problem:</b> ${info.problem}</div><div><b>Research:</b> ${info.research}</div><div><b>Build:</b> ${info.build}</div>`;
+    $("psBrief").hidden=false;
   }
   $("customPsWrap").hidden=r.value!=="custom";
 });
-
-const SB_URL="https://rwcrgwpvrjvadmahyrfm.supabase.co/rest/v1/zyron_hackathon_registrations",SB_KEY="sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2",DC_URL="https://ms-arc.onrender.com/api/hackathon-register",CH_URL="https://ms-arc.onrender.com/api/challenge";
-const formStartedAt=Date.now();let sent=false,fbA=0,fbB=0,fbActive=false;
-function hasZeroBits(buf,bits){const b=new Uint8Array(buf),full=bits>>3,rem=bits&7;for(let i=0;i<full;i++)if(b[i]!==0)return false;return !rem||((b[full]&((0xff<<(8-rem))&0xff))===0)}
-async function solvePow(nonce,diff){const enc=new TextEncoder();for(let i=0;i<250000;i++){const h=await crypto.subtle.digest("SHA-256",enc.encode(`${nonce}:${i}`));if(hasZeroBits(h,diff))return String(i)}throw new Error("PoW timeout")}
-function enableFallback(){fbA=1+Math.floor(Math.random()*12);fbB=1+Math.floor(Math.random()*12);fbActive=true;$("fbPrompt").textContent=`What is ${fbA} + ${fbB}?`;$("fbAns").value="";$("fallbackBox").hidden=false}
-async function getProof(){const base={website:$("website").value,form_started_at:formStartedAt};if(fbActive){const ans=$("fbAns").value.trim();if(!ans)throw new Error("Answer the quick human check above.");return {...base,fallback_a:fbA,fallback_b:fbB,fallback_answer:ans}}try{if(!crypto?.subtle)throw new Error("No WebCrypto");const r=await fetch(CH_URL);if(!r.ok)throw new Error("Challenge unavailable");const ch=await r.json();const sol=await solvePow(ch.nonce,ch.difficulty);return {...base,challenge_nonce:ch.nonce,challenge_ts:ch.ts,challenge_difficulty:ch.difficulty,challenge_sig:ch.sig,pow_solution:sol}}catch(_){enableFallback();throw new Error("Complete the quick human check above, then click Register Duo Team again.")}}
 
 $("regForm").onsubmit=async e=>{
   e.preventDefault();
@@ -264,57 +349,58 @@ $("regForm").onsubmit=async e=>{
     ps=`Custom PS: ${cps}`;
   }
   for(const id of ["teamName","m1Name","m1Email","m1Phone","m1School","m1Grade","m2Name","m2Email","m2Phone","m2School","m2Grade"]){
-    if(!$(id).value.trim()){err.textContent="Please fill in all required fields for both duo members.";$(id).focus();return}
+    if(!$(id).value.trim()){err.textContent="Please complete all required fields for both team members.";$(id).focus();return}
   }
   if($("m1Email").value.trim().toLowerCase()===$("m2Email").value.trim().toLowerCase()){
-    err.textContent="Member 1 and Member 2 must be different people (no solo entries).";return;
+    err.textContent="Member 1 and Member 2 must be two different people (no solo entries).";return;
   }
+  const capAns=$("capAns").value.trim().toUpperCase();
+  if(!capAns){err.textContent="Please enter the CAPTCHA characters shown.";$("capAns").focus();return}
+  if(!capState){err.textContent="CAPTCHA is still loading. Please wait or click Refresh.";return}
+
+  if(capState.mode==="local"){
+    const h=await sha256Hex(capAns);
+    if(h!==capState.hash){err.textContent="Incorrect CAPTCHA code. Please try again.";loadCaptcha();return}
+  }
+
   const payload={
-    team_name:$("teamName").value.trim(),
-    problem_statement:ps,
-    member1_name:$("m1Name").value.trim(),
-    member1_email:$("m1Email").value.trim(),
-    member1_phone:$("m1Phone").value.trim(),
-    member1_school:$("m1School").value.trim(),
-    member1_grade:$("m1Grade").value,
-    member2_name:$("m2Name").value.trim(),
-    member2_email:$("m2Email").value.trim(),
-    member2_phone:$("m2Phone").value.trim(),
-    member2_school:$("m2School").value.trim(),
-    member2_grade:$("m2Grade").value,
+    team_name:$("teamName").value.trim(),problem_statement:ps,
+    member1_name:$("m1Name").value.trim(),member1_email:$("m1Email").value.trim(),member1_phone:$("m1Phone").value.trim(),member1_school:$("m1School").value.trim(),member1_grade:$("m1Grade").value,
+    member2_name:$("m2Name").value.trim(),member2_email:$("m2Email").value.trim(),member2_phone:$("m2Phone").value.trim(),member2_school:$("m2School").value.trim(),member2_grade:$("m2Grade").value,
     idea:$("idea").value.trim()||null
   };
-  btn.disabled=true;btn.textContent="Verifying & Registering...";
+
+  btn.disabled=true;btn.textContent="Verifying & Submitting...";
   try{
-    let proof=null;
-    try{proof=await getProof()}catch(pe){
-      const sbOnly=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
-      if(!sbOnly.ok)throw pe;
-      sent=true;
-      $("doneSub").innerHTML="Saved to <b>ZYRON Database</b>! Buildathon runs <b>28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST</b> (Fee: <b>₹100/team</b>).";
-      $("sumOut").textContent=`Team: ${payload.team_name}\nProblem Statement: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}\n\nMember 2: ${payload.member2_name} · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}\n\nIdea: ${payload.idea||"Not provided"}`;
-      $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);return;
+    if(capState.mode==="server"){
+      const dcRes=await fetch(DC_URL,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({...payload,website:$("website").value,form_started_at:formStartedAt,captcha_nonce:capState.nonce,captcha_ts:capState.ts,captcha_sig:capState.sig,captcha_answer:capAns})
+      });
+      if(!dcRes.ok){
+        const j=await dcRes.json().catch(()=>({}));
+        if(dcRes.status===403)loadCaptcha();
+        throw new Error(j.error||"Verification failed. Please check the CAPTCHA and try again.");
+      }
+      const sbRes=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
+      if(!sbRes.ok)throw new Error("Could not save to database. Please try again.");
+      $("doneSub").textContent="Saved to ZYRON Database & Discord. Buildathon runs 28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST (Fee: ₹100/team).";
+    }else{
+      const sbRes=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
+      if(!sbRes.ok)throw new Error("Could not save to database. Please try again.");
+      $("doneSub").textContent="Saved to ZYRON Database. Buildathon runs 28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST (Fee: ₹100/team).";
     }
-    const [sbRes,dcRes]=await Promise.allSettled([
-      fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)}),
-      fetch(DC_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,...proof})})
-    ]);
-    const sbOk=sbRes.status==="fulfilled"&&sbRes.value.ok;
-    const dcOk=dcRes.status==="fulfilled"&&dcRes.value.ok;
-    if(!sbOk&&!dcOk)throw new Error("Could not submit right now. Please try again.");
     sent=true;
-    $("doneSub").innerHTML=dcOk
-      ?"Saved to <b>ZYRON Database &amp; Discord</b>! Buildathon runs <b>28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST</b> (Fee: <b>₹100/team</b>)."
-      :"Saved to <b>ZYRON Database</b>! Buildathon runs <b>28 Dec, 12:01 PM – 29 Dec, 11:59 AM IST</b> (Fee: <b>₹100/team</b>).";
-    $("sumOut").textContent=`Team: ${payload.team_name}\nProblem Statement: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}\n\nMember 2: ${payload.member2_name} · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}\n\nIdea: ${payload.idea||"Not provided"}`;
+    $("sumOut").textContent=`Team: ${payload.team_name}\nTrack: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}\n\nMember 2: ${payload.member2_name} · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}\n\nNote: ${payload.idea||"Not provided"}`;
     $("regForm").hidden=true;$("doneBox").hidden=false;scrollTo(0,0);
   }catch(ex){
-    btn.disabled=false;btn.textContent="Register Duo Team";
+    btn.disabled=false;btn.textContent="Submit Duo Registration";
     err.textContent=ex.message||"Could not submit right now. Please try again.";
   }
 };
-$("copyBtn").onclick=()=>{navigator.clipboard?.writeText($("sumOut").textContent);$("copyBtn").textContent="Copied ✓";setTimeout(()=>$("copyBtn").textContent="Copy Details",2000)};
-$("resetBtn").onclick=()=>{$("regForm").reset();sent=false;fbActive=false;$("fallbackBox").hidden=true;$("submitBtn").disabled=false;$("submitBtn").textContent="Register Duo Team";$("customPsWrap").hidden=true;$("psBrief").hidden=true;document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true};
+
+$("copyBtn").onclick=()=>{navigator.clipboard?.writeText($("sumOut").textContent);$("copyBtn").textContent="Copied";setTimeout(()=>$("copyBtn").textContent="Copy Summary",2000)};
+$("resetBtn").onclick=()=>{$("regForm").reset();sent=false;$("submitBtn").disabled=false;$("submitBtn").textContent="Submit Duo Registration";$("customPsWrap").hidden=true;$("psBrief").hidden=true;document.querySelectorAll(".ps-card").forEach(el=>el.classList.remove("on"));$("regForm").hidden=false;$("doneBox").hidden=true;loadCaptcha()};
 </script>
 </body>
 </html>

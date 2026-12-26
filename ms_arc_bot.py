@@ -789,6 +789,48 @@ class MsArcClient(discord.Client):
                 return web.json_response({"error": "Too many challenge requests"}, status=429, headers=headers)
             return web.json_response(guard.issue_challenge(ip), headers=headers)
 
+        captcha_cache: list[dict[str, str]] = []
+        captcha_fallback = [
+            {"image_url": "https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_1.jpg", "text_code": "RBSKW"},
+            {"image_url": "https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_2.jpg", "text_code": "TSMS9"},
+            {"image_url": "https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_3.jpg", "text_code": "R84CH"},
+            {"image_url": "https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_4.jpg", "text_code": "3M56R"},
+            {"image_url": "https://raw.githubusercontent.com/bharat-saxena/captcha-images/refs/heads/main/a/captcha_5.jpg", "text_code": "UXP4D"},
+        ]
+
+        async def captcha_get(request: web.Request) -> web.Response:
+            origin = request.headers.get("Origin")
+            headers = security_headers(origin)
+            if origin and not is_origin_allowed(origin):
+                return web.json_response({"error": "Origin not allowed"}, status=403, headers=headers)
+            ip = get_client_ip(request.headers, request.transport.get_extra_info("peername") if request.transport else None)
+            allowed, retry_after = guard.check_challenge_rate(ip)
+            if not allowed:
+                headers["Retry-After"] = str(retry_after)
+                return web.json_response({"error": "Too many CAPTCHA requests"}, status=429, headers=headers)
+            if not captcha_cache:
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            "https://raw.githubusercontent.com/bharat-saxena/captcha-images/main/captcha_def.json",
+                            timeout=aiohttp.ClientTimeout(total=6),
+                        ) as resp:
+                            if resp.status == 200:
+                                loaded = await resp.json(content_type=None)
+                                if isinstance(loaded, list):
+                                    captcha_cache.extend(
+                                        x for x in loaded
+                                        if isinstance(x, dict) and x.get("image_url") and x.get("text_code")
+                                    )
+                except Exception as exc:
+                    logger.warning("Could not load captcha_def.json; using fallback set: %s", exc)
+            pool = captcha_cache or captcha_fallback
+            chosen = random.choice(pool)
+            return web.json_response(
+                guard.issue_image_captcha(ip, chosen["image_url"], chosen["text_code"]),
+                headers=headers,
+            )
+
         async def manual_onboarding_options(request: web.Request) -> web.Response:
             origin = request.headers.get("Origin")
             if origin and not is_origin_allowed(origin):
@@ -1022,6 +1064,8 @@ class MsArcClient(discord.Client):
         app.router.add_get("/health", ok)
         app.router.add_route("OPTIONS", "/api/challenge", challenge_options)
         app.router.add_get("/api/challenge", challenge_get)
+        app.router.add_route("OPTIONS", "/api/captcha", challenge_options)
+        app.router.add_get("/api/captcha", captcha_get)
         app.router.add_route("OPTIONS", "/api/manual-onboarding", manual_onboarding_options)
         app.router.add_post("/api/manual-onboarding", manual_onboarding_post)
         app.router.add_route("OPTIONS", "/api/hackathon-register", manual_onboarding_options)

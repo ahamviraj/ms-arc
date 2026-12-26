@@ -204,8 +204,17 @@ class SecurityGuard:
         sig = hmac.new(self._key, msg, hashlib.sha256).hexdigest()
         return {"nonce": nonce, "ts": now, "difficulty": difficulty, "sig": sig}
 
+    def issue_image_captcha(self, ip: str, image_url: str, text_code: str) -> dict[str, Any]:
+        """Issue an HMAC-signed image CAPTCHA challenge without exposing the answer."""
+        now = int(time.time())
+        nonce = secrets.token_hex(16)
+        ans_hash = hashlib.sha256(text_code.strip().upper().encode("utf-8")).hexdigest()
+        msg = f"img:{nonce}:{now}:{ans_hash}:{ip}".encode("utf-8")
+        sig = hmac.new(self._key, msg, hashlib.sha256).hexdigest()
+        return {"image_url": image_url, "nonce": nonce, "ts": now, "sig": sig}
+
     def verify_bot_protection(self, payload: dict[str, Any], ip: str) -> tuple[bool, str, int]:
-        """Verify honeypot, minimum human timing, PoW challenge, or security fallback."""
+        """Verify honeypot, minimum human timing, image CAPTCHA, PoW challenge, or fallback."""
         now = time.time()
         self._prune(now)
 
@@ -227,7 +236,32 @@ class SecurityGuard:
                 self.record_violation(ip, weight=1)
                 return False, "Invalid timing metadata.", 400
 
-        # 3. Primary verification: signed SHA-256 Proof-of-Work challenge
+        # 3a. Signed image CAPTCHA verification (bharat-saxena/captcha-images)
+        cap_nonce = str(payload.get("captcha_nonce", "")).strip()
+        cap_sig = str(payload.get("captcha_sig", "")).strip()
+        cap_ans = str(payload.get("captcha_answer", "")).strip().upper()
+        cap_ts_raw = payload.get("captcha_ts")
+        if cap_nonce and cap_sig and cap_ans and cap_ts_raw is not None:
+            try:
+                cap_ts = int(cap_ts_raw)
+            except (TypeError, ValueError):
+                self.record_violation(ip, weight=1)
+                return False, "Invalid CAPTCHA metadata.", 400
+            if abs(now - cap_ts) > 600:
+                return False, "CAPTCHA expired. Please refresh and try again.", 403
+            if cap_nonce in self._used_nonces:
+                self.record_violation(ip, weight=2)
+                return False, "CAPTCHA already used. Please refresh and try again.", 403
+            ans_hash = hashlib.sha256(cap_ans.encode("utf-8")).hexdigest()
+            expected_msg = f"img:{cap_nonce}:{cap_ts}:{ans_hash}:{ip}".encode("utf-8")
+            expected_sig = hmac.new(self._key, expected_msg, hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(cap_sig, expected_sig):
+                self.record_violation(ip, weight=1)
+                return False, "Incorrect CAPTCHA code. Please try again.", 403
+            self._used_nonces[cap_nonce] = now
+            return True, "", 200
+
+        # 3b. Primary verification: signed SHA-256 Proof-of-Work challenge
         nonce = str(payload.get("challenge_nonce", "")).strip()
         sig = str(payload.get("challenge_sig", "")).strip()
         pow_sol = str(payload.get("pow_solution", "")).strip()
