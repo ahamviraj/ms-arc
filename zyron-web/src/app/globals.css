@@ -5,6 +5,9 @@
   --panel: #ffffff;
   --panel-alt: #f1efe9;
   --ink: #0f172a;
+  --border: #0f172a;
+  --shadow: #0f172a;
+  --shadow-hover: #0f172a;
   --muted: #475569;
   --purple: #6d28d9;
   --emerald: #10b981;
@@ -12,11 +15,14 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0f172a;
-  --panel: #182235;
-  --panel-alt: #1e293b;
-  --ink: #faf9f6;
-  --muted: #cbd5e1;
+  --bg: #090b10;
+  --panel: #111520;
+  --panel-alt: #181e2e;
+  --ink: #f4f4f5;
+  --border: #334155;
+  --shadow: #000000;
+  --shadow-hover: #7c3aed;
+  --muted: #94a3b8;
   --purple: #8b5cf6;
   --emerald: #34d399;
   --orange: #fb923c;
@@ -87,36 +93,36 @@ h1, h2, h3, h4, .font-display {
 
 @layer components {
   .swiss-card {
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border);
     background-color: var(--panel);
-    box-shadow: 5px 5px 0 var(--ink);
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 5px 5px 0 var(--shadow);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
   }
 
   .swiss-card:hover {
     transform: translateY(-4px) rotate(-0.35deg);
-    box-shadow: 8px 8px 0 var(--ink);
+    box-shadow: 8px 8px 0 var(--shadow-hover);
   }
 
   .swiss-tile {
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border);
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .swiss-tile:hover {
     transform: translateY(-3px) rotate(-0.5deg);
-    box-shadow: 4px 4px 0 var(--ink);
+    box-shadow: 4px 4px 0 var(--shadow-hover);
   }
 
   .swiss-btn {
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    border: 2px solid var(--border);
+    box-shadow: 3px 3px 0 var(--shadow);
     transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
   }
 
   .swiss-btn:hover {
     transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0 var(--ink);
+    box-shadow: 5px 5px 0 var(--shadow-hover);
   }
 }
 

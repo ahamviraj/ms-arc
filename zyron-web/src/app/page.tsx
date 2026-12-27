@@ -76,6 +76,19 @@ export default function HomePage() {
             </p>
 
             <RegistrationCountdownStrip />
+
+            <div className="mt-3 rounded-xl border-2 border-[var(--border)] bg-[var(--emerald)]/15 px-3.5 py-2.5 text-xs font-bold leading-relaxed">
+              <strong>Mandatory:</strong> Join the{" "}
+              <a
+                href={ZYRON_LINKS.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--purple)] underline"
+              >
+                WhatsApp Community [General]
+              </a>{" "}
+              group for all updates, doubts &amp; the <strong>Dec 28 (11:00 AM) Google Meet QnA</strong> link.
+            </div>
           </div>
 
           <div className="mt-6 flex flex-col gap-3 border-t-2 border-[var(--ink)] pt-5 sm:flex-row sm:flex-wrap">
@@ -195,18 +208,6 @@ export default function HomePage() {
               </p>
             </div>
           </a>
-          <div className="rounded-xl border-2 border-[var(--ink)] bg-[var(--emerald)]/20 px-4 py-3 text-xs font-bold">
-            <strong>Mandatory for All Participants:</strong> Everyone must join the{" "}
-            <a
-              href={ZYRON_LINKS.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--purple)] underline"
-            >
-              WhatsApp Community [General] group
-            </a>{" "}
-            for all updates, doubts, and the <strong>Dec 28, 11:00 AM Google Meet QnA Webinar</strong> link.
-          </div>
         </section>
       </ScrollReveal>
 
@@ -256,18 +257,6 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
-          </div>
-          <div className="rounded-xl border-2 border-[var(--ink)] bg-[var(--emerald)]/20 px-4 py-3 text-xs font-bold">
-            <strong>Mandatory for All Participants:</strong> Everyone must join the{" "}
-            <a
-              href={ZYRON_LINKS.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--purple)] underline"
-            >
-              WhatsApp Community [General] group
-            </a>{" "}
-            for all updates, doubts, and the <strong>Dec 28, 11:00 AM Google Meet QnA Webinar</strong> link.
           </div>
         </section>
       </ScrollReveal>
@@ -368,18 +357,6 @@ export default function HomePage() {
               Everyone receives an official Certificate of Participation.
             </div>
           </div>
-          <div className="rounded-xl border-2 border-[var(--ink)] bg-[var(--emerald)]/20 px-4 py-3 text-xs font-bold">
-            <strong>Mandatory for All Participants:</strong> Everyone must join the{" "}
-            <a
-              href={ZYRON_LINKS.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--purple)] underline"
-            >
-              WhatsApp Community [General] group
-            </a>{" "}
-            for all updates, doubts, and the <strong>Dec 28, 11:00 AM Google Meet QnA Webinar</strong> link.
-          </div>
         </section>
       </ScrollReveal>
 
@@ -467,18 +444,6 @@ export default function HomePage() {
               Enter ZYRON Discord
             </a>
           </div>
-          <div className="rounded-xl border-2 border-[var(--ink)] bg-[var(--emerald)]/20 px-4 py-3 text-xs font-bold">
-            <strong>Mandatory for All Participants:</strong> Everyone must join the{" "}
-            <a
-              href={ZYRON_LINKS.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--purple)] underline"
-            >
-              WhatsApp Community [General] group
-            </a>{" "}
-            for all updates, doubts, and the <strong>Dec 28, 11:00 AM Google Meet QnA Webinar</strong> link.
-          </div>
         </section>
       </ScrollReveal>
 
@@ -526,18 +491,6 @@ export default function HomePage() {
                 </div>
               );
             })}
-          </div>
-          <div className="rounded-xl border-2 border-[var(--ink)] bg-[var(--emerald)]/20 px-4 py-3 text-xs font-bold">
-            <strong>Mandatory for All Participants:</strong> Everyone must join the{" "}
-            <a
-              href={ZYRON_LINKS.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--purple)] underline"
-            >
-              WhatsApp Community [General] group
-            </a>{" "}
-            for all updates, doubts, and the <strong>Dec 28, 11:00 AM Google Meet QnA Webinar</strong> link.
           </div>
         </section>
       </ScrollReveal>
