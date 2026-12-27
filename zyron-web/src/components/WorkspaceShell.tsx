@@ -70,7 +70,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <BrandLogo
               name="zyron"
               alt="ZYRON"
-              className="h-7 w-7 shrink-0 rounded border-2 border-[var(--border)] object-cover"
+              className="h-8 w-8 shrink-0 object-contain"
             />
             <span className="truncate">
               ZY<span className="text-[var(--purple)]">RON</span>
@@ -263,7 +263,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               <BrandLogo
                 name="zyron"
                 alt="ZYRON"
-                className="h-6 w-6 rounded border-2 border-[var(--border)] object-cover"
+                className="h-7 w-7 object-contain"
               />
               <span>
                 ZY<span className="text-[var(--purple)]">RON</span> COMMUNITY

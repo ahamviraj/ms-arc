@@ -526,7 +526,7 @@ export default function OnboardPage() {
                           <BrandLogo
                             name={sq.badgeKey}
                             alt={sq.name}
-                            className="h-10 w-10 shrink-0 rounded-lg border-2 border-[var(--border)] object-cover"
+                            className="h-11 w-11 shrink-0 object-contain"
                           />
                           <div>
                             <div className="text-sm font-extrabold">{sq.name}</div>

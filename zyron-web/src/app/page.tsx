@@ -138,7 +138,7 @@ export default function HomePage() {
               <img
                 src="/assets/scar-ai-logo.png"
                 alt="Scar AI"
-                className="h-7 w-7 rounded border-2 border-[var(--ink)] bg-white object-contain p-0.5"
+                className="h-7 w-7 rounded object-contain"
               />
               <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider">
                 Sponsored by Scar AI
@@ -197,7 +197,7 @@ export default function HomePage() {
                 <img
                   src="/assets/scar-ai-logo.png"
                   alt="Scar AI"
-                  className="h-11 w-11 rounded-xl border-2 border-[var(--ink)] bg-white object-contain p-1"
+                  className="h-11 w-11 rounded object-contain"
                 />
                 <div>
                   <h3 className="font-display text-xl font-extrabold">Scar AI</h3>
@@ -328,7 +328,7 @@ export default function HomePage() {
                 <img
                   src="/assets/grok-build-logo.png"
                   alt="Grok Build"
-                  className="h-8 rounded border-2 border-[var(--ink)] bg-white px-2 py-1 object-contain"
+                  className="h-8 rounded object-contain"
                 />
               </div>
 
@@ -400,7 +400,7 @@ export default function HomePage() {
                     <BrandLogo
                       name={squad.badgeKey}
                       alt={squad.name}
-                      className="h-12 w-12 rounded-xl border-2 border-[var(--border)] object-cover"
+                      className="h-14 w-14 object-contain"
                     />
                     <span className={`rounded border-2 border-[var(--ink)] px-2 py-0.5 text-[10px] font-extrabold uppercase ${squad.accentClass}`}>
                       {squad.tag}
@@ -420,7 +420,7 @@ export default function HomePage() {
               <img
                 src="/assets/clean_ms-arc-avatar.png"
                 alt="Ms. Arc Bot"
-                className="h-14 w-14 shrink-0 rounded-xl border-2 border-[var(--ink)] object-cover"
+                className="h-14 w-14 shrink-0 rounded-xl object-cover"
               />
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[var(--emerald)]">
