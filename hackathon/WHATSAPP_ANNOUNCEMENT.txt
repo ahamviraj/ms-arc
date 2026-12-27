@@ -13,10 +13,11 @@ Whether you're in school (*Class 8th–12th*) or college, or just starting out w
 3️⃣ *"Study vs. Doomscroll" Focus & Consistency Tracker*
 4️⃣ *Open / Custom PS* — Propose your own problem statement!
 
-📅 *Updated Timings (28 Dec · IST):*
-• *Registration Extended Till:* *28 Dec, 10:00 AM* ⏳
-• *Round 1 — IDEATHON:* *12:00 PM ~ 03:00 PM* (Submit 1-page Word doc `.docx`: Problem, Solution & Impact)
-• *Round 2 — BUILDATHON:* *04:00 PM ~ 11:59 PM* (Build your working prototype) 🚀
+📅 *Updated Timings (IST):*
+• *Registration Window:* *27 Dec, 10:00 AM – 28 Dec, 10:00 AM* ⏳
+• *1-Hour Webinar & QnA (Google Meet):* *28 Dec, 11:00 AM ~ 12:00 PM* 🎥 *(Meet link will be shared in WhatsApp Community [General])*
+• *Round 1 — IDEATHON:* *28 Dec, 12:00 PM ~ 03:00 PM* (Submit 1-page Word doc `.docx`: Problem, Solution & Impact)
+• *Round 2 — BUILDATHON:* *28 Dec, 04:00 PM ~ 11:59 PM* (Build your working prototype) 🚀
 • *Round 3 — FINALE:* *To Be Announced* (Prototype polish, judging & winners!)
 
 🏆 *Prize Pool (3 Finalists):*
@@ -27,7 +28,7 @@ Whether you're in school (*Class 8th–12th*) or college, or just starting out w
 
 📝 *Register Your Duo Here:* https://ahamviraj.github.io/ms-arc/hackathon_register.html
 
-💬 *Join the ZYRON WhatsApp Community for updates & finding a teammate:*
+💬 *MANDATORY — Join the ZYRON WhatsApp Community [General] group* for all updates, doubts, finding a teammate & the *11:00 AM Google Meet* link:
 https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk
 
 📩 *Questions?*

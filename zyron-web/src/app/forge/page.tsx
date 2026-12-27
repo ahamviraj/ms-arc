@@ -2,8 +2,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Copy, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { CheckCircle2, Clock, Copy, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { PROBLEM_STATEMENTS, ZYRON_LINKS } from "@/data/zyron";
+import { useRegistrationCountdown } from "@/components/RegistrationCountdown";
 
 const SB_URL = "https://rwcrgwpvrjvadmahyrfm.supabase.co/rest/v1/zyron_hackathon_registrations";
 const SB_KEY = "sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2";
@@ -68,6 +69,7 @@ async function sha256Hex(str: string): Promise<string> {
 }
 
 export default function ForgeRegisterPage() {
+  const reg = useRegistrationCountdown();
   const startedAtRef = useRef<number>(Date.now());
   const [teamName, setTeamName] = useState("");
   const [selectedPs, setSelectedPs] = useState("1");
@@ -289,7 +291,57 @@ export default function ForgeRegisterPage() {
         </a>
       </div>
 
-      {doneSummary ? (
+      {reg.phase !== "open" && !doneSummary ? (
+        <div className="swiss-card space-y-5 rounded-2xl p-6 sm:p-10">
+          <span className="inline-flex items-center gap-1.5 rounded border-2 border-[var(--ink)] bg-[var(--orange)] px-3 py-1 text-xs font-extrabold uppercase text-slate-950">
+            <Clock className="h-3.5 w-3.5" />
+            {reg.phase === "before" ? "REGISTRATION OPENS AT 10:00 AM IST" : "REGISTRATION CLOSED"}
+          </span>
+          <h2 className="font-display text-2xl font-extrabold sm:text-4xl">
+            {reg.phase === "before"
+              ? "Duo Registration opens today at 10:00 AM IST"
+              : "Registration closed on Dec 28 at 10:00 AM IST"}
+          </h2>
+          <p className="max-w-2xl text-sm font-medium text-[var(--muted)]">
+            {reg.phase === "before"
+              ? "Registration runs from Dec 27, 10:00 AM to Dec 28, 10:00 AM IST. Everyone must join the WhatsApp Community [General] group for all updates, doubts, and the Dec 28 (11:00 AM – 12:00 PM IST) Google Meet QnA Webinar link."
+              : "Thanks for registering! Join the WhatsApp Community [General] group for the 11:00 AM Google Meet QnA link and live Round 1 updates."}
+          </p>
+
+          {reg.phase === "before" && (
+            <div className="flex items-center gap-3 font-mono text-2xl font-extrabold sm:text-4xl">
+              <span className="rounded-xl border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-4 py-2.5">
+                {reg.hours}<span className="ml-1 text-xs font-sans text-[var(--muted)]">HRS</span>
+              </span>
+              <span>:</span>
+              <span className="rounded-xl border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-4 py-2.5">
+                {reg.minutes}<span className="ml-1 text-xs font-sans text-[var(--muted)]">MIN</span>
+              </span>
+              <span>:</span>
+              <span className="rounded-xl border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-4 py-2.5">
+                {reg.seconds}<span className="ml-1 text-xs font-sans text-[var(--muted)]">SEC</span>
+              </span>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            <a
+              href={ZYRON_LINKS.whatsapp}
+              target="_blank"
+              rel="noreferrer"
+              className="swiss-btn rounded-md bg-[var(--emerald)] px-5 py-2.5 text-sm font-extrabold text-slate-950"
+            >
+              Join WhatsApp [General] (Mandatory) →
+            </a>
+            <Link
+              href="/"
+              className="swiss-btn rounded-md bg-[var(--panel)] px-5 py-2.5 text-sm font-extrabold"
+            >
+              Back to Mainpage
+            </Link>
+          </div>
+        </div>
+      ) : doneSummary ? (
         <div className="swiss-card rounded-2xl p-6 sm:p-8">
           <div className="inline-flex items-center gap-2 rounded border-2 border-[var(--ink)] bg-[var(--emerald)] px-3 py-1 text-xs font-extrabold uppercase text-slate-950">
             <CheckCircle2 className="h-4 w-4" />
@@ -328,6 +380,22 @@ export default function ForgeRegisterPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-8">
+          <div className="rounded-xl border-2 border-[var(--ink)] bg-[var(--panel-alt)] p-4 text-xs font-bold">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[var(--purple)]">
+                <Clock className="h-4 w-4" />
+                <span>{reg.label}: {reg.hours}:{reg.minutes}:{reg.seconds} (Closes Dec 28, 10:00 AM IST)</span>
+              </span>
+              <a
+                href={ZYRON_LINKS.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--purple)] underline"
+              >
+                Join WhatsApp [General] (Mandatory for updates, doubts &amp; 11 AM Meet link) ↗
+              </a>
+            </div>
+          </div>
           <input
             type="text"
             value={website}

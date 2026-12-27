@@ -14,7 +14,7 @@
 
 ## 🌐 Community Info
 
-- **WhatsApp Community:** https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk
+- **WhatsApp Community [General] (Mandatory):** https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk *(Everyone must join the WhatsApp Community [General] group for all updates, doubts, and the Google Meet webinar link)*
 - **Contact 1 (Email):** `ahamviraj@gmail.com`
 - **Contact 2 (Phone / WhatsApp):** `+91 9410829603`
 
@@ -24,8 +24,9 @@
 
 | Milestone | Date & Time (IST) |
 | :--- | :--- |
-| **Registration Starts** | **December 26, 2026 — 10:00 AM** |
-| **Registration Closes (Extended)** | **December 28, 2026 — 10:00 AM** |
+| **Registration Starts** | **December 27, 2026 — 10:00 AM** |
+| **Registration Closes** | **December 28, 2026 — 10:00 AM** |
+| **Pre-Hackathon Webinar & QnA** | **December 28, 2026 — 11:00 AM ~ 12:00 PM** *(1 hr on Google Meet; link shared in WhatsApp [General])* |
 | **Round 1: IDEATHON** | **December 28, 2026 — 12:00 PM ~ 03:00 PM** |
 | **Round 2: BUILDATHON** | **December 28, 2026 — 04:00 PM ~ 11:59 PM** |
 | **Round 3: FINALE** | **To Be Announced** |

@@ -131,6 +131,13 @@ export const SQUADS: SquadItem[] = [
 
 export const FORGE_SCHEDULE = [
   {
+    tag: "WEBINAR • DEC 28",
+    title: "Live QnA & Briefing",
+    time: "11:00 AM ~ 12:00 PM IST",
+    detail: "1-hour Google Meet session to explain rules, tracks, and answer doubts. Meet link shared in WhatsApp [General].",
+    badgeClass: "bg-[var(--ink)] text-[var(--bg)]",
+  },
+  {
     tag: "ROUND 1 • DEC 28",
     title: "Ideathon",
     time: "12:00 PM ~ 03:00 PM IST",
@@ -237,8 +244,13 @@ export const FAQS = [
   },
   {
     cat: "Community",
+    q: "Where do we get updates, the 11 AM Google Meet link, and ask doubts?",
+    a: "Everyone must join the ZYRON WhatsApp Community [General] group. All official updates, doubts resolution, and the Dec 28 (11:00 AM – 12:00 PM IST) Google Meet QnA webinar link will be shared there.",
+  },
+  {
+    cat: "Community",
     q: "Need a teammate for ZYRON Forge or want to join solo?",
-    a: "Solo entries are not allowed for the hackathon, but you can hop into the ZYRON WhatsApp group or Discord server to match with another beginner before Ideathon begins.",
+    a: "Solo entries are not allowed for the hackathon, but you can hop into the ZYRON WhatsApp [General] group or Discord server to match with another beginner before Ideathon begins.",
   },
   {
     cat: "Community",
