@@ -7,4 +7,5 @@
 -keep class io.flutter.plugins.** { *; }
 -keep class com.google.crypto.tink.** { *; }
 -dontwarn com.google.crypto.tink.**
+-dontwarn com.google.android.play.core.**
 -keep class androidx.security.crypto.** { *; }
