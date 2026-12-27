@@ -224,11 +224,11 @@ export default function ForgeRegisterPage() {
           throw new Error(j.error || "Verification failed. Please check the CAPTCHA and try again.");
         }
         setDoneSub(
-          "Saved to ZYRON Database & Discord. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: ₹100/team)."
+          `Saved to ZYRON Database & Discord. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: ₹${mode === "solo" ? 50 : 80} — ${mode === "solo" ? "Solo" : "Duo"}).`
         );
       } else {
         setDoneSub(
-          "Saved to ZYRON Database. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: ₹100/team)."
+          `Saved to ZYRON Database. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: ₹${mode === "solo" ? 50 : 80} — ${mode === "solo" ? "Solo" : "Duo"}).`
         );
       }
 
@@ -288,7 +288,7 @@ export default function ForgeRegisterPage() {
             ZY<span className="text-[var(--purple)]">RON</span> FORGE REGISTRATION
           </h1>
           <p className="mt-1 text-xs font-bold text-[var(--muted)] sm:text-sm">
-            Solo or Duo (1–2 Members) • Min. Age 16 • Class 8th–12th, 1st Year College &amp; Beginner Freelancers • ₹100 / Entry
+            Solo (₹50) or Duo (₹80) • Min. Age 16 • Class 8th–12th, 1st Year College &amp; Beginner Freelancers
           </p>
         </div>
         <a
@@ -438,7 +438,7 @@ export default function ForgeRegisterPage() {
                           : "bg-[var(--panel-alt)] hover:bg-[var(--panel)]"
                       }`}
                     >
-                      {val === "solo" ? "Solo (1 Member)" : "Duo (Team of 2)"}
+                      {val === "solo" ? "Solo (1 Member) — ₹50" : "Duo (Team of 2) — ₹80"}
                     </button>
                   );
                 })}

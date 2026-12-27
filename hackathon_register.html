@@ -253,7 +253,7 @@
           <span class="tag-pill glow">12 Hours · 3 Rounds</span>
           <span class="tag-pill">Duo Only</span>
           <span class="tag-pill">Min. Age 16</span>
-          <span class="tag-pill">Fee: ₹100 / team</span>
+          <span class="tag-pill">Solo ₹50 • Duo ₹80</span>
         </div>
         <a class="sponsor" href="https://scar-ai-zeta.vercel.app/" target="_blank" rel="noopener"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI ↗</a>
       </div>
@@ -276,7 +276,7 @@
       <table class="spec-table">
         <tr><td>Team Format</td><td>Duo Only (2 Members · No Solo)</td></tr>
         <tr><td>Minimum Age</td><td>16 Years (Both Members)</td></tr>
-        <tr><td>Registration Fee</td><td>₹100 per team</td></tr>
+        <tr><td>Registration Fee</td><td>Solo: ₹50 · Duo: ₹80</td></tr>
         <tr><td>Reg. Window</td><td>26 Dec 10 AM – 28 Dec 10 AM IST</td></tr>
         <tr><td>Round 1 (Ideathon)</td><td>28 Dec, 12:00 PM ~ 03:00 PM (1-pg .docx)</td></tr>
         <tr><td>Round 2 (Buildathon)</td><td>28 Dec, 04:00 PM ~ 11:59 PM</td></tr>
@@ -716,11 +716,11 @@ $("regForm").onsubmit=async e=>{
       }
       const sbRes=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
       if(!sbRes.ok)throw new Error("Could not save to database. Please try again.");
-      $("doneSub").textContent="Saved to ZYRON Database & Discord. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: ₹100/team).";
+      $("doneSub").textContent="Saved to ZYRON Database & Discord. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: Solo ₹50 / Duo ₹80).";
     }else{
       const sbRes=await fetch(SB_URL,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
       if(!sbRes.ok)throw new Error("Could not save to database. Please try again.");
-      $("doneSub").textContent="Saved to ZYRON Database. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: ₹100/team).";
+      $("doneSub").textContent="Saved to ZYRON Database. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: Solo ₹50 / Duo ₹80).";
     }
     sent=true;
     $("sumOut").textContent=`Team: ${payload.team_name}\nTrack: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} (${payload.member1_age}, ${payload.member1_gender}) · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}${payload.member1_portfolio?`\nPortfolio: ${payload.member1_portfolio}`:""}\n\nMember 2: ${payload.member2_name} (${payload.member2_age}, ${payload.member2_gender}) · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}${payload.member2_portfolio?`\nPortfolio: ${payload.member2_portfolio}`:""}\n\nNote: ${payload.idea||"Not provided"}`;

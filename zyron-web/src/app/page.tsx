@@ -52,7 +52,7 @@ export default function HomePage() {
                 DEC 28 • 12-HOUR BUILDATHON
               </span>
               <span className="rounded border-2 border-[var(--ink)] bg-[var(--emerald)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
-                SOLO &amp; DUO • ₹100 / ENTRY
+                SOLO ₹50 • DUO ₹80
               </span>
               <span className="rounded border-2 border-[var(--ink)] bg-[var(--orange)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
                 MIN AGE 16

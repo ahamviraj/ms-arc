@@ -12,7 +12,7 @@
 - **Core Brand Motif:** Theme-aware `ZYRON` & Squad emblems (`BrandLogo` switching `/brand/light/{name}.png` and `/brand/dark/{name}.png` for `zyron`, `zyron-arc`, `zyron-astra`, `zyron-x`, `zyron-nexus`, `zyron-general`, `zyron-hackathon`, `core-terminal`) alongside `/assets/zyron-forge-banner.png`, `/assets/scar-ai-logo.png`, `/assets/grok-build-logo.png`, and `/assets/clean_ms-arc-avatar.png`.
 - **Anti-Slop Principles (`unslop`):**
   - No blurred-glass top pills or glowing neon blobs.
-  - Concrete, specific community copy (*"Duo Only • ₹100 / Team"*, *"Beginner-first research & build hackathon"*, *"Ms. Arc runs onboarding, counting, levels & extra roles"*).
+  - Concrete, specific community copy (*"Solo ₹50 • Duo ₹80"*, *"Beginner-first research & build hackathon"*, *"Ms. Arc runs onboarding, counting, levels & extra roles"*).
   - Crisp Lucide SVG icons (`lucide-react`) and brand artwork instead of emoji clutter inside UI buttons or headers.
 
 ---
@@ -60,7 +60,7 @@ Global interaction rules in `globals.css`:
 
 ### Mainpage (`/`, `src/app/page.tsx`) — ZYRON Forge Hackathon-First Bento (`space-y-12`)
 1. **Takeover Hero (`#forge-hero`, `lg:grid-cols-12`):**
-   - Left (`lg:col-span-7`): `.swiss-card` with event badges (`DEC 28 • 12-HOUR BUILDATHON`, `DUO ONLY • ₹100 / TEAM`, `MIN AGE 16`), `ZYRON FORGE` display title, Scar AI sponsor pitch, `RegistrationCountdownStrip`, mandatory WhatsApp Community `[General]` & `Dec 28 (11:00 AM) Google Meet QnA` notice, and 3 CTAs (`Register Your Duo →` → `/forge`, `Find a Teammate`, `Explore Tracks`).
+   - Left (`lg:col-span-7`): `.swiss-card` with event badges (`DEC 28 • 12-HOUR BUILDATHON`, `SOLO ₹50 • DUO ₹80`, `MIN AGE 16`), `ZYRON FORGE` display title, Scar AI sponsor pitch, `RegistrationCountdownStrip`, mandatory WhatsApp Community `[General]` & `Dec 28 (11:00 AM) Google Meet QnA` notice, and 3 CTAs (`Register Now →` → `/forge`, `Find a Teammate`, `Explore Tracks`).
    - Right (`lg:col-span-5`): `.swiss-card` banner (`/assets/zyron-forge-banner.png`), `ForgeCountdown`, and clickable `Sponsored by Scar AI` `.swiss-tile` lockup (`50% AI Screen → Human Finalists`).
 2. **Marquee Ticker Strip:** Full-bleed inverted bar (`border-y-2 border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]`) highlighting Ideathon, Buildathon, Duo Only, 4 ZYRON Squads, and Ms. Arc Discord Bot.
 3. **About & Sponsor Bento (`#about`, `lg:grid-cols-12`):** `ABOUT ZYRON COMMUNITY` (`lg:col-span-7`) paired with clickable `OFFICIAL SPONSOR` Scar AI card (`lg:col-span-5`).

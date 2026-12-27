@@ -31,7 +31,7 @@
 | **Round 2: BUILDATHON** | **December 28, 2026 — 04:00 PM ~ 11:59 PM** |
 | **Round 3: FINALE** | **To Be Announced** |
 | **Total Duration** | **12 Hours Hackathon (Ends 11:59 PM)** |
-| **Registration Fee** | **₹100 per entry (Solo or Duo)** |
+| **Registration Fee** | **Solo: ₹50 · Duo: ₹80** |
 | **Prize Pool** | **3 Finalists + Participation Certificates** |
 
 - **Team Size & Eligibility (Strict):** **Solo or Duo (1–2 Members)** — Both solo builders and teams of 2 are welcome! **Min. Age: 16.** **ONLY school students (Class 8th–12th), 1st-year college builders, and beginner freelancers who just started (portfolio required) can join — none other.** Teammates can be from any school or college.
