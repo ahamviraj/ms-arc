@@ -52,7 +52,7 @@ export default function HomePage() {
                 DEC 28 • 12-HOUR BUILDATHON
               </span>
               <span className="rounded border-2 border-[var(--ink)] bg-[var(--emerald)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
-                DUO ONLY • ₹100 / TEAM
+                SOLO &amp; DUO • ₹100 / ENTRY
               </span>
               <span className="rounded border-2 border-[var(--ink)] bg-[var(--orange)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
                 MIN AGE 16
@@ -97,7 +97,7 @@ export default function HomePage() {
               href={ZYRON_LINKS.hackathonRegister}
               className="swiss-btn rounded-md bg-[var(--ink)] px-5 py-2.5 text-center text-sm font-extrabold text-[var(--bg)]"
             >
-              Register Your Duo →
+              Register Now →
             </Link>
             <a
               href={ZYRON_LINKS.whatsapp}
@@ -157,7 +157,7 @@ export default function HomePage() {
         <div className="animate-swiss-ticker flex w-max gap-8 text-xs font-extrabold uppercase tracking-widest sm:text-sm">
           <span>IDEATHON 12:00 PM ~ 03:00 PM</span><span>✦</span>
           <span>BUILDATHON 04:00 PM ~ 11:59 PM</span><span>✦</span>
-          <span>DUO ONLY • NO SOLO</span><span>✦</span>
+          <span>SOLO &amp; DUO WELCOME</span><span>✦</span>
           <span>4 ZYRON SQUADS</span><span>✦</span>
           <span>MS. ARC DISCORD BOT</span><span>✦</span>
           <span>IDEATHON 12:00 PM ~ 03:00 PM</span><span>✦</span>

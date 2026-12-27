@@ -71,6 +71,7 @@ async function sha256Hex(str: string): Promise<string> {
 export default function ForgeRegisterPage() {
   const reg = useRegistrationCountdown();
   const startedAtRef = useRef<number>(Date.now());
+  const [mode, setMode] = useState<"solo" | "duo">("duo");
   const [teamName, setTeamName] = useState("");
   const [selectedPs, setSelectedPs] = useState("1");
   const [customPs, setCustomPs] = useState("");
@@ -123,14 +124,19 @@ export default function ForgeRegisterPage() {
     }
 
     if (!teamName.trim()) {
-      setErr("Enter your Duo Team Name.");
+      setErr(mode === "solo" ? "Enter your Team / Builder Name." : "Enter your Duo Team Name.");
       return;
     }
 
-    for (const [label, m] of [
-      ["Member 1", m1],
-      ["Member 2", m2],
-    ] as const) {
+    const membersToCheck =
+      mode === "solo"
+        ? ([["Member 1", m1]] as const)
+        : ([
+            ["Member 1", m1],
+            ["Member 2", m2],
+          ] as const);
+
+    for (const [label, m] of membersToCheck) {
       if (!m.name.trim() || !m.email.trim() || !m.age.trim() || !m.gender || !m.phone.trim() || !m.school.trim() || !m.grade) {
         setErr(`Please complete all required fields for ${label}.`);
         return;
@@ -150,8 +156,8 @@ export default function ForgeRegisterPage() {
       }
     }
 
-    if (m1.email.trim().toLowerCase() === m2.email.trim().toLowerCase()) {
-      setErr("Member 1 and Member 2 must be two different people (no solo entries).");
+    if (mode === "duo" && m1.email.trim().toLowerCase() === m2.email.trim().toLowerCase()) {
+      setErr("Member 1 and Member 2 must be two different people for a Duo entry.");
       return;
     }
 
@@ -185,14 +191,14 @@ export default function ForgeRegisterPage() {
       member1_school: m1.school.trim(),
       member1_grade: m1.grade,
       member1_portfolio: m1.portfolio.trim() || null,
-      member2_name: m2.name.trim(),
-      member2_age: Number(m2.age),
-      member2_gender: m2.gender,
-      member2_email: m2.email.trim(),
-      member2_phone: m2.phone.trim(),
-      member2_school: m2.school.trim(),
-      member2_grade: m2.grade,
-      member2_portfolio: m2.portfolio.trim() || null,
+      member2_name: mode === "duo" ? m2.name.trim() : null,
+      member2_age: mode === "duo" ? Number(m2.age) : null,
+      member2_gender: mode === "duo" ? m2.gender : null,
+      member2_email: mode === "duo" ? m2.email.trim() : null,
+      member2_phone: mode === "duo" ? m2.phone.trim() : null,
+      member2_school: mode === "duo" ? m2.school.trim() : null,
+      member2_grade: mode === "duo" ? m2.grade : null,
+      member2_portfolio: mode === "duo" ? m2.portfolio.trim() || null : null,
       idea: idea.trim() || null,
     };
 
@@ -238,10 +244,14 @@ export default function ForgeRegisterPage() {
       if (!sbRes.ok) throw new Error("Could not save to database. Please try again.");
 
       setDoneSummary(
-        `Team: ${payload.team_name}\nTrack: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} (${payload.member1_age}, ${payload.member1_gender}) · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}${
+        `Mode: ${mode === "solo" ? "Solo" : "Duo"}\nTeam: ${payload.team_name}\nTrack: ${payload.problem_statement}\n\nMember 1: ${payload.member1_name} (${payload.member1_age}, ${payload.member1_gender}) · ${payload.member1_school} (${payload.member1_grade})\n${payload.member1_email} · ${payload.member1_phone}${
           payload.member1_portfolio ? `\nPortfolio: ${payload.member1_portfolio}` : ""
-        }\n\nMember 2: ${payload.member2_name} (${payload.member2_age}, ${payload.member2_gender}) · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}${
-          payload.member2_portfolio ? `\nPortfolio: ${payload.member2_portfolio}` : ""
+        }${
+          mode === "duo"
+            ? `\n\nMember 2: ${payload.member2_name} (${payload.member2_age}, ${payload.member2_gender}) · ${payload.member2_school} (${payload.member2_grade})\n${payload.member2_email} · ${payload.member2_phone}${
+                payload.member2_portfolio ? `\nPortfolio: ${payload.member2_portfolio}` : ""
+              }`
+            : ""
         }\n\nNote: ${payload.idea || "Not provided"}`
       );
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -278,7 +288,7 @@ export default function ForgeRegisterPage() {
             ZY<span className="text-[var(--purple)]">RON</span> FORGE REGISTRATION
           </h1>
           <p className="mt-1 text-xs font-bold text-[var(--muted)] sm:text-sm">
-            Duo Only (Team of 2) • Min. Age 16 • Class 8th–12th, 1st Year College &amp; Beginner Freelancers • ₹100 / Team
+            Solo or Duo (1–2 Members) • Min. Age 16 • Class 8th–12th, 1st Year College &amp; Beginner Freelancers • ₹100 / Entry
           </p>
         </div>
         <a
@@ -412,8 +422,31 @@ export default function ForgeRegisterPage() {
               <span>01 • TEAM &amp; PROBLEM STATEMENT</span>
             </div>
 
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-wider">Participation Mode *</div>
+              <div className="mt-2 grid grid-cols-2 gap-3">
+                {(["solo", "duo"] as const).map((val) => {
+                  const active = mode === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setMode(val)}
+                      className={`rounded-xl border-2 border-[var(--ink)] p-3 text-left text-xs font-extrabold transition sm:text-sm ${
+                        active
+                          ? "bg-[var(--ink)] text-[var(--bg)] shadow-[3px_3px_0_var(--purple)]"
+                          : "bg-[var(--panel-alt)] hover:bg-[var(--panel)]"
+                      }`}
+                    >
+                      {val === "solo" ? "Solo (1 Member)" : "Duo (Team of 2)"}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <label className="block text-xs font-extrabold uppercase tracking-wider">
-              Duo Team Name *
+              {mode === "solo" ? "Builder / Team Name *" : "Duo Team Name *"}
               <input
                 type="text"
                 required
@@ -474,10 +507,13 @@ export default function ForgeRegisterPage() {
             )}
           </section>
 
-          {[
-            { label: "02 • MEMBER 1 (TEAM LEAD)", state: m1, setState: setM1 },
-            { label: "03 • MEMBER 2 (PARTNER)", state: m2, setState: setM2 },
-          ].map(({ label, state, setState }) => {
+          {(mode === "solo"
+            ? [{ label: "02 • SOLO BUILDER", state: m1, setState: setM1 }]
+            : [
+                { label: "02 • MEMBER 1 (TEAM LEAD)", state: m1, setState: setM1 },
+                { label: "03 • MEMBER 2 (PARTNER)", state: m2, setState: setM2 },
+              ]
+          ).map(({ label, state, setState }) => {
             const pfRequired = state.grade === "Beginner Freelancer (Just Started)";
             return (
               <section key={label} className="swiss-card space-y-4 rounded-2xl p-6 sm:p-8">
@@ -645,7 +681,7 @@ export default function ForgeRegisterPage() {
               disabled={submitting}
               className="swiss-btn w-full rounded-md bg-[var(--ink)] py-3 text-sm font-extrabold text-[var(--bg)] disabled:opacity-50"
             >
-              {submitting ? "Verifying & Submitting..." : "Submit Duo Registration →"}
+              {submitting ? "Verifying & Submitting..." : "Submit Registration →"}
             </button>
           </section>
         </form>

@@ -5,7 +5,7 @@ _Organized by ZYRON Community | Sponsored by Scar AI (scar-ai-zeta.vercel.app)_ 
 Whether you're in school (*Class 8th–12th*), *1st-year college*, or a *just-started beginner freelancer* — this hackathon is built for *you*! Pick a real-world problem (or bring your own!), do quick hands-on research, and build a working prototype using HTML/CSS/JS, Python, APIs, or AI tools. 🚀
 
 👥 *Team & Strict Eligibility:*
-• *Duo Only (Team of 2)* — *No solo participation.* Teammates can be from any school or college.
+• *Solo or Duo (1–2 Members)* — Both solo participants and teams of 2 are welcome! Teammates can be from any school or college.
 • *Min. Age: 16*
 • *ONLY* Class 8th–12th, 1st-year college builders, or just-started beginner freelancers (portfolio URL required) can join.
 💳 *Registration Fee:* *₹100 per team*
@@ -29,7 +29,7 @@ Whether you're in school (*Class 8th–12th*), *1st-year college*, or a *just-st
 🥉 *2nd Runner-Up:* _Scar AI Research Pack (3 months)_ + _Certificate of Runner-Up_
 🎖️ *Everyone:* _Certificate of Participation_
 
-📝 *Register Your Duo (Opens Today at 12:00 PM):* https://zyroncommunity.vercel.app/forge
+📝 *Register Now (Opens Today at 12:00 PM):* https://zyroncommunity.vercel.app/forge
 🌐 *Hackathon Portal & Details:* https://zyroncommunity.vercel.app/
 
 💬 *MANDATORY — Join the ZYRON WhatsApp Community [General] group* for all updates, doubts, finding a teammate & the *28 Dec 11:00 AM Google Meet* link:
@@ -39,4 +39,4 @@ https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk
 • Email: ahamviraj@gmail.com
 • Phone / WhatsApp: +91 9410829603
 
-Team up as a duo and grab your spot when registration opens at *12:00 PM today*! 🔥
+Join solo or team up as a duo and grab your spot when registration opens at *12:00 PM today*! 🔥

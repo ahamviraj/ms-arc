@@ -70,7 +70,7 @@ export const PROBLEM_STATEMENTS: ProblemStatement[] = [
     title: "Open / Custom Problem Statement",
     domain: "Open Innovation (Student Life / Local Tech)",
     problem:
-      "Got a real-world problem from your school, college, neighborhood, or daily life that excites your duo? Propose your own problem statement.",
+      "Got a real-world problem from your school, college, neighborhood, or daily life? Propose your own problem statement.",
     researchHint:
       "Clearly define who faces the problem, gather quick real-world observations or survey insights, and show why existing tools fall short.",
     buildIdea:
@@ -148,14 +148,14 @@ export const FORGE_SCHEDULE = [
     tag: "ROUND 2 • DEC 28",
     title: "Buildathon",
     time: "04:00 PM ~ 11:59 PM IST",
-    detail: "8 hours of hands-on building with your duo, plus GitHub/Drive code & demo video.",
+    detail: "8 hours of hands-on building solo or with your duo, plus GitHub/Drive code & demo video.",
     badgeClass: "bg-[var(--emerald)] text-slate-950",
   },
   {
     tag: "ROUND 3 • FINALISTS",
     title: "Finale & Judging",
     time: "To Be Announced",
-    detail: "Shortlisted duos refine prototypes for human judges: Grok Build Plus, Scar AI Research Pack 25 & certificates.",
+    detail: "Shortlisted teams & solo builders refine prototypes for human judges: Grok Build Plus, Scar AI Research Pack 25 & certificates.",
     badgeClass: "bg-[var(--orange)] text-slate-950",
   },
 ];
@@ -179,7 +179,7 @@ export const JUDGEMENT_PANELS = [
   {
     stage: "BUILDATHON • LEVEL 1",
     title: "AI Shortlisting (Top 50%)",
-    detail: "AI agents evaluate submitted code, pitch deck, and logs to shortlist the top 50% of participating duos.",
+    detail: "AI agents evaluate submitted code, pitch deck, and logs to shortlist the top 50% of participating entries.",
     badgeClass: "bg-[var(--emerald)] text-slate-950",
   },
   {
@@ -235,7 +235,7 @@ export const FAQS = [
   {
     cat: "ZYRON Forge",
     q: "Who is eligible, and can teammates be from different schools or colleges?",
-    a: "Strictly school students (Class 8th–12th), 1st-year college builders, and beginner freelancers (minimum age 16). Participation is Duo-Only (team of 2, ₹100 per team), and teammates can be from any school or college.",
+    a: "Strictly school students (Class 8th–12th), 1st-year college builders, and beginner freelancers (minimum age 16). Both Solo (1 member) and Duo (team of 2) entries are allowed (₹100 per entry), and teammates can be from any school or college.",
   },
   {
     cat: "ZYRON Forge",
@@ -249,8 +249,8 @@ export const FAQS = [
   },
   {
     cat: "Community",
-    q: "Need a teammate for ZYRON Forge or want to join solo?",
-    a: "Solo entries are not allowed for the hackathon, but you can hop into the ZYRON WhatsApp [General] group or Discord server to match with another beginner before Ideathon begins.",
+    q: "Can I participate solo, or find a teammate for ZYRON Forge?",
+    a: "Yes! You can participate solo or as a duo (team of 2). If you want a partner, hop into the ZYRON WhatsApp [General] group or Discord server to match with another builder before Ideathon begins.",
   },
   {
     cat: "Community",
