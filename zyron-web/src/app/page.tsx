@@ -3,11 +3,23 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Bot, Calendar, Clock, Plus, Sparkles, Trophy, Users } from "lucide-react";
+import {
+  Bot,
+  Calendar,
+  Clock,
+  ExternalLink,
+  Gavel,
+  Plus,
+  Sparkles,
+  Trophy,
+  Users,
+} from "lucide-react";
 import {
   FAQS,
   FORGE_PRIZES,
   FORGE_SCHEDULE,
+  JUDGEMENT_PANELS,
+  JUDGING_CRITERIA,
   SQUADS,
   ZYRON_LINKS,
 } from "@/data/zyron";
@@ -51,7 +63,15 @@ export default function HomePage() {
             <p className="mt-3 max-w-xl text-sm font-medium leading-relaxed text-[var(--muted)] sm:text-base">
               Beginner-first research &amp; build hackathon organized by{" "}
               <strong className="text-[var(--ink)]">ZYRON Community</strong> and sponsored by{" "}
-              <strong className="text-[var(--ink)]">Scar AI</strong>. Built for Class 8th–12th, 1st-year college coders, and new freelancers.
+              <a
+                href={ZYRON_LINKS.sponsor}
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-[var(--purple)] underline"
+              >
+                Scar AI
+              </a>
+              . Built for Class 8th–12th, 1st-year college coders, and new freelancers.
             </p>
           </div>
 
@@ -79,7 +99,7 @@ export default function HomePage() {
           </div>
         </motion.div>
 
-        {/* Right Hero Bento Stack: Banner + Live Countdown + Sponsor Lockup */}
+        {/* Right Hero Bento Stack: Banner + Live Countdown + Clickable Sponsor Lockup */}
         <div className="flex flex-col gap-5 lg:col-span-5">
           <div className="swiss-card overflow-hidden rounded-2xl">
             <img
@@ -91,21 +111,27 @@ export default function HomePage() {
 
           <ForgeCountdown />
 
-          <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-4 py-3">
+          <a
+            href={ZYRON_LINKS.sponsor}
+            target="_blank"
+            rel="noreferrer"
+            className="swiss-tile flex items-center justify-between gap-3 rounded-xl bg-[var(--panel)] px-4 py-3"
+          >
             <div className="flex items-center gap-2.5">
               <img
                 src="/assets/scar-ai-logo.png"
                 alt="Scar AI"
                 className="h-7 w-7 rounded border-2 border-[var(--ink)] bg-white object-contain p-0.5"
               />
-              <span className="text-xs font-extrabold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider">
                 Sponsored by Scar AI
+                <ExternalLink className="h-3 w-3 text-[var(--purple)]" />
               </span>
             </div>
-            <span className="rounded border-2 border-[var(--ink)] bg-[var(--panel)] px-2 py-0.5 text-[11px] font-bold">
+            <span className="rounded border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-2 py-0.5 text-[11px] font-bold">
               50% AI Screen → Human Finalists
             </span>
-          </div>
+          </a>
         </div>
       </section>
 
@@ -122,41 +148,150 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 3. Interactive Problem Statement Explorer */}
+      {/* 3. About Us & Sponsor Bento */}
+      <ScrollReveal direction="up">
+        <section id="about" className="grid gap-6 lg:grid-cols-12">
+          <div className="swiss-card rounded-2xl p-6 sm:p-7 lg:col-span-7">
+            <span className="rounded border-2 border-[var(--ink)] bg-[var(--purple)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+              ABOUT ZYRON COMMUNITY
+            </span>
+            <h2 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">
+              Built for Indian Student Builders, Designers &amp; Gamers
+            </h2>
+            <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--muted)]">
+              ZYRON is a student-led community where school coders (Class 8th–12th), 1st-year college builders, designers, and gamers team up for national hackathons, ship real projects, hang out in music &amp; watch-together rooms, and collaborate across four active squads.
+            </p>
+          </div>
+
+          <a
+            href={ZYRON_LINKS.sponsor}
+            target="_blank"
+            rel="noreferrer"
+            className="swiss-card flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-5"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded border-2 border-[var(--ink)] bg-[var(--emerald)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
+                  OFFICIAL SPONSOR
+                </span>
+                <ExternalLink className="h-4 w-4 text-[var(--purple)]" />
+              </div>
+              <div className="mt-4 flex items-center gap-3">
+                <img
+                  src="/assets/scar-ai-logo.png"
+                  alt="Scar AI"
+                  className="h-11 w-11 rounded-xl border-2 border-[var(--ink)] bg-white object-contain p-1"
+                />
+                <div>
+                  <h3 className="font-display text-xl font-extrabold">Scar AI</h3>
+                  <div className="text-xs font-bold text-[var(--purple)]">scar-ai-zeta.vercel.app ↗</div>
+                </div>
+              </div>
+              <p className="mt-3 text-xs font-medium leading-relaxed text-[var(--muted)] sm:text-sm">
+                Powering ZYRON Forge finalists with Scar AI Research Pack 25 (6 months for Winner &amp; 1st Runner-Up, 3 months Research Pack for 2nd Runner-Up).
+              </p>
+            </div>
+          </a>
+        </section>
+      </ScrollReveal>
+
+      {/* 4. Interactive Problem Statement Explorer */}
       <ScrollReveal direction="open">
         <ProblemStatementExplorer />
       </ScrollReveal>
 
-      {/* 4. Asymmetric Bento: 3-Round Schedule + Prizes */}
+      {/* 5. 3-Round Format (Current Swiss Theme — Pops on Hover) */}
       <ScrollReveal direction="up">
-        <section id="prizes" className="grid gap-6 lg:grid-cols-12">
-          {/* Left: Dec 28 Schedule */}
-          <div className="rounded-2xl border-2 border-[var(--ink)] bg-[#0f172a] p-6 text-[#faf9f6] shadow-[6px_6px_0_var(--purple)] lg:col-span-6">
-            <div className="flex items-center justify-between gap-2 border-b-2 border-[#faf9f6]/20 pb-4">
-              <div>
-                <span className="rounded border border-[#10b981] bg-[#10b981] px-2 py-0.5 text-[11px] font-extrabold uppercase text-slate-950">
-                  DEC 28 TIMELINE
-                </span>
-                <h2 className="mt-2 font-display text-2xl font-extrabold">3-Round Format</h2>
+        <section id="schedule" className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[var(--purple)]">
+                <Calendar className="h-3.5 w-3.5" />
+                <span>DEC 28 TIMELINE • 12 HOURS TOTAL</span>
               </div>
-              <Calendar className="h-6 w-6 text-[#10b981]" />
+              <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">
+                3-Round Hackathon Format
+              </h2>
             </div>
+            <Link
+              href={ZYRON_LINKS.hackathonRegister}
+              className="swiss-btn rounded-md bg-[var(--ink)] px-4 py-2 text-xs font-extrabold text-[var(--bg)]"
+            >
+              Lock Your Spot →
+            </Link>
+          </div>
 
-            <div className="mt-5 space-y-3.5">
-              {FORGE_SCHEDULE.map((round) => (
-                <div
-                  key={round.title}
-                  className={`rounded-xl border-2 border-[#faf9f6] p-4 shadow-[3px_3px_0_#faf9f6] ${round.bg}`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wider">
-                    <span>{round.tag}</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {round.time}
+          <div className="grid gap-5 md:grid-cols-3">
+            {FORGE_SCHEDULE.map((round) => (
+              <div key={round.title} className="swiss-card flex flex-col justify-between rounded-2xl p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`rounded border-2 border-[var(--ink)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${round.badgeClass}`}>
+                      {round.tag}
                     </span>
                   </div>
-                  <div className="mt-1 font-display text-lg font-extrabold">{round.title}</div>
-                  <p className="mt-1 text-xs font-medium opacity-90">{round.detail}</p>
+                  <h3 className="mt-4 font-display text-2xl font-extrabold">{round.title}</h3>
+                  <div className="mt-1.5 inline-flex items-center gap-1.5 rounded border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-2.5 py-1 text-xs font-extrabold">
+                    <Clock className="h-3.5 w-3.5 text-[var(--purple)]" />
+                    <span>{round.time}</span>
+                  </div>
+                  <p className="mt-3 text-xs font-medium leading-relaxed text-[var(--muted)] sm:text-sm">
+                    {round.detail}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </ScrollReveal>
+
+      {/* 6. Judging Criteria, Judgement Panel & Prizes Bento */}
+      <ScrollReveal direction="up">
+        <section id="prizes" className="grid gap-6 lg:grid-cols-12">
+          {/* Left: Judging Criteria (100 pts) + Panel Info */}
+          <div className="swiss-card flex flex-col justify-between space-y-6 rounded-2xl p-6 lg:col-span-6">
+            <div>
+              <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--ink)] pb-4">
+                <div>
+                  <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-widest text-[var(--purple)]">
+                    <Gavel className="h-3.5 w-3.5" />
+                    100-POINT RUBRIC + BONUS
+                  </span>
+                  <h2 className="mt-1 font-display text-2xl font-extrabold">Judging Criteria</h2>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-2.5">
+                {JUDGING_CRITERIA.map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-center justify-between gap-3 rounded-xl border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-3.5 py-2.5"
+                  >
+                    <span className="text-xs font-bold sm:text-sm">{item.label}</span>
+                    <span className={`shrink-0 rounded border-2 border-[var(--ink)] px-2.5 py-0.5 text-xs font-extrabold text-white ${item.barClass}`}>
+                      {item.points} PTS
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3 border-t-2 border-[var(--ink)] pt-5">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-[var(--purple)]">
+                Judgement &amp; Screening Panel
+              </div>
+              {JUDGEMENT_PANELS.map((panel) => (
+                <div
+                  key={panel.stage}
+                  className="rounded-xl border-2 border-[var(--ink)] bg-[var(--panel-alt)] p-3.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold">{panel.title}</span>
+                    <span className={`rounded border-2 border-[var(--ink)] px-2 py-0.5 text-[10px] font-extrabold uppercase ${panel.badgeClass}`}>
+                      {panel.stage}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs font-medium text-[var(--muted)]">{panel.detail}</p>
                 </div>
               ))}
             </div>
@@ -209,7 +344,7 @@ export default function HomePage() {
         </section>
       </ScrollReveal>
 
-      {/* 5. Community Bento: 4 Squads + Ms. Arc Onboarding */}
+      {/* 7. Community Bento: 4 Squads + Ms. Arc Onboarding */}
       <ScrollReveal direction="up">
         <section id="squads" className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -296,7 +431,7 @@ export default function HomePage() {
         </section>
       </ScrollReveal>
 
-      {/* 6. FAQ Accordion */}
+      {/* 8. FAQ Accordion */}
       <ScrollReveal direction="up">
         <section id="faq" className="swiss-card rounded-2xl p-5 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">

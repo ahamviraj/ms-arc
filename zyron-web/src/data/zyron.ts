@@ -4,6 +4,8 @@ export const ZYRON_LINKS = {
   hackathonRegister: "/forge",
   manualOnboarding: "/onboard",
   terminalOnboarding: "https://ahamviraj.github.io/ms-arc/terminal_onboarding.html",
+  sponsor: "https://scar-ai-zeta.vercel.app/",
+  maintainer: "https://ahamviraj.github.io/",
   email: "mailto:ahamviraj@gmail.com",
 };
 
@@ -133,21 +135,51 @@ export const FORGE_SCHEDULE = [
     title: "Ideathon",
     time: "12:00 PM ~ 03:00 PM IST",
     detail: "Submit a 1-page problem, solution, and impact brief for your chosen or custom PS.",
-    bg: "bg-[var(--purple)] text-white",
+    badgeClass: "bg-[var(--purple)] text-white",
   },
   {
     tag: "ROUND 2 • DEC 28",
     title: "Buildathon",
     time: "04:00 PM ~ 11:59 PM IST",
     detail: "8 hours of hands-on building with your duo, plus GitHub/Drive code & demo video.",
-    bg: "bg-[var(--emerald)] text-slate-950",
+    badgeClass: "bg-[var(--emerald)] text-slate-950",
   },
   {
     tag: "ROUND 3 • FINALISTS",
     title: "Finale & Judging",
     time: "To Be Announced",
     detail: "Shortlisted duos refine prototypes for human judges: Grok Build Plus, Scar AI Research Pack 25 & certificates.",
-    bg: "bg-[var(--orange)] text-slate-950",
+    badgeClass: "bg-[var(--orange)] text-slate-950",
+  },
+];
+
+export const JUDGING_CRITERIA = [
+  { label: "Real-World Impact & Problem Fit", points: "25", barClass: "bg-[var(--purple)]" },
+  { label: "Technical Complexity", points: "20", barClass: "bg-[var(--emerald)]" },
+  { label: "Creativity & Novelty", points: "20", barClass: "bg-[var(--orange)]" },
+  { label: "Feasibility", points: "15", barClass: "bg-[var(--purple)]" },
+  { label: "Presentation (Demo, Video & Deck)", points: "15", barClass: "bg-[var(--emerald)]" },
+  { label: "Bonus (Live Preview + Command Logs)", points: "+5", barClass: "bg-[var(--orange)]" },
+];
+
+export const JUDGEMENT_PANELS = [
+  {
+    stage: "IDEATHON SCREENING",
+    title: "AI Agent Filtering",
+    detail: "Screened by AI agents to shortlist genuine, well-thought-out ideas and block random or bot applications.",
+    badgeClass: "bg-[var(--purple)] text-white",
+  },
+  {
+    stage: "BUILDATHON • LEVEL 1",
+    title: "AI Shortlisting (Top 50%)",
+    detail: "AI agents evaluate submitted code, pitch deck, and logs to shortlist the top 50% of participating duos.",
+    badgeClass: "bg-[var(--emerald)] text-slate-950",
+  },
+  {
+    stage: "BUILDATHON • LEVEL 2",
+    title: "Judged by [REVEALING SOON]",
+    detail: "Human judging panel inspects shortlisted builds to crown the Winner, 1st Runner-Up, and 2nd Runner-Up.",
+    badgeClass: "bg-[var(--orange)] text-slate-950",
   },
 ];
 
@@ -185,22 +217,32 @@ export const FORGE_PRIZES = [
 export const FAQS = [
   {
     cat: "ZYRON Forge",
-    q: "Who is eligible for ZYRON Forge?",
-    a: "Strictly school students (Class 8th–12th), 1st-year college builders, and beginner freelancers (minimum age 16). Participation is Duo-Only (teams of 2, no solo entries), ₹100 per team.",
+    q: "Can we submit a prebuilt project or old repository?",
+    a: "No. All prototypes must be built fresh during the Buildathon window (4:00 PM ~ 11:59 PM IST). Submitting prebuilt projects or recycled repositories will result in disqualification.",
   },
   {
     cat: "ZYRON Forge",
-    q: "How does judging work?",
-    a: "Two-step inspection: 50% of teams are shortlisted via AI screening, then human judges score finalists out of 100 (Real-World Impact 25, Technical Complexity 20, Creativity 20, Feasibility 15, Presentation 15, plus bonus points for live preview & command logging).",
+    q: "Can we use open-source libraries, public APIs, or AI coding tools?",
+    a: "Yes! You are free to use any open-source packages, frameworks, public APIs, and AI tools. Just disclose what you used and log your commands/prompts to earn bonus points.",
+  },
+  {
+    cat: "ZYRON Forge",
+    q: "Who is eligible, and can teammates be from different schools or colleges?",
+    a: "Strictly school students (Class 8th–12th), 1st-year college builders, and beginner freelancers (minimum age 16). Participation is Duo-Only (team of 2, ₹100 per team), and teammates can be from any school or college.",
+  },
+  {
+    cat: "ZYRON Forge",
+    q: "What files do we need to submit in Round 1 and Round 2?",
+    a: "Round 1 (Ideathon): a 1-page document covering problem, solution, and impact. Round 2 (Buildathon): Pitch Deck PDF, Source Code (GitHub repo or public Google Drive ZIP), Demo/Pitch Video, plus an optional live preview link.",
   },
   {
     cat: "Community",
-    q: "How do I pick my squad and unlock extra Discord channels?",
-    a: "Submit either the Manual Onboarding or Terminal Onboarding form, then join our Discord server. Ms. Arc lets you customize Fun & Games, Music & Stream, and Announcement Pings anytime.",
+    q: "Need a teammate for ZYRON Forge or want to join solo?",
+    a: "Solo entries are not allowed for the hackathon, but you can hop into the ZYRON WhatsApp group or Discord server to match with another beginner before Ideathon begins.",
   },
   {
     cat: "Community",
-    q: "Need a teammate for ZYRON Forge?",
-    a: "Hop into the ZYRON WhatsApp Community or Discord #hackathon-announcements channel — we pair solo builders into duos before Ideathon starts.",
+    q: "How do I pick my ZYRON Squad and unlock Discord rooms?",
+    a: "Submit the Community Onboarding form (/onboard) or Terminal form, then join our Discord server. Ms. Arc lets you customize Fun & Games, Music & Stream, and event pings anytime.",
   },
 ];

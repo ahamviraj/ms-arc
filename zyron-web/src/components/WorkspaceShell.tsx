@@ -267,6 +267,19 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <p className="mt-2 text-xs font-medium text-[var(--muted)]">
               A student-led Indian tech, hackathon, and gaming community. Build projects, compete in duos, and hang out with Ms. Arc.
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider">
+              <a
+                href={ZYRON_LINKS.maintainer}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-2 py-0.5 hover:bg-[var(--purple)] hover:text-white"
+              >
+                Maintained by Viraj ↗
+              </a>
+              <span className="rounded border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-2 py-0.5">
+                Managed by Core
+              </span>
+            </div>
           </div>
 
           <div className="space-y-1.5 text-xs font-bold">
