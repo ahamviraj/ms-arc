@@ -32,20 +32,17 @@ class ZyronTopBar extends ConsumerWidget implements PreferredSizeWidget {
           child: Row(
             children: [
               Container(
-                width: 30,
-                height: 30,
+                width: 32,
+                height: 32,
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: c.purple,
+                  color: c.panel,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: c.ink, width: 2),
                 ),
-                alignment: Alignment.center,
-                child: Text(
-                  'Z',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                      ),
+                child: Image.asset(
+                  isDark ? 'assets/brand/dark/zyron.png' : 'assets/brand/light/zyron.png',
+                  fit: BoxFit.cover,
                 ),
               ),
               const SizedBox(width: 8),
