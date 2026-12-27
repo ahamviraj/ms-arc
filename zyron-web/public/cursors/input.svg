@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Input Cursor: Neo-Brutalist I-Beam (hotspot 16,16) -->
+  <path d="M9 5 H23 L21 9 H18 V23 H21 L23 27 H9 L11 23 H14 V9 H11 Z" fill="#FAF9F6" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="14" y="9" width="3" height="14" fill="#6D28D9"/>
+  <line x1="11" y1="16" x2="21" y2="16" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

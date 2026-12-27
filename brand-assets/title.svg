@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <rect width="1280" height="720" fill="#FAF9F6"/>
+  <rect x="36" y="36" width="1208" height="648" fill="none" stroke="#0F172A" stroke-width="6"/>
+  <rect x="36" y="36" width="1208" height="72" fill="#0F172A"/>
+  <text x="68" y="82" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#FAF9F6">ZYRON COMMUNITY • BUILDERS, DESIGNERS &amp; GAMERS</text>
+  <!-- Kinetic Dashed Arc & Z-Bolt Emblem -->
+  <path d="M 800 185 Q 940 120 1075 165" fill="none" stroke="#10B981" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
+  <g transform="translate(1065, 118)">
+    <rect x="6" y="6" width="112" height="112" rx="18" fill="#0F172A"/>
+    <rect width="112" height="112" rx="18" fill="#6D28D9" stroke="#0F172A" stroke-width="4"/>
+    <polygon points="24,24 88,24 56,56 88,56 38,94 50,64 24,64 54,38 24,38" fill="#FAF9F6" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="56,56 88,56 38,94 50,64" fill="#10B981" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="86" cy="86" r="9" fill="#F97316" stroke="#0F172A" stroke-width="3"/>
+  </g>
+  <text x="68" y="310" font-family="Arial Black, Helvetica Neue, sans-serif" font-weight="900" font-size="164" letter-spacing="-5" fill="#0F172A">ZY<tspan fill="#6D28D9">RON</tspan></text>
+  <text x="72" y="410" font-family="Arial Black, Helvetica Neue, sans-serif" font-weight="900" font-size="64" letter-spacing="-2" fill="#10B981">BUILD. SHIP. COMPETE.</text>
+  <!-- Stage Pills -->
+  <rect x="72" y="510" width="320" height="92" rx="12" fill="#6D28D9" stroke="#0F172A" stroke-width="4"/>
+  <text x="102" y="566" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="26" fill="#FFFFFF">ZYRON FORGE</text>
+  <rect x="424" y="510" width="320" height="92" rx="12" fill="#10B981" stroke="#0F172A" stroke-width="4"/>
+  <text x="454" y="566" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="26" fill="#0F172A">4 CORE SQUADS</text>
+  <rect x="776" y="510" width="360" height="92" rx="12" fill="#F97316" stroke="#0F172A" stroke-width="4"/>
+  <text x="806" y="566" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="26" fill="#0F172A">MS. ARC AI</text>
+</svg>

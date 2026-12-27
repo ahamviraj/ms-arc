@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="6" y="6" width="244" height="244" rx="42" fill="#FAF9F6" stroke="#0F172A" stroke-width="10"/>
+  <!-- Dashed Kinetic Trail -->
+  <path d="M 42 204 L 84 162" fill="none" stroke="#0F172A" stroke-width="8" stroke-dasharray="10 12" stroke-linecap="round"/>
+  <!-- Geometric ZYRON Bolt / Z-Prism -->
+  <polygon points="56,56 196,56 132,124 196,124 100,208 118,140 56,140 122,82 56,82" fill="#6D28D9" stroke="#0F172A" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Emerald & Orange Accent Facets -->
+  <polygon points="132,124 196,124 100,208 118,140" fill="#10B981" stroke="#0F172A" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="192" cy="188" r="18" fill="#F97316" stroke="#0F172A" stroke-width="6"/>
+</svg>

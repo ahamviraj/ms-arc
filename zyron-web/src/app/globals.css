@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #faf9f6;
+  --panel: #ffffff;
+  --panel-alt: #f1efe9;
+  --ink: #0f172a;
+  --muted: #475569;
+  --purple: #6d28d9;
+  --emerald: #10b981;
+  --orange: #f97316;
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --panel: #182235;
+  --panel-alt: #1e293b;
+  --ink: #faf9f6;
+  --muted: #cbd5e1;
+  --purple: #8b5cf6;
+  --emerald: #34d399;
+  --orange: #fb923c;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+[role="button"],
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    cursor: url("/cursors/normal.svg") 2 2, auto;
+  }
+
+  a,
+  button,
+  [role="button"],
+  select,
+  label[for],
+  input[type="range"],
+  input[type="checkbox"],
+  .cursor-pointer {
+    cursor: url("/cursors/select.svg") 6 3, pointer !important;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  textarea {
+    cursor: url("/cursors/input.svg") 16 16, text !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+@layer components {
+  .swiss-card {
+    border: 2px solid var(--ink);
+    background-color: var(--panel);
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .swiss-card:hover {
+    transform: translateY(-4px) rotate(-0.35deg);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .swiss-tile {
+    border: 2px solid var(--ink);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .swiss-tile:hover {
+    transform: translateY(-3px) rotate(-0.5deg);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .swiss-btn {
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+  }
+
+  .swiss-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+}
+
+button,
+.swiss-btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+tbody tr:hover {
+  background-color: var(--panel-alt);
+}
+
+@keyframes swissTicker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-swiss-ticker {
+  animation: swissTicker 20s linear infinite;
+}
+
+.paper-plane-track {
+  offset-path: path("M 18 68 Q 140 12 240 48 T 376 18");
+  offset-rotate: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-swiss-ticker,
+  .paper-plane-track {
+    animation: none;
+  }
+}

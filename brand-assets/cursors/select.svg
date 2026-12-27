@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Select Cursor: Tactile Pointing Hand (hotspot 6,3) -->
+  <path d="M6 3 L12 10 L14 8 C15 7 17 8 17 10 L19 9 C21 8 22 10 22 12 L24 11 C26 11 27 13 26 16 L24 23 L26 25 L20 29 L17 26 L10 23 C7 22 6 19 8 17 L10 16 L4 8 C3 6 4 3 6 3 Z" fill="#FAF9F6" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M8 17 C10 17 12 18 14 20 L18 25 L20 28 L24 25 L22 23 L23 18" fill="#10B981" stroke="none"/>
+  <path d="M6 3 L12 10 M17 10 L18 14 M22 12 L22 16" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

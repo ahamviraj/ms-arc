@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <rect width="640" height="160" rx="16" fill="#FAF9F6" stroke="#0F172A" stroke-width="4"/>
+  <!-- Offset Ink Shadow Badge -->
+  <rect x="30" y="30" width="104" height="104" rx="14" fill="#0F172A"/>
+  <rect x="24" y="24" width="104" height="104" rx="14" fill="#6D28D9" stroke="#0F172A" stroke-width="4"/>
+  <!-- ZYRON Bolt Inside Badge -->
+  <polygon points="44,44 108,44 76,76 108,76 58,114 70,84 44,84 74,58 44,58" fill="#FAF9F6" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="76,76 108,76 58,114 70,84" fill="#10B981" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="104" cy="106" r="8" fill="#F97316" stroke="#0F172A" stroke-width="2.5"/>
+  <!-- Bold Wordmark -->
+  <text x="154" y="92" font-family="Arial Black, Helvetica Neue, sans-serif" font-weight="900" font-size="60" letter-spacing="-2" fill="#0F172A">ZY<tspan fill="#6D28D9">RON</tspan></text>
+  <rect x="156" y="106" width="220" height="6" fill="#10B981"/>
+  <text x="156" y="130" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="3.5" fill="#0F172A">BUILD. SHIP. COMPETE.</text>
+</svg>

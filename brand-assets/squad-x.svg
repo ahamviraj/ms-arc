@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="14" y="14" width="232" height="232" rx="36" fill="#0F172A"/>
+  <rect x="6" y="6" width="232" height="232" rx="36" fill="#F97316" stroke="#0F172A" stroke-width="8"/>
+  <!-- X / Crossed Competitive Blades -->
+  <polygon points="56,74 78,52 122,96 166,52 188,74 144,118 188,162 166,184 122,140 78,184 56,162 100,118" fill="#FAF9F6" stroke="#0F172A" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="122" cy="118" r="16" fill="#6D28D9" stroke="#0F172A" stroke-width="5"/>
+</svg>

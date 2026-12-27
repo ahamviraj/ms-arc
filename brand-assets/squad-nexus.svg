@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="14" y="14" width="232" height="232" rx="36" fill="#0F172A"/>
+  <rect x="6" y="6" width="232" height="232" rx="36" fill="#FAF9F6" stroke="#0F172A" stroke-width="8"/>
+  <!-- Nexus / Connected 3-Node Network -->
+  <line x1="72" y1="84" x2="174" y2="84" stroke="#0F172A" stroke-width="8"/>
+  <line x1="72" y1="84" x2="122" y2="172" stroke="#0F172A" stroke-width="8"/>
+  <line x1="174" y1="84" x2="122" y2="172" stroke="#0F172A" stroke-width="8"/>
+  <circle cx="72" cy="84" r="24" fill="#6D28D9" stroke="#0F172A" stroke-width="6"/>
+  <circle cx="174" cy="84" r="24" fill="#10B981" stroke="#0F172A" stroke-width="6"/>
+  <circle cx="122" cy="172" r="24" fill="#F97316" stroke="#0F172A" stroke-width="6"/>
+</svg>
