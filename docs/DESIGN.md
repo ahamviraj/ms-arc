@@ -1,16 +1,16 @@
 # ZYRON Community — Design System (`DESIGN.md`)
 
-> Blueprint extracted from `interactUp-reimagine` (`src/app/layout.tsx`, `src/app/globals.css`, `src/components/*`, `REDESIGN_PLAN.md`) and tailored for the **ZYRON Community** mainpage.
+> Design system for **ZYRON Community** (`zyron-web/`), combining a Swiss Neo-Brutalist grid with an original **Builder Zine & Hackathon-First Bento** architecture.
 
 ---
 
 ## 1. Visual Identity & Aesthetic Direction
 
-- **Style:** Kinetic Swiss Poster Grid + Neo-Brutalist Tactile UI.
-- **Core Metaphor:** Folded paper planes, physical festival stage passes, crisp directory tables, and high-contrast ink-on-paper cards.
+- **Style:** Swiss Neo-Brutalist + Hacker/Builder Zine (bold `2px` borders, hard offset shadows, crisp Bento cards, zero corporate NGO fluff).
+- **Core Brand Motif:** Original **ZYRON** slanted `Z` / Squad emblems (`Arc` crescent, `Astra` 4-point star, `X`, `Nexus` 4-node diamond) paired with a **tilted orbital ring + 45° diagonal slash** (`brand-assets/`).
 - **Anti-Slop Principles (`unslop`):**
   - No generic SaaS blurred-glass top pills or glowing neon blobs.
-  - No AI-buzzword copy (*"ecosystem"*, *"seamless"*, *"unlock potential"*). Use concrete, specific community language (*"Duo-only 12-hour hackathons"*, *"4 active squads"*, *"Ms. Arc Discord companion"*).
+  - No AI-buzzword copy (*"ecosystem"*, *"seamless"*, *"unlock potential"*). Use concrete, specific community language (*"Duo-only 12-hour buildathon"*, *"4 active squads"*, *"Ms. Arc Discord companion"*).
   - No emoji clutter inside UI buttons or table headers—reserve icons for Lucide SVG strokes (`1.75px`–`2px`) or brand artwork.
 
 ---
@@ -25,23 +25,22 @@ Loaded via Google Fonts (`next/font/google` or `<link>` in static HTML):
 | **Body / UI** | `IBM Plex Sans` | `400`, `500`, `600`, `700` | `--font-sans` | Crisp tabular readability for tables, forms, and long-form copy |
 
 ### Type Scale Highlights
-- **Poster Hero H1:** `clamp(2.4rem, 10.5vw, 6.4rem)`, `font-extrabold`, `uppercase`, `leading-[0.9]`, `tracking-tighter`.
-- **Section H2:** `text-2xl sm:text-3xl` (or `sm:text-4xl` in contrast bands), `font-extrabold`.
+- **Takeover Hero H1:** `clamp(2.5rem, 7vw, 5rem)`, `font-extrabold`, `uppercase`, `leading-[0.9]`, `tracking-tighter`.
+- **Subpage H1 (`/forge`, `/onboard`):** `text-3xl sm:text-5xl`, `font-extrabold`, `uppercase`.
+- **Section H2:** `text-2xl sm:text-3xl`, `font-extrabold`.
 - **Eyebrow Labels:** `text-xs font-extrabold uppercase tracking-widest`.
-- **Table Headers:** `text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]`.
 
 ---
 
 ## 3. Surface, Border & Shadow Primitives
 
-From `src/app/globals.css`:
+From `zyron-web/src/app/globals.css`:
 
 | Class | Border | Shadow | Hover Behavior |
 | :--- | :--- | :--- | :--- |
-| `.swiss-card` | `2px solid var(--ink)` | `5px 5px 0 var(--ink)` | `translateY(-4px) rotate(-0.35deg)` + `8px 8px 0 var(--ink)` |
-| `.swiss-tile` | `2px solid var(--ink)` | none (or `2px`) | `translateY(-3px) rotate(-0.5deg)` + `4px 4px 0 var(--ink)` |
-| `.swiss-btn` | `2px solid var(--ink)` | `3px 3px 0 var(--ink)` | `translate(-2px, -2px)` + `5px 5px 0 var(--ink)` |
-| **Pass Cards** | `2px solid var(--ink)` | `6px 6px 0 var(--ink)` | `md:-rotate-2` / `md:rotate-1` resting; `hover:rotate-0 hover:-translate-y-1.5 hover:shadow-[10px_10px_0_var(--ink)]` |
+| `.swiss-card` | `2px solid var(--border)` | `5px 5px 0 var(--shadow)` | `translateY(-4px) rotate(-0.35deg)` + `8px 8px 0 var(--shadow-hover)` |
+| `.swiss-tile` | `2px solid var(--border)` | none (or `2px`) | `translateY(-3px) rotate(-0.5deg)` + `4px 4px 0 var(--shadow-hover)` |
+| `.swiss-btn` | `2px solid var(--border)` | `3px 3px 0 var(--shadow)` | `translate(-2px, -2px)` + `5px 5px 0 var(--shadow-hover)` |
 
 Global button press physics:
 - `button:hover:not(:disabled)` → `translateY(-2px)`
@@ -62,8 +61,10 @@ Global button press physics:
    - Duration: `0.4s`, triggers once (`viewport={{ once: true, amount: 0.08 }}`).
 4. **Infinite Marquee Ticker (`.animate-swiss-ticker`):**
    - `20s linear infinite` horizontal translate `0` → `-50%` over duplicated content.
-5. **Startup Loader (`StartupLoader`):**
-   - Optional 1.5s–2.0s modal card showing an origami paper plane following a dashed SVG Bezier path (`M 18 68 Q 140 12 240 48 T 376 18`) with a **Skip** button.
+5. **Interactive ZYRON Components:**
+   - `RegistrationCountdownStrip` / `useRegistrationCountdown`: Live registration window timer (`Dec 27, 10:00 AM → Dec 28, 10:00 AM IST`) powering the hero card and `/forge` 10:00 AM gate.
+   - `ForgeCountdown`: Live IST countdown to Ideathon / Buildathon end.
+   - `ProblemStatementExplorer`: Interactive tab switcher for `PS 01–04` with research hints, build ideas, and starter stacks.
 6. **Reduced Motion:**
    - `@media (prefers-reduced-motion: reduce)` disables `.animate-swiss-ticker` and `.paper-plane-track` animations.
 

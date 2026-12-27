@@ -6,7 +6,7 @@
 
 ## 1. Core CSS Custom Properties
 
-Both themes use solid, high-contrast surfaces with **zero glassmorphism** and **zero gradient text**. Borders and hard offset shadows always reference `var(--ink)`.
+Both themes use solid, high-contrast surfaces with **zero glassmorphism** and **zero gradient text**. Borders use `var(--border)` and hard offset shadows use `var(--shadow)` / `var(--shadow-hover)`.
 
 ### Light Mode (`:root` — Default)
 
@@ -14,22 +14,28 @@ Both themes use solid, high-contrast surfaces with **zero glassmorphism** and **
 | :--- | :--- | :--- |
 | `--bg` | `#faf9f6` | Warm paper page canvas & inverse text on `--ink` fills |
 | `--panel` | `#ffffff` | Card, table, modal, and button surface |
-| `--panel-alt` | `#f1efe9` | Table row hover, secondary surfaces, subtle fills |
-| `--ink` | `#0f172a` | Primary typography, `2px` borders, hard offset shadows, primary CTA fill |
-| `--muted` | `#475569` | Secondary descriptions, table metadata, captions |
-| `--purple` | `#6d28d9` | Primary brand accent, active highlights, scroll progress bar, Pass 01 |
-| `--emerald` | `#10b981` | Positive status, action badges, Pass 02, Portal CTA |
-| `--orange` | `#f97316` | High-energy event highlights, Hackathon callouts, Pass 03 |
+| `--panel-alt` | `#f1efe9` | Secondary surfaces, subtle fills, rubric rows |
+| `--ink` | `#0f172a` | Primary typography & primary CTA fill |
+| `--border` | `#0f172a` | `2px` structural borders |
+| `--shadow` | `#0f172a` | Resting hard offset shadow |
+| `--shadow-hover` | `#0f172a` | Hover hard offset shadow |
+| `--muted` | `#475569` | Secondary descriptions, metadata, captions |
+| `--purple` | `#6d28d9` | Primary brand accent, active highlights, scroll progress bar |
+| `--emerald` | `#10b981` | Positive status, action badges, WhatsApp / Find Teammate CTA |
+| `--orange` | `#f97316` | High-energy event highlights, age/deadline badges |
 
 ### Dark Mode (`[data-theme="dark"]`)
 
 | Token | Hex | Role & Usage |
 | :--- | :--- | :--- |
-| `--bg` | `#0f172a` | Deep slate canvas & inverse text on `--ink` fills |
-| `--panel` | `#182235` | Elevated card, modal, and button surface |
-| `--panel-alt` | `#1e293b` | Table row hover & secondary surface |
-| `--ink` | `#faf9f6` | Primary typography, `2px` borders, hard offset shadows |
-| `--muted` | `#cbd5e1` | Secondary descriptions, table metadata, captions |
+| `--bg` | `#090b10` | Deep obsidian canvas |
+| `--panel` | `#111520` | Elevated charcoal card, modal, and button surface |
+| `--panel-alt` | `#181e2e` | Secondary surface & subtle step fills |
+| `--ink` | `#f4f4f5` | Crisp zinc-white typography |
+| `--border` | `#334155` | Clean slate structural borders (avoids harsh white boxes) |
+| `--shadow` | `#000000` | Deep solid resting offset shadow |
+| `--shadow-hover` | `#7c3aed` | Violet hard offset shadow on card/button hover |
+| `--muted` | `#94a3b8` | Secondary descriptions, metadata, captions |
 | `--purple` | `#8b5cf6` | Brightened violet accent for dark surfaces |
 | `--emerald` | `#34d399` | Brightened emerald accent for dark surfaces |
 | `--orange` | `#fb923c` | Brightened orange accent for dark surfaces |
@@ -84,5 +90,5 @@ Defined in `public/cursors/*.svg`:
 
 1. **No `background-clip: text` gradients** on headlines or logos. Use solid `var(--ink)` with a single `var(--purple)` accent span (e.g., `ZY<span>RON</span>`).
 2. **No translucent blurred glass** (`backdrop-blur-*`) on navbars or cards. Surfaces are opaque (`var(--bg)`, `var(--panel)`, `var(--panel-alt)`).
-3. **Borders are always `2px solid var(--ink)`** with matching hard-offset shadows (`3px`, `5px`, `6px`, or `8px` with `0` blur).
+3. **Borders are always `2px solid var(--border)`** with matching hard-offset shadows (`var(--shadow)` resting, `var(--shadow-hover)` on hover, `0` blur).
 4. **Smooth theme transition:** `body` transitions `background-color 0.2s ease, color 0.2s ease`.
