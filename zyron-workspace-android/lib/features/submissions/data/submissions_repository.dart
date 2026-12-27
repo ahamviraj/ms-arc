@@ -42,6 +42,28 @@ class SubmissionsRepository {
     }
   }
 
+  Future<void> updateFeePaid({required String id, required bool feePaid}) async {
+    try {
+      await _client
+          .from('zyron_hackathon_registrations')
+          .update({'fee_paid': feePaid})
+          .eq('id', id)
+          .timeout(const Duration(seconds: 15));
+    } on PostgrestException catch (e) {
+      if (e.code == '42501') {
+        throw const ForbiddenRlsFailure('Your account lacks permission to update payment status.');
+      }
+      if (e.code == 'PGRST301') {
+        throw const UnauthorizedFailure('Session expired. Please sign in again.');
+      }
+      throw UnknownFailure('Could not update payment status.', code: e.code);
+    } on TimeoutException {
+      throw const NetworkFailure('Request timed out. Please try again.');
+    } on SocketException {
+      throw const NetworkFailure('No internet connection. Please try again.');
+    }
+  }
+
   Future<List<OnboardingApplication>> fetchOnboardingApplications() async {
     try {
       final rows = await _client

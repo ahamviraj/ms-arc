@@ -285,6 +285,11 @@ class _SubmissionsFeedScreenState extends ConsumerState<SubmissionsFeedScreen> {
                           backgroundColor: psBg,
                           foregroundColor: psFg,
                         ),
+                        SwissBadge(
+                          label: item.feePaid ? 'FEE PAID' : 'UNPAID',
+                          backgroundColor: item.feePaid ? c.emerald : c.orange,
+                          foregroundColor: item.feePaid ? c.onEmerald : c.onOrange,
+                        ),
                         Text(
                           formatIstDateTime(item.createdAt),
                           style: TextStyle(

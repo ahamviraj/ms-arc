@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/badge_colors.dart';
 import '../../../core/theme/swiss_colors.dart';
 import '../../../core/utils/url_helper.dart';
 import '../../../widgets/swiss_badge.dart';
 import '../../../widgets/swiss_button.dart';
+import '../data/submissions_repository.dart';
 import '../domain/hackathon_registration.dart';
 import '../domain/onboarding_application.dart';
 
@@ -85,12 +88,55 @@ class _DetailSheetContainer extends StatelessWidget {
   }
 }
 
-class _HackathonDetailBody extends StatelessWidget {
+class _HackathonDetailBody extends ConsumerStatefulWidget {
   final HackathonRegistration item;
   const _HackathonDetailBody({required this.item});
 
   @override
+  ConsumerState<_HackathonDetailBody> createState() => _HackathonDetailBodyState();
+}
+
+class _HackathonDetailBodyState extends ConsumerState<_HackathonDetailBody> {
+  late bool _feePaid;
+  bool _updating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _feePaid = widget.item.feePaid;
+  }
+
+  Future<void> _toggleFee() async {
+    final next = !_feePaid;
+    setState(() => _updating = true);
+    try {
+      await ref
+          .read(submissionsRepositoryProvider)
+          .updateFeePaid(id: widget.item.id, feePaid: next);
+      if (!mounted) return;
+      setState(() => _feePaid = next);
+      ref.invalidate(hackathonFeedProvider);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(next ? 'Marked as FEE PAID ✓' : 'Marked as UNPAID'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+    } on AppFailure catch (f) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(f.userMessage)));
+    } finally {
+      if (mounted) setState(() => _updating = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final c = context.swiss;
     final (psBg, psFg) = psBadgeColors(c, item.psCategory);
     return Column(
@@ -106,6 +152,11 @@ class _HackathonDetailBody extends StatelessWidget {
               backgroundColor: psBg,
               foregroundColor: psFg,
             ),
+            SwissBadge(
+              label: _feePaid ? 'FEE PAID' : 'UNPAID',
+              backgroundColor: _feePaid ? c.emerald : c.orange,
+              foregroundColor: _feePaid ? c.onEmerald : c.onOrange,
+            ),
             Text(
               formatIstDateTime(item.createdAt),
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c.muted),
@@ -114,6 +165,18 @@ class _HackathonDetailBody extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(item.teamName, style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 12),
+        SwissButton(
+          fullWidth: true,
+          backgroundColor: _feePaid ? c.panel : c.emerald,
+          foregroundColor: _feePaid ? c.ink : c.onEmerald,
+          onPressed: _updating ? null : _toggleFee,
+          child: Text(
+            _updating
+                ? 'Updating Payment...'
+                : (_feePaid ? 'Mark Fee as Unpaid' : 'Mark Reg Fee Paid (₹100) ✓'),
+          ),
+        ),
         const SizedBox(height: 12),
         _InfoBlock(
           title: 'Problem Statement',
