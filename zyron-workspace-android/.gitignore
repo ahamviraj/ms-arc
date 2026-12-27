@@ -1,0 +1,12 @@
+# Flutter / Dart / Android build artifacts & secrets
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+dart_defines.json
+android/key.properties
+*.jks
+*.keystore
+android/.gradle/
+android/local.properties
