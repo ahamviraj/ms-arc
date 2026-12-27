@@ -83,7 +83,7 @@ export const PROBLEM_STATEMENTS: ProblemStatement[] = [
 export interface SquadItem {
   id: string;
   name: string;
-  badge: string;
+  badgeKey: "zyron-arc" | "zyron-astra" | "zyron-x" | "zyron-nexus";
   tag: string;
   role: string;
   focus: string;
@@ -94,7 +94,7 @@ export const SQUADS: SquadItem[] = [
   {
     id: "arc",
     name: "Zyron Arc",
-    badge: "/brand/squad-arc.svg",
+    badgeKey: "zyron-arc",
     tag: "CORE BUILDERS",
     role: "Engineering & Systems",
     focus: "Full-stack prototypes, AI tooling, CLI utilities, and national hackathon sprints.",
@@ -103,7 +103,7 @@ export const SQUADS: SquadItem[] = [
   {
     id: "astra",
     name: "Zyron Astra",
-    badge: "/brand/squad-astra.svg",
+    badgeKey: "zyron-astra",
     tag: "TECH & DESIGN",
     role: "UI/UX & Creative Tech",
     focus: "Product design, motion interfaces, brand systems, and accessible web craft.",
@@ -112,7 +112,7 @@ export const SQUADS: SquadItem[] = [
   {
     id: "x",
     name: "Zyron X",
-    badge: "/brand/squad-x.svg",
+    badgeKey: "zyron-x",
     tag: "GAMING & LABS",
     role: "Competitive & Experimental",
     focus: "Esports nights, Discord bot experiments, Mudae/OwO arenas, and side quests.",
@@ -121,7 +121,7 @@ export const SQUADS: SquadItem[] = [
   {
     id: "nexus",
     name: "Zyron Nexus",
-    badge: "/brand/squad-nexus.svg",
+    badgeKey: "zyron-nexus",
     tag: "EVENTS & CHILL",
     role: "Networking & Community",
     focus: "Watch-together rooms, music lounges, study streaks, and teammate matchmaking.",

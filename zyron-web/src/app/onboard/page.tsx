@@ -4,18 +4,19 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
 import { ZYRON_LINKS } from "@/data/zyron";
+import { BrandLogo, type BrandLogoName } from "@/components/BrandLogo";
 
 const SB_URL = "https://rwcrgwpvrjvadmahyrfm.supabase.co/rest/v1/zyron_onboarding_applications";
 const SB_KEY = "sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2";
 const DC_URL = "https://ms-arc.onrender.com/api/manual-onboarding";
 const CH_URL = "https://ms-arc.onrender.com/api/challenge";
 
-const SQUAD_OPTIONS = [
-  { name: "Zyron Arc", desc: "Core builders & innovators", badge: "/brand/squad-arc.svg" },
-  { name: "Zyron Astra", desc: "Tech, design & creative minds", badge: "/brand/squad-astra.svg" },
-  { name: "Zyron X", desc: "Competitive gaming & experimental", badge: "/brand/squad-x.svg" },
-  { name: "Zyron Nexus", desc: "Events, networking & collab", badge: "/brand/squad-nexus.svg" },
-  { name: "Just here to chill & socialize", desc: "Hang out, music & gaming rooms", badge: "/brand/icon.svg" },
+const SQUAD_OPTIONS: { name: string; desc: string; badgeKey: BrandLogoName }[] = [
+  { name: "Zyron Arc", desc: "Core builders & innovators", badgeKey: "zyron-arc" },
+  { name: "Zyron Astra", desc: "Tech, design & creative minds", badgeKey: "zyron-astra" },
+  { name: "Zyron X", desc: "Competitive gaming & experimental", badgeKey: "zyron-x" },
+  { name: "Zyron Nexus", desc: "Events, networking & collab", badgeKey: "zyron-nexus" },
+  { name: "Just here to chill & socialize", desc: "Hang out, music & gaming rooms", badgeKey: "zyron-general" },
 ];
 
 const STEPS = ["Start", "About You", "Contact", "Academics", "Track & Squad", "Review"];
@@ -522,10 +523,10 @@ export default function OnboardPage() {
                               : "bg-[var(--panel-alt)] hover:bg-[var(--panel)]"
                           }`}
                         >
-                          <img
-                            src={sq.badge}
+                          <BrandLogo
+                            name={sq.badgeKey}
                             alt={sq.name}
-                            className="h-10 w-10 shrink-0 rounded-lg border-2 border-[var(--ink)] bg-white"
+                            className="h-10 w-10 shrink-0 rounded-lg border-2 border-[var(--border)] object-cover"
                           />
                           <div>
                             <div className="text-sm font-extrabold">{sq.name}</div>

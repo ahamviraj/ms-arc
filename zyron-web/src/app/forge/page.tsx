@@ -295,16 +295,16 @@ export default function ForgeRegisterPage() {
         <div className="swiss-card space-y-5 rounded-2xl p-6 sm:p-10">
           <span className="inline-flex items-center gap-1.5 rounded border-2 border-[var(--ink)] bg-[var(--orange)] px-3 py-1 text-xs font-extrabold uppercase text-slate-950">
             <Clock className="h-3.5 w-3.5" />
-            {reg.phase === "before" ? "REGISTRATION OPENS AT 10:00 AM IST" : "REGISTRATION CLOSED"}
+            {reg.phase === "before" ? "REGISTRATION OPENS AT 12:00 PM IST" : "REGISTRATION CLOSED"}
           </span>
           <h2 className="font-display text-2xl font-extrabold sm:text-4xl">
             {reg.phase === "before"
-              ? "Duo Registration opens today at 10:00 AM IST"
+              ? "Duo Registration opens today at 12:00 PM IST"
               : "Registration closed on Dec 28 at 10:00 AM IST"}
           </h2>
           <p className="max-w-2xl text-sm font-medium text-[var(--muted)]">
             {reg.phase === "before"
-              ? "Registration runs from Dec 27, 10:00 AM to Dec 28, 10:00 AM IST. Everyone must join the WhatsApp Community [General] group for all updates, doubts, and the Dec 28 (11:00 AM – 12:00 PM IST) Google Meet QnA Webinar link."
+              ? "Registration runs from Dec 27, 12:00 PM to Dec 28, 10:00 AM IST. Everyone must join the WhatsApp Community [General] group for all updates, doubts, and the Dec 28 (11:00 AM – 12:00 PM IST) Google Meet QnA Webinar link."
               : "Thanks for registering! Join the WhatsApp Community [General] group for the 11:00 AM Google Meet QnA link and live Round 1 updates."}
           </p>
 

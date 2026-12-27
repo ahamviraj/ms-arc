@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Command, ExternalLink, Menu, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { useApp } from "./ThemeProvider";
+import { BrandLogo } from "./BrandLogo";
 import { PageTransition } from "./PageTransition";
 import { ZYRON_LINKS } from "@/data/zyron";
 
@@ -66,10 +67,10 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             href="/"
             className="flex min-w-0 shrink items-center gap-1.5 font-display text-sm font-extrabold tracking-tight sm:gap-2 sm:text-base"
           >
-            <img
-              src="/brand/icon.svg"
+            <BrandLogo
+              name="zyron"
               alt="ZYRON"
-              className="h-7 w-7 shrink-0 rounded border-2 border-[var(--ink)]"
+              className="h-7 w-7 shrink-0 rounded border-2 border-[var(--border)] object-cover"
             />
             <span className="truncate">
               ZY<span className="text-[var(--purple)]">RON</span>
@@ -259,7 +260,11 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 md:grid-cols-3">
           <div>
             <div className="flex items-center gap-2 font-display text-lg font-extrabold">
-              <img src="/brand/icon.svg" alt="ZYRON" className="h-6 w-6 rounded border-2 border-[var(--ink)]" />
+              <BrandLogo
+                name="zyron"
+                alt="ZYRON"
+                className="h-6 w-6 rounded border-2 border-[var(--border)] object-cover"
+              />
               <span>
                 ZY<span className="text-[var(--purple)]">RON</span> COMMUNITY
               </span>

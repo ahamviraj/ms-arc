@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description:
     "Indian student-led tech, hackathon, and gaming community. Join 4 squads, compete in ZYRON Forge, and hang out with Ms. Arc on Discord.",
   icons: {
-    icon: "/brand/icon.svg",
+    icon: "/brand/light/zyron.png",
   },
 };
 

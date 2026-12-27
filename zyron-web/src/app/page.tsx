@@ -27,6 +27,7 @@ import { ForgeCountdown } from "@/components/ForgeCountdown";
 import { RegistrationCountdownStrip } from "@/components/RegistrationCountdown";
 import { ProblemStatementExplorer } from "@/components/ProblemStatementExplorer";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function HomePage() {
   const [faqCat, setFaqCat] = useState<string>("All");
@@ -396,10 +397,10 @@ export default function HomePage() {
               <div key={squad.id} className="swiss-card flex flex-col justify-between rounded-xl p-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <img
-                      src={squad.badge}
+                    <BrandLogo
+                      name={squad.badgeKey}
                       alt={squad.name}
-                      className="h-12 w-12 rounded-xl border-2 border-[var(--ink)]"
+                      className="h-12 w-12 rounded-xl border-2 border-[var(--border)] object-cover"
                     />
                     <span className={`rounded border-2 border-[var(--ink)] px-2 py-0.5 text-[10px] font-extrabold uppercase ${squad.accentClass}`}>
                       {squad.tag}

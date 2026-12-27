@@ -24,7 +24,7 @@
 
 | Milestone | Date & Time (IST) |
 | :--- | :--- |
-| **Registration Starts** | **December 27, 2026 — 10:00 AM** |
+| **Registration Starts** | **December 27, 2026 — 12:00 PM** |
 | **Registration Closes** | **December 28, 2026 — 10:00 AM** |
 | **Pre-Hackathon Webinar & QnA** | **December 28, 2026 — 11:00 AM ~ 12:00 PM** *(1 hr on Google Meet; link shared in WhatsApp [General])* |
 | **Round 1: IDEATHON** | **December 28, 2026 — 12:00 PM ~ 03:00 PM** |
