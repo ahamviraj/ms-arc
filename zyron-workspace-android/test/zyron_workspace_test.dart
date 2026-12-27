@@ -86,7 +86,8 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('WORKSPACE'), findsOneWidget);
+    expect(find.text('STAFF WORKSPACE • AUTH REQUIRED'), findsOneWidget);
+    expect(find.textContaining('WORKSPACE'), findsAtLeastNWidgets(1));
     await tester.tap(find.text('Sign In to Workspace →'));
     await tester.pump();
     expect(find.text('Enter a valid email address.'), findsOneWidget);
