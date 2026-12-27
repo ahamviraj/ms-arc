@@ -12,6 +12,7 @@ import '../../../widgets/swiss_card.dart';
 import '../../../widgets/swiss_text_field.dart';
 import '../../../widgets/zyron_wordmark.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../profile/presentation/profile_sheet.dart';
 import '../data/submissions_repository.dart';
 import '../domain/hackathon_registration.dart';
 import '../domain/onboarding_application.dart';
@@ -61,6 +62,7 @@ class _SubmissionsFeedScreenState extends ConsumerState<SubmissionsFeedScreen> {
     return Scaffold(
       appBar: ZyronTopBar(
         flavorBadge: AppEnv.flavor,
+        onProfileTap: () => showProfileSheet(context),
         onSignOut: _signOut,
       ),
       body: SafeArea(

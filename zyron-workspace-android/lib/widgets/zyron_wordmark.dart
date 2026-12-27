@@ -7,9 +7,15 @@ import 'swiss_button.dart';
 /// Sticky header bar matching WorkspaceShell.tsx on zyron-web.
 class ZyronTopBar extends ConsumerWidget implements PreferredSizeWidget {
   final VoidCallback? onSignOut;
+  final VoidCallback? onProfileTap;
   final String? flavorBadge;
 
-  const ZyronTopBar({super.key, this.onSignOut, this.flavorBadge});
+  const ZyronTopBar({
+    super.key,
+    this.onSignOut,
+    this.onProfileTap,
+    this.flavorBadge,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(72);
@@ -91,7 +97,19 @@ class ZyronTopBar extends ConsumerWidget implements PreferredSizeWidget {
                   ),
                 ),
               ),
-              if (onSignOut != null) ...[
+              if (onProfileTap != null) ...[
+                const SizedBox(width: 8),
+                Tooltip(
+                  message: 'Profile & Settings',
+                  child: SwissButton(
+                    padding: const EdgeInsets.all(10),
+                    backgroundColor: c.purple,
+                    foregroundColor: c.onPurple,
+                    onPressed: onProfileTap,
+                    child: const Icon(Icons.person_outline_rounded, size: 18, color: Colors.white),
+                  ),
+                ),
+              ] else if (onSignOut != null) ...[
                 const SizedBox(width: 8),
                 SwissButton(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
