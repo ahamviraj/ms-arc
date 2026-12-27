@@ -35,7 +35,8 @@
 | **Prize Pool** | **3 Finalists + Participation Certificates** |
 
 - **Team Size & Eligibility (Strict):** **Duo Only (Team of 2)** — **No solo participation allowed.** **Min. Age: 16.** **ONLY school students (Class 8th–12th), 1st-year college builders, and beginner freelancers who just started (portfolio required) can join — none other.** Teammates can be from any school or college.
-- **Registration Link:** https://ahamviraj.github.io/ms-arc/hackathon_register.html
+- **Registration Link:** https://zyroncommunity.vercel.app/forge
+- **Hackathon Website:** https://zyroncommunity.vercel.app/
 
 ---
 
