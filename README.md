@@ -18,3 +18,20 @@ Discord bot for **ZYRON**, made by **Viraj** (`@ahamviraj`).
 - `#get-started` interactive onboarding
 - Event & hackathon reminders in `#announcements`
 - Message reactions & replies
+
+## Repository Structure
+
+```text
+ms-arc-bot/
+├── zyron-web/              # Next.js 15 + TypeScript + Tailwind v4 community site (Vercel Root Directory)
+│   ├── src/app/            # Routes: / (ZYRON Forge Bento), /forge (Duo Registration), /onboard (Onboarding)
+│   └── public/             # Brand SVGs, origami cursors, and hackathon assets
+├── brand-assets/           # Swiss Neo-Brutalist SVGs (icon, logo, title, banner, squad badges, cursors)
+├── hackathon/              # ZYRON Forge docs, WhatsApp announcement, PDFs (Handbook & Admin Deck), and kit zip
+├── docs/                   # Design specs (COLORS.md, DESIGN.md, LAYOUT_AND_COMPONENTS.md), legal & deploy docs
+├── assets/                 # Community & bot PNG/SVG/ICO assets
+├── zyron-discord-setup/    # Server bootstrap & setup scripts
+├── ms_arc_bot.py           # 24/7 Discord AI companion & onboarding/hackathon API backend
+├── Dockerfile              # Container build for Render / Railway deployment
+└── *.html                  # Legacy static GitHub Pages forms (including terminal_onboarding.html)
+```

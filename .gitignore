@@ -1,3 +1,8 @@
+# OS & Drafts
+desktop.ini
+Thumbs.db
+assets/zyron/drafts/
+
 # Python
 __pycache__/
 *.py[cod]

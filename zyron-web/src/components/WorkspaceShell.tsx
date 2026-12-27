@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Command, ExternalLink, Menu, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { useApp } from "./ThemeProvider";
@@ -8,18 +9,18 @@ import { PageTransition } from "./PageTransition";
 import { ZYRON_LINKS } from "@/data/zyron";
 
 const PRIMARY_LINKS = [
-  { href: "#stage", label: "Stage" },
-  { href: "#directory", label: "Directory" },
-  { href: "#squads", label: "Squads" },
-  { href: "#forge", label: "ZYRON Forge" },
+  { href: "/#forge-hero", label: "ZYRON Forge" },
+  { href: "/#problems", label: "Problem Statements" },
+  { href: "/#squads", label: "Squads" },
+  { href: "/#prizes", label: "Prizes" },
 ];
 
 const MORE_LINKS = [
-  { href: ZYRON_LINKS.hackathonRegister, label: "Forge Registration", external: true },
-  { href: ZYRON_LINKS.manualOnboarding, label: "Manual Onboarding", external: true },
+  { href: ZYRON_LINKS.hackathonRegister, label: "Forge Registration", external: false },
+  { href: ZYRON_LINKS.manualOnboarding, label: "Manual Onboarding", external: false },
   { href: ZYRON_LINKS.terminalOnboarding, label: "Terminal Onboarding", external: true },
   { href: ZYRON_LINKS.whatsapp, label: "WhatsApp Community", external: true },
-  { href: "#faq", label: "FAQ & Rules", external: false },
+  { href: "/#faq", label: "FAQ & Rules", external: false },
 ];
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
@@ -61,8 +62,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col justify-between">
       <header className="sticky top-0 z-40 border-b-2 border-[var(--ink)] bg-[var(--bg)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6">
-          <a
-            href="#stage"
+          <Link
+            href="/"
             className="flex min-w-0 shrink items-center gap-1.5 font-display text-sm font-extrabold tracking-tight sm:gap-2 sm:text-base"
           >
             <img
@@ -73,7 +74,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <span className="truncate">
               ZY<span className="text-[var(--purple)]">RON</span>
             </span>
-          </a>
+          </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
             {PRIMARY_LINKS.map((link) => (
@@ -273,14 +274,14 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               Quick Links
             </div>
             <div>
-              <a href={ZYRON_LINKS.hackathonRegister} target="_blank" rel="noreferrer" className="hover:underline">
+              <Link href={ZYRON_LINKS.hackathonRegister} className="hover:underline">
                 ZYRON Forge Registration →
-              </a>
+              </Link>
             </div>
             <div>
-              <a href={ZYRON_LINKS.manualOnboarding} target="_blank" rel="noreferrer" className="hover:underline">
+              <Link href={ZYRON_LINKS.manualOnboarding} className="hover:underline">
                 Manual Onboarding Form →
-              </a>
+              </Link>
             </div>
             <div>
               <a href={ZYRON_LINKS.terminalOnboarding} target="_blank" rel="noreferrer" className="hover:underline">

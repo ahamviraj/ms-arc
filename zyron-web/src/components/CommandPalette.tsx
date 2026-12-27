@@ -5,22 +5,22 @@ import { Search } from "lucide-react";
 import { useApp } from "./ThemeProvider";
 
 const COMMANDS = [
-  { label: "01 • ZYRON Stage & Overview", tag: "Section", href: "#stage" },
-  { label: "02 • Program & Squad Directory", tag: "Section", href: "#directory" },
-  { label: "03 • 4 Core Squads (Arc, Astra, X, Nexus)", tag: "Squads", href: "#squads" },
-  { label: "04 • ZYRON Forge Hackathon (Dec 28)", tag: "Hackathon", href: "#forge" },
-  { label: "05 • Frequently Asked Questions", tag: "FAQ", href: "#faq" },
+  { label: "01 • ZYRON Forge & Countdown", tag: "Home", href: "/#forge-hero" },
+  { label: "02 • Problem Statement Explorer", tag: "Tracks", href: "/#problems" },
+  { label: "03 • 4 Core Squads (Arc, Astra, X, Nexus)", tag: "Squads", href: "/#squads" },
+  { label: "04 • Prizes & 3-Round Timeline", tag: "Forge", href: "/#prizes" },
+  { label: "05 • Rules & Frequently Asked Questions", tag: "FAQ", href: "/#faq" },
   {
     label: "06 • Register for ZYRON Forge (Duo)",
     tag: "Portal",
-    href: "https://ahamviraj.github.io/ms-arc/hackathon_register.html",
-    external: true,
+    href: "/forge",
+    external: false,
   },
   {
     label: "07 • Manual Onboarding Form",
     tag: "Form",
-    href: "https://ahamviraj.github.io/ms-arc/manual_onboarding.html",
-    external: true,
+    href: "/onboard",
+    external: false,
   },
   {
     label: "08 • Terminal Onboarding Form",
