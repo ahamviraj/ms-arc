@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
   <rect width="640" height="160" rx="16" fill="#FAF9F6" stroke="#0F172A" stroke-width="4"/>
-  <!-- Offset Ink Shadow Badge -->
+  <!-- Offset Shadow Icon Badge -->
   <rect x="30" y="30" width="104" height="104" rx="14" fill="#0F172A"/>
   <rect x="24" y="24" width="104" height="104" rx="14" fill="#6D28D9" stroke="#0F172A" stroke-width="4"/>
-  <!-- ZYRON Bolt Inside Badge -->
-  <polygon points="44,44 108,44 76,76 108,76 58,114 70,84 44,84 74,58 44,58" fill="#FAF9F6" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="76,76 108,76 58,114 70,84" fill="#10B981" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="104" cy="106" r="8" fill="#F97316" stroke="#0F172A" stroke-width="2.5"/>
+  <!-- Orbit + Z + Diagonal Slash -->
+  <ellipse cx="76" cy="76" rx="40" ry="15" transform="rotate(-32 76 76)" fill="none" stroke="#10B981" stroke-width="3.5"/>
+  <polygon points="52,48 104,48 98,60 72,60 62,92 94,92 88,104 44,104 50,92 78,60 46,60" fill="#FAF9F6" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="40" y1="112" x2="112" y2="40" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="40" y1="112" x2="112" y2="40" stroke="#F97316" stroke-width="2" stroke-linecap="round"/>
   <!-- Bold Wordmark -->
   <text x="154" y="92" font-family="Arial Black, Helvetica Neue, sans-serif" font-weight="900" font-size="60" letter-spacing="-2" fill="#0F172A">ZY<tspan fill="#6D28D9">RON</tspan></text>
   <rect x="156" y="106" width="220" height="6" fill="#10B981"/>

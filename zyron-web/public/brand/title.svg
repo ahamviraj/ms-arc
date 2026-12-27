@@ -3,14 +3,14 @@
   <rect x="36" y="36" width="1208" height="648" fill="none" stroke="#0F172A" stroke-width="6"/>
   <rect x="36" y="36" width="1208" height="72" fill="#0F172A"/>
   <text x="68" y="82" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#FAF9F6">ZYRON COMMUNITY • BUILDERS, DESIGNERS &amp; GAMERS</text>
-  <!-- Kinetic Dashed Arc & Z-Bolt Emblem -->
-  <path d="M 800 185 Q 940 120 1075 165" fill="none" stroke="#10B981" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
-  <g transform="translate(1065, 118)">
-    <rect x="6" y="6" width="112" height="112" rx="18" fill="#0F172A"/>
-    <rect width="112" height="112" rx="18" fill="#6D28D9" stroke="#0F172A" stroke-width="4"/>
-    <polygon points="24,24 88,24 56,56 88,56 38,94 50,64 24,64 54,38 24,38" fill="#FAF9F6" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
-    <polygon points="56,56 88,56 38,94 50,64" fill="#10B981" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
-    <circle cx="86" cy="86" r="9" fill="#F97316" stroke="#0F172A" stroke-width="3"/>
+  <!-- Original Z + Orbit + Slash Emblem -->
+  <g transform="translate(1040, 128)">
+    <rect x="8" y="8" width="144" height="144" rx="22" fill="#0F172A"/>
+    <rect width="144" height="144" rx="22" fill="#6D28D9" stroke="#0F172A" stroke-width="5"/>
+    <ellipse cx="72" cy="72" rx="54" ry="20" transform="rotate(-32 72 72)" fill="none" stroke="#10B981" stroke-width="4.5"/>
+    <polygon points="40,34 110,34 102,50 66,50 52,94 98,94 90,110 28,110 36,94 74,50 32,50" fill="#FAF9F6" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+    <line x1="22" y1="122" x2="122" y2="22" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+    <line x1="22" y1="122" x2="122" y2="22" stroke="#F97316" stroke-width="2.5" stroke-linecap="round"/>
   </g>
   <text x="68" y="310" font-family="Arial Black, Helvetica Neue, sans-serif" font-weight="900" font-size="164" letter-spacing="-5" fill="#0F172A">ZY<tspan fill="#6D28D9">RON</tspan></text>
   <text x="72" y="410" font-family="Arial Black, Helvetica Neue, sans-serif" font-weight="900" font-size="64" letter-spacing="-2" fill="#10B981">BUILD. SHIP. COMPETE.</text>
