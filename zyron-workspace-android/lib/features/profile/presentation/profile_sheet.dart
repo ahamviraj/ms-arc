@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/app_env.dart';
 import '../../../core/theme/swiss_colors.dart';
 import '../../../core/theme/swiss_theme.dart';
+import '../../../core/updater/update_dialog.dart';
+import '../../../core/updater/update_service.dart';
 import '../../../widgets/swiss_badge.dart';
 import '../../../widgets/swiss_button.dart';
 import '../../../widgets/swiss_text_field.dart';
@@ -30,7 +32,27 @@ class _ProfileSheet extends ConsumerStatefulWidget {
 class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
   final _nameCtrl = TextEditingController();
   bool _saving = false;
+  bool _checkingUpdate = false;
   String? _feedback;
+
+  Future<void> _checkForUpdates() async {
+    setState(() {
+      _checkingUpdate = true;
+      _feedback = null;
+    });
+    try {
+      final info = await UpdateService.checkForUpdate();
+      if (!mounted) return;
+      if (info == null) {
+        setState(() => _feedback = 'You are on the latest version ✓');
+        return;
+      }
+      Navigator.of(context).pop();
+      await showUpdateDialog(context, info);
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
 
   @override
   void initState() {
@@ -220,6 +242,14 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
               ),
             ),
             const SizedBox(height: 14),
+            SwissButton(
+              fullWidth: true,
+              backgroundColor: c.emerald,
+              foregroundColor: c.onEmerald,
+              onPressed: _checkingUpdate ? null : _checkForUpdates,
+              child: Text(_checkingUpdate ? 'Checking for Updates...' : 'Check for Updates'),
+            ),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(

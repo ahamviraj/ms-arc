@@ -5,6 +5,8 @@ import '../../../core/config/app_env.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/badge_colors.dart';
 import '../../../core/theme/swiss_colors.dart';
+import '../../../core/updater/update_dialog.dart';
+import '../../../core/updater/update_service.dart';
 import '../../../core/utils/url_helper.dart';
 import '../../../widgets/swiss_badge.dart';
 import '../../../widgets/swiss_button.dart';
@@ -32,6 +34,18 @@ class _SubmissionsFeedScreenState extends ConsumerState<SubmissionsFeedScreen> {
   Timer? _debounce;
   ProblemStatementCategory _psFilter = ProblemStatementCategory.all;
   String _squadFilter = 'All';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
+  }
+
+  Future<void> _checkForUpdates() async {
+    final update = await UpdateService.checkForUpdate();
+    if (!mounted || update == null) return;
+    await showUpdateDialog(context, update);
+  }
 
   @override
   void dispose() {

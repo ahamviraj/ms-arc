@@ -1,0 +1,10 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "releaseNotes": "Added in-app auto-updater for seamless updates without uninstalling, Solo & Duo support, and fee verification.",
+  "mandatory": false,
+  "apks": {
+    "legacy": "https://github.com/ahamviraj/ms-arc/releases/latest/download/app-legacy-release.apk",
+    "modern": "https://github.com/ahamviraj/ms-arc/releases/latest/download/app-modern-release.apk"
+  }
+}

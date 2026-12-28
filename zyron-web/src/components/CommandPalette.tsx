@@ -5,11 +5,12 @@ import { Search } from "lucide-react";
 import { useApp } from "./ThemeProvider";
 
 const COMMANDS = [
-  { label: "01 • ZYRON Forge & Countdown", tag: "Home", href: "/#forge-hero" },
-  { label: "02 • Problem Statement Explorer", tag: "Tracks", href: "/#problems" },
-  { label: "03 • 4 Core Squads (Arc, Astra, X, Nexus)", tag: "Squads", href: "/#squads" },
-  { label: "04 • Prizes & 3-Round Timeline", tag: "Forge", href: "/#prizes" },
-  { label: "05 • Rules & Frequently Asked Questions", tag: "FAQ", href: "/#faq" },
+  { label: "00 • ZYRON Community Home", tag: "Home", href: "/" },
+  { label: "01 • ZYRON Forge Hackathon", tag: "Hackathon", href: "/hackathon" },
+  { label: "02 • Problem Statement Explorer", tag: "Tracks", href: "/hackathon#problems" },
+  { label: "03 • 3-Round Schedule", tag: "Schedule", href: "/hackathon#schedule" },
+  { label: "04 • Prizes & Judging", tag: "Forge", href: "/hackathon#prizes" },
+  { label: "05 • Hackathon Rules & FAQ", tag: "FAQ", href: "/hackathon#faq" },
   {
     label: "06 • Register for ZYRON Forge (Solo & Duo)",
     tag: "Portal",

@@ -10,10 +10,10 @@ import { PageTransition } from "./PageTransition";
 import { ZYRON_LINKS } from "@/data/zyron";
 
 const PRIMARY_LINKS = [
-  { href: "/#forge-hero", label: "ZYRON Forge" },
-  { href: "/#problems", label: "Problem Statements" },
-  { href: "/#squads", label: "Squads" },
-  { href: "/#prizes", label: "Prizes" },
+  { href: "/hackathon", label: "Hackathon" },
+  { href: "/hackathon#problems", label: "Tracks" },
+  { href: "/hackathon#schedule", label: "Schedule" },
+  { href: "/hackathon#prizes", label: "Prizes" },
 ];
 
 const MORE_LINKS = [
@@ -22,7 +22,7 @@ const MORE_LINKS = [
   { href: ZYRON_LINKS.manualOnboarding, label: "Manual Onboarding", external: false },
   { href: ZYRON_LINKS.terminalOnboarding, label: "Terminal Onboarding", external: true },
   { href: ZYRON_LINKS.whatsapp, label: "WhatsApp Community", external: true },
-  { href: "/#faq", label: "FAQ & Rules", external: false },
+  { href: "/hackathon#faq", label: "Hackathon FAQ", external: false },
 ];
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
