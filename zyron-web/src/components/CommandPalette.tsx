@@ -11,9 +11,15 @@ const COMMANDS = [
   { label: "04 • Prizes & 3-Round Timeline", tag: "Forge", href: "/#prizes" },
   { label: "05 • Rules & Frequently Asked Questions", tag: "FAQ", href: "/#faq" },
   {
-    label: "06 • Register for ZYRON Forge (Duo)",
+    label: "06 • Register for ZYRON Forge (Solo & Duo)",
     tag: "Portal",
     href: "/forge",
+    external: false,
+  },
+  {
+    label: "06b • Staff Workspace (Login & Submissions)",
+    tag: "Admin",
+    href: "/workspace",
     external: false,
   },
   {

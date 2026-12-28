@@ -17,6 +17,7 @@ const PRIMARY_LINKS = [
 ];
 
 const MORE_LINKS = [
+  { href: "/workspace", label: "Staff Workspace (Login)", external: false },
   { href: ZYRON_LINKS.hackathonRegister, label: "Forge Registration", external: false },
   { href: ZYRON_LINKS.manualOnboarding, label: "Manual Onboarding", external: false },
   { href: ZYRON_LINKS.terminalOnboarding, label: "Terminal Onboarding", external: true },
@@ -290,6 +291,11 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           <div className="space-y-1.5 text-xs font-bold">
             <div className="text-[11px] font-extrabold uppercase tracking-widest text-[var(--muted)]">
               Quick Links
+            </div>
+            <div>
+              <Link href="/workspace" className="text-[var(--purple)] hover:underline">
+                Staff Workspace (Login) →
+              </Link>
             </div>
             <div>
               <Link href={ZYRON_LINKS.hackathonRegister} className="hover:underline">
