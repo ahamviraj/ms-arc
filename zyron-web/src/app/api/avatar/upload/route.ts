@@ -30,6 +30,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid or expired session." }, { status: 401 });
   }
 
+  const userJson = (await userRes.json().catch(() => null)) as { id?: string } | null;
+  const userId = userJson?.id;
+  if (!userId) {
+    return NextResponse.json({ error: "Could not resolve user account." }, { status: 401 });
+  }
+
   let formData: FormData;
   try {
     formData = await req.formData();
@@ -55,10 +61,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const bytes = await file.arrayBuffer();
+
+  // 1. Try Catbox first (supports optional CATBOX_USERHASH env var)
+  let catboxError = "";
   try {
-    const bytes = await file.arrayBuffer();
     const outForm = new FormData();
     outForm.append("reqtype", "fileupload");
+    if (process.env.CATBOX_USERHASH) {
+      outForm.append("userhash", process.env.CATBOX_USERHASH);
+    }
     outForm.append(
       "fileToUpload",
       new Blob([bytes], { type: file.type }),
@@ -74,25 +86,45 @@ export async function POST(req: NextRequest) {
       body: outForm,
     });
     const text = (await catRes.text()).trim();
-    if (!catRes.ok || !text.startsWith("https://files.catbox.moe/")) {
-      const detail = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+    if (catRes.ok && text.startsWith("https://files.catbox.moe/")) {
+      return NextResponse.json({ url: text, provider: "catbox" });
+    }
+    catboxError = `Catbox HTTP ${catRes.status}`;
+  } catch (err) {
+    catboxError = err instanceof Error ? err.message : "Catbox unreachable";
+  }
+
+  // 2. Fallback to Supabase Storage (per-user RLS folder, immune to Catbox 412 IP blocks)
+  try {
+    const objectPath = `${userId}/avatar.${ext}`;
+    const sbRes = await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${objectPath}`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: authHeader,
+        "Content-Type": file.type,
+        "x-upsert": "true",
+      },
+      body: bytes,
+    });
+    if (!sbRes.ok) {
+      const sbText = (await sbRes.text().catch(() => "")).slice(0, 140);
       return NextResponse.json(
         {
-          error: detail
-            ? `Catbox rejected upload (HTTP ${catRes.status}): ${detail}`
-            : `Catbox upload failed (HTTP ${catRes.status}). Please try again.`,
+          error: `Upload failed (${catboxError}; storage HTTP ${sbRes.status}${sbText ? `: ${sbText}` : ""}).`,
         },
         { status: 502 }
       );
     }
-    return NextResponse.json({ url: text });
+    const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/avatars/${objectPath}?v=${Date.now()}`;
+    return NextResponse.json({ url: publicUrl, provider: "supabase" });
   } catch (err) {
     return NextResponse.json(
       {
         error:
           err instanceof Error
-            ? `Could not reach Catbox: ${err.message}`
-            : "Could not reach Catbox right now.",
+            ? `Upload failed (${catboxError}; storage: ${err.message}).`
+            : `Upload failed (${catboxError}).`,
       },
       { status: 502 }
     );

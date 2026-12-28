@@ -293,7 +293,7 @@ export function ProfileModal({
       await onSaveProfile({ avatarUrl: url });
       setAvatarUrl(url);
       setImgErr(false);
-      setFeedback({ ok: true, text: "Avatar uploaded to Catbox & saved ✓" });
+      setFeedback({ ok: true, text: "Avatar uploaded & saved ✓" });
     } catch (err) {
       setFeedback({
         ok: false,
@@ -424,7 +424,7 @@ export function ProfileModal({
             </button>
           )}
           <div className="w-full text-[10px] font-bold text-[var(--muted)]">
-            PNG, JPG, WEBP or GIF (max 4 MB). Stored on Catbox &amp; shown on login.
+            PNG, JPG, WEBP or GIF (max 4 MB). Tries Catbox with Supabase Storage fallback.
           </div>
         </div>
 
