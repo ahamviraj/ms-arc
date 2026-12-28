@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, Copy, ExternalLink, LogOut, Moon, Sun, X } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Check, Copy, ExternalLink, LogOut, Moon, Sun, Trash2, Upload, X } from "lucide-react";
 import {
   formatIstDateTime,
+  getAvatarUrl,
   getDisplayName,
   safeExternalUrl,
   type HackathonMember,
@@ -258,22 +259,68 @@ export function ProfileModal({
   user,
   theme,
   onToggleTheme,
-  onSaveName,
+  onSaveProfile,
+  onUploadAvatar,
   onSignOut,
   onClose,
 }: {
   user: WorkspaceUser;
   theme: "light" | "dark";
   onToggleTheme: () => void;
-  onSaveName: (name: string) => Promise<void>;
+  onSaveProfile: (updates: { fullName?: string; avatarUrl?: string | null }) => Promise<void>;
+  onUploadAvatar: (file: File) => Promise<string>;
   onSignOut: () => void;
   onClose: () => void;
 }) {
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const [name, setName] = useState(getDisplayName(user));
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(getAvatarUrl(user));
+  const [imgErr, setImgErr] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const role = (user.app_metadata?.role || "admin").toUpperCase();
   const initial = (getDisplayName(user)[0] || "Z").toUpperCase();
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    setFeedback(null);
+    try {
+      const url = await onUploadAvatar(file);
+      await onSaveProfile({ avatarUrl: url });
+      setAvatarUrl(url);
+      setImgErr(false);
+      setFeedback({ ok: true, text: "Avatar uploaded to Catbox & saved ✓" });
+    } catch (err) {
+      setFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : "Could not upload avatar.",
+      });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    setUploading(true);
+    setFeedback(null);
+    try {
+      await onSaveProfile({ avatarUrl: null });
+      setAvatarUrl(null);
+      setImgErr(false);
+      setFeedback({ ok: true, text: "Avatar removed ✓" });
+    } catch (err) {
+      setFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : "Could not remove avatar.",
+      });
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -285,7 +332,7 @@ export function ProfileModal({
     setSaving(true);
     setFeedback(null);
     try {
-      await onSaveName(trimmed);
+      await onSaveProfile({ fullName: trimmed });
       setFeedback({ ok: true, text: "Profile updated ✓" });
     } catch (err) {
       setFeedback({
@@ -308,21 +355,30 @@ export function ProfileModal({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[var(--ink)] bg-[var(--purple)] font-display text-2xl font-extrabold text-white">
-              {initial}
-            </div>
-            <div>
-              <div className="font-display text-lg font-extrabold leading-tight">
+            {avatarUrl && !imgErr ? (
+              <img
+                src={avatarUrl}
+                alt={getDisplayName(user)}
+                onError={() => setImgErr(true)}
+                className="h-14 w-14 shrink-0 rounded-xl border-2 border-[var(--ink)] object-cover"
+              />
+            ) : (
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--ink)] bg-[var(--purple)] font-display text-2xl font-extrabold text-white">
+                {initial}
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="truncate font-display text-lg font-extrabold leading-tight">
                 {getDisplayName(user)}
               </div>
-              <div className="text-xs font-semibold text-[var(--muted)]">{user.email}</div>
+              <div className="truncate text-xs font-semibold text-[var(--muted)]">{user.email}</div>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close profile"
-            className="flex h-8 w-8 items-center justify-center rounded-md border-2 border-[var(--ink)] bg-[var(--panel)]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 border-[var(--ink)] bg-[var(--panel)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -335,6 +391,41 @@ export function ProfileModal({
           <span className="rounded border-2 border-[var(--ink)] bg-[var(--emerald)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-slate-950">
             PLATFORM: WEB
           </span>
+        </div>
+
+        {/* Catbox Avatar Upload */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border-2 border-[var(--border)] bg-[var(--panel-alt)] p-3">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+            className="swiss-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--emerald)] px-3 py-2 text-xs font-extrabold text-slate-950 disabled:opacity-60"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            {uploading ? "Uploading to Catbox..." : "Upload Avatar (Catbox)"}
+          </button>
+          {avatarUrl && (
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={handleRemoveAvatar}
+              aria-label="Remove avatar"
+              title="Remove avatar"
+              className="swiss-btn inline-flex items-center justify-center rounded-lg bg-[var(--panel)] px-2.5 py-2 text-xs font-extrabold disabled:opacity-60"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          )}
+          <div className="w-full text-[10px] font-bold text-[var(--muted)]">
+            PNG, JPG, WEBP or GIF (max 5 MB). Stored on Catbox &amp; shown on login.
+          </div>
         </div>
 
         <form onSubmit={handleSave} className="mt-5 space-y-3 rounded-xl border-2 border-[var(--border)] bg-[var(--panel-alt)] p-4">

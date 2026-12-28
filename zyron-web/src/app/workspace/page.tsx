@@ -25,16 +25,20 @@ import {
   fetchHackathonRegistrations,
   fetchOnboardingApplications,
   formatIstDateTime,
+  getAvatarUrl,
   getDisplayName,
+  loadLastLoginPreview,
   loadStoredSession,
   refreshSession,
   saveStoredSession,
   signInWithPassword,
   signOutSession,
-  updateDisplayName,
   updateFeePaid,
+  updateProfile,
+  uploadAvatarToCatbox,
   WorkspaceApiError,
   type HackathonRegistration,
+  type LastLoginPreview,
   type OnboardingApplication,
   type ProblemStatementCategory,
   type WorkspaceSession,
@@ -63,6 +67,7 @@ export default function WorkspacePage() {
   const { theme, toggleTheme } = useApp();
   const [booting, setBooting] = useState(true);
   const [session, setSession] = useState<WorkspaceSession | null>(null);
+  const [lastUser, setLastUser] = useState<LastLoginPreview | null>(null);
 
   // Login form
   const [email, setEmail] = useState("");
@@ -153,6 +158,11 @@ export default function WorkspacePage() {
 
   // Restore stored session on mount
   useEffect(() => {
+    const preview = loadLastLoginPreview();
+    if (preview) {
+      setLastUser(preview);
+      setEmail((prev) => prev || preview.email);
+    }
     const stored = loadStoredSession();
     if (!stored) {
       setBooting(false);
@@ -197,12 +207,22 @@ export default function WorkspacePage() {
     }
   }
 
-  async function handleSaveDisplayName(newName: string) {
+  async function handleSaveProfile(updates: { fullName?: string; avatarUrl?: string | null }) {
     if (!session) return;
-    const updatedUser = await updateDisplayName(session.access_token, newName);
+    const updatedUser = await updateProfile(session.access_token, updates);
     const updatedSession = { ...session, user: updatedUser };
     saveStoredSession(updatedSession);
     setSession(updatedSession);
+    setLastUser({
+      name: getDisplayName(updatedUser),
+      email: updatedUser.email,
+      avatar_url: getAvatarUrl(updatedUser),
+    });
+  }
+
+  async function handleUploadAvatar(file: File): Promise<string> {
+    if (!session) throw new Error("Not signed in.");
+    return uploadAvatarToCatbox(session.access_token, file);
   }
 
   const stats = useMemo(() => {
@@ -280,6 +300,22 @@ export default function WorkspacePage() {
           <p className="mt-4 text-xs font-semibold text-[var(--muted)] sm:text-sm">
             Sign in with your authorized ZYRON Core account to view Forge registrations, onboarding applications, and verify entry fee payments.
           </p>
+
+          {lastUser?.avatar_url && (
+            <div className="mt-4 flex items-center gap-3 rounded-xl border-2 border-[var(--border)] bg-[var(--panel-alt)] p-3">
+              <img
+                src={lastUser.avatar_url}
+                alt={lastUser.name}
+                className="h-11 w-11 shrink-0 rounded-lg border-2 border-[var(--ink)] object-cover"
+              />
+              <div className="min-w-0">
+                <div className="truncate text-xs font-extrabold">{lastUser.name}</div>
+                <div className="truncate text-[11px] font-semibold text-[var(--muted)]">
+                  {lastUser.email}
+                </div>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleLogin} className="mt-5 space-y-4">
             <label className="block text-xs font-extrabold uppercase tracking-wider">
@@ -371,7 +407,15 @@ export default function WorkspacePage() {
             onClick={() => setProfileOpen(true)}
             className="swiss-btn inline-flex items-center gap-1.5 rounded-md bg-[var(--emerald)] px-3 py-2 text-xs font-extrabold text-slate-950"
           >
-            <UserCircle2 className="h-3.5 w-3.5" />
+            {getAvatarUrl(session.user) ? (
+              <img
+                src={getAvatarUrl(session.user)!}
+                alt={getDisplayName(session.user)}
+                className="h-4 w-4 rounded-sm border border-[var(--ink)] object-cover"
+              />
+            ) : (
+              <UserCircle2 className="h-3.5 w-3.5" />
+            )}
             Profile
           </button>
           <button
@@ -649,7 +693,8 @@ export default function WorkspacePage() {
           user={session.user}
           theme={theme}
           onToggleTheme={toggleTheme}
-          onSaveName={handleSaveDisplayName}
+          onSaveProfile={handleSaveProfile}
+          onUploadAvatar={handleUploadAvatar}
           onSignOut={handleSignOut}
           onClose={() => setProfileOpen(false)}
         />

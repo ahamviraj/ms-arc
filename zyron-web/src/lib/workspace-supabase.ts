@@ -1,14 +1,25 @@
 export const SUPABASE_URL = "https://rwcrgwpvrjvadmahyrfm.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_HDGySOuAFOffxp8njgXqnw_L6dweHq2";
 const SESSION_KEY = "zyron_workspace_session_v1";
+const LAST_USER_KEY = "zyron_workspace_last_user_v1";
 
 export type ProblemStatementCategory = "all" | "ps01" | "ps02" | "ps03" | "custom";
+
+export interface LastLoginPreview {
+  name: string;
+  email: string;
+  avatar_url: string | null;
+}
 
 export interface WorkspaceUser {
   id: string;
   email: string;
   app_metadata?: { role?: string };
-  user_metadata?: { full_name?: string; display_name?: string };
+  user_metadata?: {
+    full_name?: string;
+    display_name?: string;
+    avatar_url?: string;
+  };
 }
 
 export interface WorkspaceSession {
@@ -184,9 +195,41 @@ export function saveStoredSession(session: WorkspaceSession | null) {
       window.localStorage.removeItem(SESSION_KEY);
     } else {
       window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      saveLastLoginPreview(session.user);
     }
   } catch {
     // Ignore storage quota errors
+  }
+}
+
+export function saveLastLoginPreview(user: WorkspaceUser) {
+  if (typeof window === "undefined") return;
+  try {
+    const preview: LastLoginPreview = {
+      name: getDisplayName(user),
+      email: user.email,
+      avatar_url: getAvatarUrl(user),
+    };
+    window.localStorage.setItem(LAST_USER_KEY, JSON.stringify(preview));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadLastLoginPreview(): LastLoginPreview | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_USER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as LastLoginPreview;
+    if (!parsed?.email) return null;
+    return {
+      name: str(parsed.name, parsed.email),
+      email: parsed.email,
+      avatar_url: safeExternalUrl(parsed.avatar_url ?? null),
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -264,16 +307,23 @@ export async function signOutSession(accessToken?: string) {
   }
 }
 
-export async function updateDisplayName(
+export async function updateProfile(
   accessToken: string,
-  fullName: string
+  updates: { fullName?: string; avatarUrl?: string | null }
 ): Promise<WorkspaceUser> {
+  const data: Record<string, string | null> = {};
+  if (updates.fullName !== undefined) {
+    const trimmed = updates.fullName.trim();
+    data.full_name = trimmed;
+    data.display_name = trimmed;
+  }
+  if (updates.avatarUrl !== undefined) {
+    data.avatar_url = updates.avatarUrl;
+  }
   const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     method: "PUT",
     headers: authHeaders(accessToken),
-    body: JSON.stringify({
-      data: { full_name: fullName.trim(), display_name: fullName.trim() },
-    }),
+    body: JSON.stringify({ data }),
   });
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
@@ -283,6 +333,24 @@ export async function updateDisplayName(
     );
   }
   return body as unknown as WorkspaceUser;
+}
+
+export async function uploadAvatarToCatbox(
+  accessToken: string,
+  file: File
+): Promise<string> {
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch("/api/avatar/upload", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: fd,
+  });
+  const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!res.ok || !body.url) {
+    throw new WorkspaceApiError(body.error || "Could not upload avatar.", res.status);
+  }
+  return body.url;
 }
 
 export async function fetchHackathonRegistrations(
@@ -385,4 +453,8 @@ export function getDisplayName(user: WorkspaceUser): string {
     user.email ||
     "ZYRON Staff"
   );
+}
+
+export function getAvatarUrl(user: WorkspaceUser): string | null {
+  return safeExternalUrl(user.user_metadata?.avatar_url ?? null);
 }
