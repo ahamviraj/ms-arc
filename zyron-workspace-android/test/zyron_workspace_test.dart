@@ -41,14 +41,12 @@ void main() {
       'member2_grade': '11th Grade',
       'member2_portfolio': 'https://github.com/example',
       'idea': null,
-      'fee_paid': true,
     });
 
     expect(reg.psCategory, ProblemStatementCategory.custom);
     expect(reg.psShortLabel, 'CUSTOM PS');
     expect(reg.member1.age, isNull);
     expect(reg.member2.age, 17);
-    expect(reg.feePaid, isTrue);
   });
 
   test('OnboardingApplication.fromJson parses text age & nullable squad fields', () {

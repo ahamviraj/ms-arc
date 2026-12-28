@@ -99,16 +99,11 @@ function MemberBlock({ title, member }: { title: string; member: HackathonMember
 
 export function HackathonDetailModal({
   item,
-  updatingFee,
-  onToggleFee,
   onClose,
 }: {
   item: HackathonRegistration;
-  updatingFee: boolean;
-  onToggleFee: (item: HackathonRegistration) => void;
   onClose: () => void;
 }) {
-  const feeAmount = "FREE";
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
@@ -126,13 +121,6 @@ export function HackathonDetailModal({
             <span className="rounded border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-2 py-0.5 text-[11px] font-extrabold uppercase">
               {item.isSolo ? "SOLO" : "DUO"}
             </span>
-            <span
-              className={`rounded border-2 border-[var(--ink)] px-2 py-0.5 text-[11px] font-extrabold uppercase ${
-                item.fee_paid ? "bg-[var(--emerald)] text-slate-950" : "bg-[var(--orange)] text-slate-950"
-              }`}
-            >
-              {item.fee_paid ? "FEE PAID" : "UNPAID"}
-            </span>
             <span className="text-[11px] font-bold text-[var(--muted)]">
               {formatIstDateTime(item.created_at)}
             </span>
@@ -148,21 +136,6 @@ export function HackathonDetailModal({
         </div>
 
         <h2 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">{item.team_name}</h2>
-
-        <button
-          type="button"
-          disabled={updatingFee}
-          onClick={() => onToggleFee(item)}
-          className={`swiss-btn mt-4 w-full rounded-lg px-4 py-2.5 text-sm font-extrabold disabled:opacity-60 ${
-            item.fee_paid ? "bg-[var(--panel)] text-[var(--ink)]" : "bg-[var(--emerald)] text-slate-950"
-          }`}
-        >
-          {updatingFee
-            ? "Updating Payment..."
-            : item.fee_paid
-            ? "Mark Fee as Unpaid"
-            : `Mark Reg Fee Paid (${feeAmount}) ✓`}
-        </button>
 
         <div className="mt-4 space-y-3">
           <InfoBlock title="Problem Statement" lines={[item.problem_statement]} />

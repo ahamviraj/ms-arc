@@ -33,7 +33,6 @@ import {
   saveStoredSession,
   signInWithPassword,
   signOutSession,
-  updateFeePaid,
   updateProfile,
   uploadAvatarToCatbox,
   WorkspaceApiError,
@@ -82,13 +81,11 @@ export default function WorkspacePage() {
   const [onboardingRows, setOnboardingRows] = useState<OnboardingApplication[]>([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState("");
-  const [toast, setToast] = useState<string | null>(null);
 
   // Filters
   const [searchInput, setSearchInput] = useState("");
   const [query, setQuery] = useState("");
   const [psFilter, setPsFilter] = useState<ProblemStatementCategory>("all");
-  const [feeFilter, setFeeFilter] = useState<"all" | "paid" | "unpaid">("all");
   const [modeFilter, setModeFilter] = useState<"all" | "solo" | "duo">("all");
   const [squadFilter, setSquadFilter] = useState("All");
 
@@ -96,12 +93,6 @@ export default function WorkspacePage() {
   const [selectedForge, setSelectedForge] = useState<HackathonRegistration | null>(null);
   const [selectedOnboard, setSelectedOnboard] = useState<OnboardingApplication | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [updatingFeeId, setUpdatingFeeId] = useState<string | null>(null);
-
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2600);
-  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setQuery(searchInput.trim().toLowerCase()), 220);
@@ -189,24 +180,6 @@ export default function WorkspacePage() {
     }
   }
 
-  async function handleToggleFee(item: HackathonRegistration) {
-    if (!session) return;
-    const next = !item.fee_paid;
-    setUpdatingFeeId(item.id);
-    try {
-      await updateFeePaid(session.access_token, item.id, next);
-      setHackathonRows((prev) =>
-        prev.map((r) => (r.id === item.id ? { ...r, fee_paid: next } : r))
-      );
-      setSelectedForge((prev) => (prev && prev.id === item.id ? { ...prev, fee_paid: next } : prev));
-      showToast(next ? `Marked ${item.team_name} as FEE PAID ✓` : `Marked ${item.team_name} as UNPAID`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : "Could not update payment status.");
-    } finally {
-      setUpdatingFeeId(null);
-    }
-  }
-
   async function handleSaveProfile(updates: { fullName?: string; avatarUrl?: string | null }) {
     if (!session) return;
     const updatedUser = await updateProfile(session.access_token, updates);
@@ -226,13 +199,10 @@ export default function WorkspacePage() {
   }
 
   const stats = useMemo(() => {
-    const paid = hackathonRows.filter((r) => r.fee_paid).length;
     const solo = hackathonRows.filter((r) => r.isSolo).length;
     const duo = hackathonRows.length - solo;
     return {
       totalForge: hackathonRows.length,
-      paid,
-      unpaid: hackathonRows.length - paid,
       solo,
       duo,
       totalOnboard: onboardingRows.length,
@@ -242,8 +212,6 @@ export default function WorkspacePage() {
   const filteredForge = useMemo(() => {
     return hackathonRows.filter((r) => {
       if (psFilter !== "all" && r.psCategory !== psFilter) return false;
-      if (feeFilter === "paid" && !r.fee_paid) return false;
-      if (feeFilter === "unpaid" && r.fee_paid) return false;
       if (modeFilter === "solo" && !r.isSolo) return false;
       if (modeFilter === "duo" && r.isSolo) return false;
       if (!query) return true;
@@ -252,7 +220,7 @@ export default function WorkspacePage() {
       } ${r.problem_statement}`.toLowerCase();
       return hay.includes(query);
     });
-  }, [hackathonRows, psFilter, feeFilter, modeFilter, query]);
+  }, [hackathonRows, psFilter, modeFilter, query]);
 
   const filteredOnboard = useMemo(() => {
     return onboardingRows.filter((r) => {
@@ -298,7 +266,7 @@ export default function WorkspacePage() {
           </div>
 
           <p className="mt-4 text-xs font-semibold text-[var(--muted)] sm:text-sm">
-            Sign in with your authorized ZYRON Core account to view Forge registrations, onboarding applications, and verify entry fee payments.
+            Sign in with your authorized ZYRON Core account to view Forge registrations and onboarding applications.
           </p>
 
           {lastUser?.avatar_url && (
@@ -432,7 +400,7 @@ export default function WorkspacePage() {
       {/* Inverted Ticker Strip */}
       <div className="rounded-lg border-2 border-[var(--ink)] bg-[var(--ink)] px-4 py-2 text-[11px] font-extrabold uppercase tracking-wider text-[var(--bg)]">
         {stats.totalForge} FORGE ENTRIES &nbsp;✦&nbsp; {stats.solo} SOLO / {stats.duo} DUO &nbsp;✦&nbsp;{" "}
-        {stats.paid} FEE PAID / {stats.unpaid} UNPAID &nbsp;✦&nbsp; {stats.totalOnboard} ONBOARDING APPS
+        {stats.totalOnboard} ONBOARDING APPS
       </div>
 
       {/* KPI Strip */}
@@ -442,19 +410,17 @@ export default function WorkspacePage() {
             Forge Entries
           </div>
           <div className="mt-1 font-display text-3xl font-extrabold">{stats.totalForge}</div>
-          <div className="text-[11px] font-bold text-[var(--muted)]">
-            {stats.solo} Solo · {stats.duo} Duo
-          </div>
+          <div className="text-[11px] font-bold text-[var(--muted)]">Total registrations</div>
         </div>
         <div className="swiss-tile rounded-xl bg-[var(--emerald)] p-4 text-slate-950">
-          <div className="text-[10px] font-extrabold uppercase tracking-widest">Fee Paid</div>
-          <div className="mt-1 font-display text-3xl font-extrabold">{stats.paid}</div>
-          <div className="text-[11px] font-bold">Verified in Supabase</div>
+          <div className="text-[10px] font-extrabold uppercase tracking-widest">Solo</div>
+          <div className="mt-1 font-display text-3xl font-extrabold">{stats.solo}</div>
+          <div className="text-[11px] font-bold">Individual builders</div>
         </div>
         <div className="swiss-tile rounded-xl bg-[var(--orange)] p-4 text-slate-950">
-          <div className="text-[10px] font-extrabold uppercase tracking-widest">Unpaid</div>
-          <div className="mt-1 font-display text-3xl font-extrabold">{stats.unpaid}</div>
-          <div className="text-[11px] font-bold">Awaiting verification</div>
+          <div className="text-[10px] font-extrabold uppercase tracking-widest">Duo</div>
+          <div className="mt-1 font-display text-3xl font-extrabold">{stats.duo}</div>
+          <div className="text-[11px] font-bold">2-member teams</div>
         </div>
         <div className="swiss-tile rounded-xl bg-[var(--purple)] p-4 text-white">
           <div className="text-[10px] font-extrabold uppercase tracking-widest">Onboarding</div>
@@ -524,21 +490,6 @@ export default function WorkspacePage() {
                 </button>
               );
             })}
-            <span className="mx-1 self-center text-[var(--muted)]">|</span>
-            {(["all", "paid", "unpaid"] as const).map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFeeFilter(f)}
-                className={`rounded-full border-2 border-[var(--ink)] px-3 py-1 text-xs font-extrabold uppercase transition ${
-                  feeFilter === f
-                    ? "bg-[var(--emerald)] text-slate-950"
-                    : "bg-[var(--panel)] hover:bg-[var(--panel-alt)]"
-                }`}
-              >
-                {f === "all" ? "All Fees" : f}
-              </button>
-            ))}
             <span className="mx-1 self-center text-[var(--muted)]">|</span>
             {(["all", "solo", "duo"] as const).map((m) => (
               <button
@@ -610,14 +561,7 @@ export default function WorkspacePage() {
                     {item.psShortLabel}
                   </span>
                   <span className="rounded border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-2 py-0.5 text-[10px] font-extrabold uppercase">
-                    {item.isSolo ? "SOLO • FREE" : "DUO • FREE"}
-                  </span>
-                  <span
-                    className={`rounded border-2 border-[var(--ink)] px-2 py-0.5 text-[10px] font-extrabold uppercase ${
-                      item.fee_paid ? "bg-[var(--emerald)] text-slate-950" : "bg-[var(--orange)] text-slate-950"
-                    }`}
-                  >
-                    {item.fee_paid ? "FEE PAID" : "UNPAID"}
+                    {item.isSolo ? "SOLO" : "DUO"}
                   </span>
                   <span className="text-[10px] font-bold text-[var(--muted)]">
                     {formatIstDateTime(item.created_at)}
@@ -677,8 +621,6 @@ export default function WorkspacePage() {
       {selectedForge && (
         <HackathonDetailModal
           item={selectedForge}
-          updatingFee={updatingFeeId === selectedForge.id}
-          onToggleFee={handleToggleFee}
           onClose={() => setSelectedForge(null)}
         />
       )}
@@ -700,12 +642,6 @@ export default function WorkspacePage() {
         />
       )}
 
-      {/* Toast */}
-      {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border-2 border-[var(--ink)] bg-[var(--ink)] px-4 py-2 text-xs font-extrabold text-[var(--bg)] shadow-[4px_4px_0_var(--purple)]">
-          {toast}
-        </div>
-      )}
     </div>
   );
 }

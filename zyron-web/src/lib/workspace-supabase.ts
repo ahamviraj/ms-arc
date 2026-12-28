@@ -48,7 +48,6 @@ export interface HackathonRegistration {
   member1: HackathonMember;
   member2: HackathonMember | null;
   idea: string | null;
-  fee_paid: boolean;
   isSolo: boolean;
   psCategory: Exclude<ProblemStatementCategory, "all">;
   psShortLabel: string;
@@ -144,7 +143,6 @@ function mapHackathonRow(row: Record<string, unknown>): HackathonRegistration {
           portfolio: optStr(row.member2_portfolio),
         },
     idea: optStr(row.idea),
-    fee_paid: row.fee_paid === true,
     isSolo,
     psCategory,
     psShortLabel,
@@ -391,30 +389,6 @@ export async function fetchOnboardingApplications(
   }
   const rows = (await res.json()) as Record<string, unknown>[];
   return rows.map(mapOnboardingRow);
-}
-
-export async function updateFeePaid(
-  accessToken: string,
-  id: string,
-  feePaid: boolean
-): Promise<void> {
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/zyron_hackathon_registrations?id=eq.${encodeURIComponent(id)}`,
-    {
-      method: "PATCH",
-      headers: { ...authHeaders(accessToken), Prefer: "return=minimal" },
-      body: JSON.stringify({ fee_paid: feePaid }),
-    }
-  );
-  if (res.status === 401) {
-    throw new WorkspaceApiError("Session expired. Please sign in again.", 401);
-  }
-  if (res.status === 403) {
-    throw new WorkspaceApiError("Your account lacks permission to update payment status.", 403);
-  }
-  if (!res.ok) {
-    throw new WorkspaceApiError("Could not update payment status.", res.status);
-  }
 }
 
 export function formatIstDateTime(iso: string): string {

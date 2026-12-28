@@ -34,7 +34,6 @@ class HackathonRegistration {
   final HackathonMember member1;
   final HackathonMember member2;
   final String? idea;
-  final bool feePaid;
 
   const HackathonRegistration({
     required this.id,
@@ -44,21 +43,7 @@ class HackathonRegistration {
     required this.member1,
     required this.member2,
     required this.idea,
-    this.feePaid = false,
   });
-
-  HackathonRegistration copyWith({bool? feePaid}) {
-    return HackathonRegistration(
-      id: id,
-      createdAt: createdAt,
-      teamName: teamName,
-      problemStatement: problemStatement,
-      member1: member1,
-      member2: member2,
-      idea: idea,
-      feePaid: feePaid ?? this.feePaid,
-    );
-  }
 
   ProblemStatementCategory get psCategory {
     final v = problemStatement.trim();
@@ -124,7 +109,6 @@ class HackathonRegistration {
         portfolio: optStr(json['member2_portfolio']),
       ),
       idea: optStr(json['idea']),
-      feePaid: json['fee_paid'] == true,
     );
   }
 }
