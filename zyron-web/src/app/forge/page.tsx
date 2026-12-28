@@ -142,8 +142,8 @@ export default function ForgeRegisterPage() {
         return;
       }
       const ageNum = Number(m.age);
-      if (!Number.isInteger(ageNum) || ageNum < 16 || ageNum > 99) {
-        setErr(`Minimum age is 16 for ${label}.`);
+      if (!Number.isInteger(ageNum) || ageNum < 14 || ageNum > 99) {
+        setErr(`Minimum age is 14 for ${label}.`);
         return;
       }
       if (m.grade === "Beginner Freelancer (Just Started)" && !m.portfolio.trim()) {
@@ -288,7 +288,7 @@ export default function ForgeRegisterPage() {
             ZY<span className="text-[var(--purple)]">RON</span> FORGE REGISTRATION
           </h1>
           <p className="mt-1 text-xs font-bold text-[var(--muted)] sm:text-sm">
-            Solo or Duo • FREE for Everyone • Min. Age 16 • Class 8th–12th, 1st Year College &amp; Beginner Freelancers
+            Solo or Duo • FREE for Everyone • Min. Age 14+ • Class 8th–12th, 1st Year College &amp; Beginner Freelancers
           </p>
         </div>
         <a
@@ -534,15 +534,15 @@ export default function ForgeRegisterPage() {
                   </label>
                   <div className="grid grid-cols-2 gap-3">
                     <label className="block text-xs font-extrabold uppercase tracking-wider">
-                      Age (16+) *
+                      Age (14+) *
                       <input
                         type="number"
-                        min={16}
+                        min={14}
                         max={99}
                         required
                         value={state.age}
                         onChange={(e) => setState((prev) => ({ ...prev, age: e.target.value }))}
-                        placeholder="17"
+                        placeholder="16"
                         className={inputClass}
                       />
                     </label>

@@ -47,7 +47,7 @@ export default function HackathonPage() {
                 SOLO &amp; DUO • FREE
               </span>
               <span className="rounded border-2 border-[var(--ink)] bg-[var(--orange)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
-                MIN AGE 16
+                MIN AGE 14+
               </span>
             </div>
 

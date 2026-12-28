@@ -235,7 +235,7 @@ export const FAQS = [
   {
     cat: "ZYRON Forge",
     q: "Who is eligible, and can teammates be from different schools or colleges?",
-    a: "Strictly school students (Class 8th–12th), 1st-year college builders, and beginner freelancers (minimum age 16). Both Solo (1 member) and Duo (team of 2) entries are FREE for everyone, and teammates can be from any school or college.",
+    a: "Strictly school students (Class 8th–12th), 1st-year college builders, and beginner freelancers (minimum age 14+). Both Solo (1 member) and Duo (team of 2) entries are FREE for everyone, and teammates can be from any school or college.",
   },
   {
     cat: "ZYRON Forge",

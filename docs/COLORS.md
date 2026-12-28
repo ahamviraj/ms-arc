@@ -24,7 +24,7 @@ Both themes use solid, high-contrast surfaces with **zero glassmorphism** and **
 | `--muted` | `#475569` | Secondary descriptions, metadata, captions |
 | `--purple` | `#6d28d9` | Primary brand accent, active highlights, scroll progress bar |
 | `--emerald` | `#10b981` | Positive status, action badges, WhatsApp / Find a Teammate CTA |
-| `--orange` | `#f97316` | High-energy event highlights, `MIN AGE 16` / finale / pre-open badges |
+| `--orange` | `#f97316` | High-energy event highlights, `MIN AGE 14+` / finale / pre-open badges |
 
 ### Dark Mode (`[data-theme="dark"]`)
 
@@ -55,7 +55,7 @@ Both themes use solid, high-contrast surfaces with **zero glassmorphism** and **
 - **Accent Badges & Action Buttons:**
   - `var(--purple)` background → `#ffffff` (`text-white`): `JAN 9, 2027 • 12-HOUR BUILDATHON`, `ABOUT ZYRON FORGE`, `ROUND 1 • JAN 9` (`Ideathon`), `PS 01`, `Zyron Arc`, `WINNER` (`1ST PLACE`), `Enter ZYRON Discord`, and judging rubric point pills.
   - `var(--emerald)` background → `#020617` (`text-slate-950`): `SOLO & DUO • FREE`, `Find a Teammate`, `OFFICIAL SPONSOR`, `ROUND 2 • JAN 9` (`Buildathon`), `PS 02`, `Zyron Astra`, `1ST RUNNER-UP` (`2ND PLACE`), `Lock Your PS →`, `RegistrationCountdownStrip` (`open` phase), and `/onboard` Submit CTA.
-  - `var(--orange)` background → `#020617` (`text-slate-950`): `MIN AGE 16`, `ROUND 3 • FINALISTS` (`Finale & Judging`), `PS 03`, `Zyron X`, `2ND RUNNER-UP` (`3RD PLACE`), `RegistrationCountdownStrip` (`before` phase), and `/forge` pre-open gate badge.
+  - `var(--orange)` background → `#020617` (`text-slate-950`): `MIN AGE 14+`, `ROUND 3 • FINALISTS` (`Finale & Judging`), `PS 03`, `Zyron X`, `2ND RUNNER-UP` (`3RD PLACE`), `RegistrationCountdownStrip` (`before` phase), and `/forge` pre-open gate badge.
   - `var(--ink)` background → `var(--bg)` text: primary CTAs (`Register Now →`, `Lock Your Spot →`, `Terminal Form`, `/forge` submit), `WEBINAR • JAN 9` badge, `PS 04`, active tabs (`ProblemStatementExplorer`, `FAQ`, `/forge` PS selector, `/onboard` step & track buttons), and `RegistrationCountdownStrip` (`closed` phase).
 - **Marquee Ticker Strip:**
   - Background: `var(--ink)` | Text: `var(--bg)` | Top & Bottom Borders: `2px solid var(--ink)`.

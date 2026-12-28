@@ -34,7 +34,7 @@
 | **Registration Fee** | **FREE for Everyone (Solo & Duo)** |
 | **Prize Pool** | **3 Finalists + Participation Certificates** |
 
-- **Team Size & Eligibility (Strict):** **Solo or Duo (1–2 Members)** — Both solo builders and teams of 2 are welcome! **Min. Age: 16.** **ONLY school students (Class 8th–12th), 1st-year college builders, and beginner freelancers who just started (portfolio required) can join — none other.** Teammates can be from any school or college.
+- **Team Size & Eligibility (Strict):** **Solo or Duo (1–2 Members)** — Both solo builders and teams of 2 are welcome! **Min. Age: 14+.** **ONLY school students (Class 8th–12th), 1st-year college builders, and beginner freelancers who just started (portfolio required) can join — none other.** Teammates can be from any school or college.
 - **Registration Link:** https://zyroncommunity.vercel.app/forge
 - **Hackathon Website:** https://zyroncommunity.vercel.app/
 

@@ -252,7 +252,7 @@
           <span>Organized by <strong style="color:var(--text)">ZYRON Community</strong></span>
           <span class="tag-pill glow">12 Hours · 3 Rounds</span>
           <span class="tag-pill">Duo Only</span>
-          <span class="tag-pill">Min. Age 16</span>
+          <span class="tag-pill">Min. Age 14+</span>
           <span class="tag-pill">FREE Entry • Solo &amp; Duo</span>
         </div>
         <a class="sponsor" href="https://scar-ai-zeta.vercel.app/" target="_blank" rel="noopener"><img src="assets/zyron/scar-ai-logo.png" alt="Scar AI">Sponsored by Scar AI ↗</a>
@@ -270,12 +270,12 @@
 
       <div class="strict-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <div><b>Strict Eligibility:</b> Minimum age <b>16</b>. Only <b>school students (Class 8th–12th)</b>, <b>1st-year college builders</b>, and <b>just-started beginner freelancers</b> (portfolio required) may join — none other.</div>
+        <div><b>Strict Eligibility:</b> Minimum age <b>14+</b>. Only <b>school students (Class 8th–12th)</b>, <b>1st-year college builders</b>, and <b>just-started beginner freelancers</b> (portfolio required) may join — none other.</div>
       </div>
 
       <table class="spec-table">
         <tr><td>Team Format</td><td>Duo Only (2 Members · No Solo)</td></tr>
-        <tr><td>Minimum Age</td><td>16 Years (Both Members)</td></tr>
+        <tr><td>Minimum Age</td><td>14+ Years</td></tr>
         <tr><td>Registration Fee</td><td>FREE for Everyone</td></tr>
         <tr><td>Reg. Window</td><td>31 Dec 12:00 AM – 9 Jan 2027, 10:00 AM IST</td></tr>
         <tr><td>Round 1 (Ideathon)</td><td>9 Jan 2027, 12:00 PM ~ 03:00 PM (1-pg .docx)</td></tr>
@@ -364,7 +364,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#35d9d0" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Team Registration
         </h1>
-        <p class="lead">Register before <b>9 Jan 2027, 10:00 AM IST</b> (FREE for everyone). Participants under 16 and 2nd+ year college students are not eligible.</p>
+        <p class="lead">Register before <b>9 Jan 2027, 10:00 AM IST</b> (FREE for everyone). Participants under 14 and 2nd+ year college students are not eligible.</p>
 
         <div class="field">
           <label for="teamName">Team Name *</label>
@@ -417,7 +417,7 @@
             <div class="field"><label for="m1Email">Email Address *</label><input type="email" id="m1Email" required placeholder="kiran.verma@example.net"></div>
           </div>
           <div class="grid-3">
-            <div class="field"><label for="m1Age">Age (min. 16) *</label><input type="number" id="m1Age" min="16" max="99" inputmode="numeric" required placeholder="17"></div>
+            <div class="field"><label for="m1Age">Age (min. 14+) *</label><input type="number" id="m1Age" min="14" max="99" inputmode="numeric" required placeholder="16"></div>
             <div class="field">
               <label>Gender *</label>
               <div class="cselect" data-target="m1Gender">
@@ -468,7 +468,7 @@
             <div class="field"><label for="m2Email">Email Address *</label><input type="email" id="m2Email" required placeholder="riya.nair@example.net"></div>
           </div>
           <div class="grid-3">
-            <div class="field"><label for="m2Age">Age (min. 16) *</label><input type="number" id="m2Age" min="16" max="99" inputmode="numeric" required placeholder="17"></div>
+            <div class="field"><label for="m2Age">Age (min. 14+) *</label><input type="number" id="m2Age" min="14" max="99" inputmode="numeric" required placeholder="16"></div>
             <div class="field">
               <label>Gender *</label>
               <div class="cselect" data-target="m2Gender">
@@ -670,8 +670,8 @@ $("regForm").onsubmit=async e=>{
     if(!$(id).value.trim()){err.textContent="Please complete all required fields for both team members.";return}
   }
   const m1Age=Number($("m1Age").value),m2Age=Number($("m2Age").value);
-  if(!Number.isInteger(m1Age)||m1Age<16||m1Age>99||!Number.isInteger(m2Age)||m2Age<16||m2Age>99){
-    err.textContent="Minimum age is 16 for both team members.";return;
+  if(!Number.isInteger(m1Age)||m1Age<14||m1Age>99||!Number.isInteger(m2Age)||m2Age<14||m2Age>99){
+    err.textContent="Minimum age is 14 for both team members.";return;
   }
   if($("m1Grade").value==="Beginner Freelancer (Just Started)"&&!$("m1Portfolio").value.trim()){
     err.textContent="Portfolio URL is required for Member 1 (Beginner Freelancer).";$("m1Portfolio").focus();return;
