@@ -224,11 +224,11 @@ export default function ForgeRegisterPage() {
           throw new Error(j.error || "Verification failed. Please check the CAPTCHA and try again.");
         }
         setDoneSub(
-          `Saved to ZYRON Database & Discord. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: ₹${mode === "solo" ? 50 : 80} — ${mode === "solo" ? "Solo" : "Duo"}).`
+          `Saved to ZYRON Database & Discord. Jan 9, 2027: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Registration: FREE — ${mode === "solo" ? "Solo" : "Duo"}).`
         );
       } else {
         setDoneSub(
-          `Saved to ZYRON Database. Dec 28: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Fee: ₹${mode === "solo" ? 50 : 80} — ${mode === "solo" ? "Solo" : "Duo"}).`
+          `Saved to ZYRON Database. Jan 9, 2027: Ideathon 12:00 PM ~ 3:00 PM, Buildathon 4:00 PM ~ 11:59 PM, Finale TBA (Registration: FREE — ${mode === "solo" ? "Solo" : "Duo"}).`
         );
       }
 
@@ -288,7 +288,7 @@ export default function ForgeRegisterPage() {
             ZY<span className="text-[var(--purple)]">RON</span> FORGE REGISTRATION
           </h1>
           <p className="mt-1 text-xs font-bold text-[var(--muted)] sm:text-sm">
-            Solo (₹50) or Duo (₹80) • Min. Age 16 • Class 8th–12th, 1st Year College &amp; Beginner Freelancers
+            Solo or Duo • FREE for Everyone • Min. Age 16 • Class 8th–12th, 1st Year College &amp; Beginner Freelancers
           </p>
         </div>
         <a
@@ -305,16 +305,16 @@ export default function ForgeRegisterPage() {
         <div className="swiss-card space-y-5 rounded-2xl p-6 sm:p-10">
           <span className="inline-flex items-center gap-1.5 rounded border-2 border-[var(--ink)] bg-[var(--orange)] px-3 py-1 text-xs font-extrabold uppercase text-slate-950">
             <Clock className="h-3.5 w-3.5" />
-            {reg.phase === "before" ? "REGISTRATION OPENS AT 12:00 PM IST" : "REGISTRATION CLOSED"}
+            {reg.phase === "before" ? "REGISTRATION OPENS DEC 31, 12:00 AM IST" : "REGISTRATION CLOSED"}
           </span>
           <h2 className="font-display text-2xl font-extrabold sm:text-4xl">
             {reg.phase === "before"
-              ? "Duo Registration opens today at 12:00 PM IST"
-              : "Registration closed on Dec 28 at 10:00 AM IST"}
+              ? "Registration opens Dec 31, 2026 at 12:00 AM IST"
+              : "Registration closed on Jan 9, 2027 at 10:00 AM IST"}
           </h2>
           <p className="max-w-2xl text-sm font-medium text-[var(--muted)]">
             {reg.phase === "before"
-              ? "Registration runs from Dec 27, 12:00 PM to Dec 28, 10:00 AM IST. Everyone must join the WhatsApp Community [General] group for all updates, doubts, and the Dec 28 (11:00 AM – 12:00 PM IST) Google Meet QnA Webinar link."
+              ? "Registration is FREE for everyone and runs from Dec 31, 2026 (12:00 AM midnight) to Jan 9, 2027 (10:00 AM IST). Everyone must join the WhatsApp Community [General] group for all updates, doubts, and the Jan 9 (11:00 AM – 12:00 PM IST) Google Meet QnA Webinar link."
               : "Thanks for registering! Join the WhatsApp Community [General] group for the 11:00 AM Google Meet QnA link and live Round 1 updates."}
           </p>
 
@@ -394,7 +394,7 @@ export default function ForgeRegisterPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-[var(--purple)]">
                 <Clock className="h-4 w-4" />
-                <span>{reg.label}: {reg.hours}:{reg.minutes}:{reg.seconds} (Closes Dec 28, 10:00 AM IST)</span>
+                <span>{reg.label}: {reg.hours}:{reg.minutes}:{reg.seconds} (Closes Jan 9, 2027, 10:00 AM IST)</span>
               </span>
               <a
                 href={ZYRON_LINKS.whatsapp}
@@ -438,7 +438,7 @@ export default function ForgeRegisterPage() {
                           : "bg-[var(--panel-alt)] hover:bg-[var(--panel)]"
                       }`}
                     >
-                      {val === "solo" ? "Solo (1 Member) — ₹50" : "Duo (Team of 2) — ₹80"}
+                      {val === "solo" ? "Solo (1 Member) — FREE" : "Duo (Team of 2) — FREE"}
                     </button>
                   );
                 })}

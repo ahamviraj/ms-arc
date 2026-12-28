@@ -10,13 +10,13 @@ interface TimeLeft {
 }
 
 const MILESTONES: { at: number; label: string }[] = [
-  { at: new Date("2026-12-27T10:00:00+05:30").getTime(), label: "APPLICATIONS START IN" },
-  { at: new Date("2026-12-28T10:00:00+05:30").getTime(), label: "APPLICATIONS CLOSE IN" },
-  { at: new Date("2026-12-28T11:00:00+05:30").getTime(), label: "LIVE WEBINAR STARTS IN" },
-  { at: new Date("2026-12-28T12:00:00+05:30").getTime(), label: "IDEATHON STARTS IN" },
-  { at: new Date("2026-12-28T15:00:00+05:30").getTime(), label: "IDEATHON ENDS IN" },
-  { at: new Date("2026-12-28T16:00:00+05:30").getTime(), label: "BUILDATHON STARTS IN" },
-  { at: new Date("2026-12-28T23:59:00+05:30").getTime(), label: "BUILDATHON ENDS IN" },
+  { at: new Date("2026-12-31T00:00:00+05:30").getTime(), label: "APPLICATIONS START IN" },
+  { at: new Date("2027-01-09T10:00:00+05:30").getTime(), label: "APPLICATIONS CLOSE IN" },
+  { at: new Date("2027-01-09T11:00:00+05:30").getTime(), label: "LIVE WEBINAR STARTS IN" },
+  { at: new Date("2027-01-09T12:00:00+05:30").getTime(), label: "IDEATHON STARTS IN" },
+  { at: new Date("2027-01-09T15:00:00+05:30").getTime(), label: "IDEATHON ENDS IN" },
+  { at: new Date("2027-01-09T16:00:00+05:30").getTime(), label: "BUILDATHON STARTS IN" },
+  { at: new Date("2027-01-09T23:59:00+05:30").getTime(), label: "BUILDATHON ENDS IN" },
 ];
 
 function getCountdown(): TimeLeft {

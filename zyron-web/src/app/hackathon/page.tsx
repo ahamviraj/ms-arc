@@ -41,10 +41,10 @@ export default function HackathonPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded border-2 border-[var(--ink)] bg-[var(--purple)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
-                DEC 28 • 12-HOUR BUILDATHON
+                JAN 9, 2027 • 12-HOUR BUILDATHON
               </span>
               <span className="rounded border-2 border-[var(--ink)] bg-[var(--emerald)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
-                SOLO ₹50 • DUO ₹80
+                SOLO &amp; DUO • FREE
               </span>
               <span className="rounded border-2 border-[var(--ink)] bg-[var(--orange)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
                 MIN AGE 16
@@ -80,7 +80,7 @@ export default function HackathonPage() {
               >
                 WhatsApp Community [General]
               </a>{" "}
-              group for all updates, doubts &amp; the <strong>Dec 28 (11:00 AM) Google Meet QnA</strong> link.
+              group for all updates, doubts &amp; the <strong>Jan 9, 2027 (11:00 AM) Google Meet QnA</strong> link.
             </div>
           </div>
 
@@ -148,7 +148,7 @@ export default function HackathonPage() {
         <div className="animate-swiss-ticker flex w-max gap-8 text-xs font-extrabold uppercase tracking-widest sm:text-sm">
           <span>IDEATHON 12:00 PM ~ 03:00 PM</span><span>✦</span>
           <span>BUILDATHON 04:00 PM ~ 11:59 PM</span><span>✦</span>
-          <span>SOLO ₹50 • DUO ₹80</span><span>✦</span>
+          <span>SOLO &amp; DUO • FREE ENTRY</span><span>✦</span>
           <span>3 ROUNDS • 12 HOURS</span><span>✦</span>
           <span>SPONSORED BY SCAR AI</span><span>✦</span>
           <span>IDEATHON 12:00 PM ~ 03:00 PM</span><span>✦</span>
@@ -215,7 +215,7 @@ export default function HackathonPage() {
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[var(--purple)]">
                 <Calendar className="h-3.5 w-3.5" />
-                <span>DEC 28 TIMELINE • 12 HOURS TOTAL</span>
+                <span>JAN 9, 2027 TIMELINE • 12 HOURS TOTAL</span>
               </div>
               <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">
                 3-Round Hackathon Format

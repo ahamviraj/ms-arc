@@ -108,7 +108,7 @@ export function HackathonDetailModal({
   onToggleFee: (item: HackathonRegistration) => void;
   onClose: () => void;
 }) {
-  const feeAmount = item.isSolo ? "₹50" : "₹80";
+  const feeAmount = "FREE";
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"

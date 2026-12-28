@@ -610,7 +610,7 @@ export default function WorkspacePage() {
                     {item.psShortLabel}
                   </span>
                   <span className="rounded border-2 border-[var(--ink)] bg-[var(--panel-alt)] px-2 py-0.5 text-[10px] font-extrabold uppercase">
-                    {item.isSolo ? "SOLO ₹50" : "DUO ₹80"}
+                    {item.isSolo ? "SOLO • FREE" : "DUO • FREE"}
                   </span>
                   <span
                     className={`rounded border-2 border-[var(--ink)] px-2 py-0.5 text-[10px] font-extrabold uppercase ${

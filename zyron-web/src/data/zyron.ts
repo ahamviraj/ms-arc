@@ -131,21 +131,21 @@ export const SQUADS: SquadItem[] = [
 
 export const FORGE_SCHEDULE = [
   {
-    tag: "WEBINAR • DEC 28",
+    tag: "WEBINAR • JAN 9",
     title: "Live QnA & Briefing",
     time: "11:00 AM ~ 12:00 PM IST",
     detail: "1-hour Google Meet session to explain rules, tracks, and answer doubts. Meet link shared in WhatsApp [General].",
     badgeClass: "bg-[var(--ink)] text-[var(--bg)]",
   },
   {
-    tag: "ROUND 1 • DEC 28",
+    tag: "ROUND 1 • JAN 9",
     title: "Ideathon",
     time: "12:00 PM ~ 03:00 PM IST",
     detail: "Submit a 1-page problem, solution, and impact brief for your chosen or custom PS.",
     badgeClass: "bg-[var(--purple)] text-white",
   },
   {
-    tag: "ROUND 2 • DEC 28",
+    tag: "ROUND 2 • JAN 9",
     title: "Buildathon",
     time: "04:00 PM ~ 11:59 PM IST",
     detail: "8 hours of hands-on building solo or with your duo, plus GitHub/Drive code & demo video.",
@@ -235,7 +235,7 @@ export const FAQS = [
   {
     cat: "ZYRON Forge",
     q: "Who is eligible, and can teammates be from different schools or colleges?",
-    a: "Strictly school students (Class 8th–12th), 1st-year college builders, and beginner freelancers (minimum age 16). Both Solo (₹50) and Duo (team of 2, ₹80) entries are allowed, and teammates can be from any school or college.",
+    a: "Strictly school students (Class 8th–12th), 1st-year college builders, and beginner freelancers (minimum age 16). Both Solo (1 member) and Duo (team of 2) entries are FREE for everyone, and teammates can be from any school or college.",
   },
   {
     cat: "ZYRON Forge",
@@ -245,7 +245,7 @@ export const FAQS = [
   {
     cat: "Community",
     q: "Where do we get updates, the 11 AM Google Meet link, and ask doubts?",
-    a: "Everyone must join the ZYRON WhatsApp Community [General] group. All official updates, doubts resolution, and the Dec 28 (11:00 AM – 12:00 PM IST) Google Meet QnA webinar link will be shared there.",
+    a: "Everyone must join the ZYRON WhatsApp Community [General] group. All official updates, doubts resolution, and the Jan 9, 2027 (11:00 AM – 12:00 PM IST) Google Meet QnA webinar link will be shared there.",
   },
   {
     cat: "Community",

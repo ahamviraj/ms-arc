@@ -47,7 +47,7 @@ export default function HomePage() {
             href={ZYRON_LINKS.hackathonRegister}
             className="swiss-btn rounded-md bg-[var(--emerald)] px-5 py-2.5 text-sm font-extrabold text-slate-950"
           >
-            Register (Solo ₹50 / Duo ₹80)
+            Register FREE (Solo or Duo)
           </Link>
           <Link
             href={ZYRON_LINKS.manualOnboarding}
@@ -70,7 +70,7 @@ export default function HomePage() {
           <Code2 className="h-5 w-5 text-[var(--emerald)]" />
           <h2 className="mt-3 font-display text-lg font-extrabold">/forge</h2>
           <p className="mt-1 text-xs font-medium text-[var(--muted)]">
-            Register Solo (₹50) or Duo (₹80) for the 12-hour hackathon.
+            Register Solo or Duo for FREE in the 12-hour hackathon.
           </p>
         </Link>
         <Link href="/onboard" className="swiss-card rounded-2xl p-5">

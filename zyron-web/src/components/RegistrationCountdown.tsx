@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { Clock } from "lucide-react";
 
-const REG_OPEN_MS = new Date("2026-12-27T12:00:00+05:30").getTime();
-const REG_CLOSE_MS = new Date("2026-12-28T10:00:00+05:30").getTime();
+const REG_OPEN_MS = new Date("2026-12-31T00:00:00+05:30").getTime();
+const REG_CLOSE_MS = new Date("2027-01-09T10:00:00+05:30").getTime();
 
 export type RegPhase = "before" | "open" | "closed";
 
@@ -82,7 +82,7 @@ export function RegistrationCountdownStrip() {
           {state.label}
         </span>
         <span className="text-[11px] font-bold text-[var(--muted)]">
-          Dec 27, 12:00 PM → Dec 28, 10:00 AM IST
+          Dec 31, 12:00 AM → Jan 9, 2027, 10:00 AM IST
         </span>
       </div>
 

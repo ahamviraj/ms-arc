@@ -24,14 +24,14 @@
 
 | Milestone | Date & Time (IST) |
 | :--- | :--- |
-| **Registration Starts** | **December 27, 2026 — 12:00 PM** |
-| **Registration Closes** | **December 28, 2026 — 10:00 AM** |
-| **Pre-Hackathon Webinar & QnA** | **December 28, 2026 — 11:00 AM ~ 12:00 PM** *(1 hr on Google Meet; link shared in WhatsApp [General])* |
-| **Round 1: IDEATHON** | **December 28, 2026 — 12:00 PM ~ 03:00 PM** |
-| **Round 2: BUILDATHON** | **December 28, 2026 — 04:00 PM ~ 11:59 PM** |
+| **Registration Starts** | **December 31, 2026 — 12:00 AM (Midnight)** |
+| **Registration Closes** | **January 9, 2027 — 10:00 AM** |
+| **Pre-Hackathon Webinar & QnA** | **January 9, 2027 — 11:00 AM ~ 12:00 PM** *(1 hr on Google Meet; link shared in WhatsApp [General])* |
+| **Round 1: IDEATHON** | **January 9, 2027 — 12:00 PM ~ 03:00 PM** |
+| **Round 2: BUILDATHON** | **January 9, 2027 — 04:00 PM ~ 11:59 PM** |
 | **Round 3: FINALE** | **To Be Announced** |
 | **Total Duration** | **12 Hours Hackathon (Ends 11:59 PM)** |
-| **Registration Fee** | **Solo: ₹50 · Duo: ₹80** |
+| **Registration Fee** | **FREE for Everyone (Solo & Duo)** |
 | **Prize Pool** | **3 Finalists + Participation Certificates** |
 
 - **Team Size & Eligibility (Strict):** **Solo or Duo (1–2 Members)** — Both solo builders and teams of 2 are welcome! **Min. Age: 16.** **ONLY school students (Class 8th–12th), 1st-year college builders, and beginner freelancers who just started (portfolio required) can join — none other.** Teammates can be from any school or college.
