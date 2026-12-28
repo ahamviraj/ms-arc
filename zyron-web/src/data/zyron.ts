@@ -1,12 +1,15 @@
 export const ZYRON_LINKS = {
   discord: "https://discord.gg/munkTwrcjf",
   whatsapp: "https://chat.whatsapp.com/CE1RmwJeab30NpzOb7tkmk",
+  instagram: "https://www.instagram.com/zyroncommunity/",
+  facebook: "https://www.facebook.com/share/1CZmqeT5dm/",
+  unstop: "https://unstop.com/u/fytoplnr79474?lb=usenyAFo&utm_medium=Share&utm_source=WhatsApp",
   hackathonRegister: "/forge",
   manualOnboarding: "/onboard",
   terminalOnboarding: "https://ahamviraj.github.io/ms-arc/terminal_onboarding.html",
   sponsor: "https://scar-ai-zeta.vercel.app/",
   maintainer: "https://ahamviraj.github.io/",
-  email: "mailto:ahamviraj@gmail.com",
+  email: "mailto:zyroncommunity@gmail.com",
 };
 
 export interface ProblemStatement {

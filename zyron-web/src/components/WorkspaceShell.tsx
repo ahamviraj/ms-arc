@@ -318,9 +318,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <div className="text-[11px] font-extrabold uppercase tracking-widest text-[var(--muted)]">
               Connect &amp; Contact
             </div>
-            <div>Email: ahamviraj@gmail.com</div>
+            <div>Email: zyroncommunity@gmail.com</div>
             <div>Phone / WhatsApp: +91 9410829603</div>
-            <div className="flex gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
               <a
                 href={ZYRON_LINKS.discord}
                 target="_blank"
@@ -336,6 +336,30 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                 className="swiss-btn rounded bg-[var(--emerald)] px-2.5 py-1 text-slate-950"
               >
                 WhatsApp
+              </a>
+              <a
+                href={ZYRON_LINKS.instagram}
+                target="_blank"
+                rel="noreferrer"
+                className="swiss-btn rounded bg-[var(--panel-alt)] px-2.5 py-1"
+              >
+                Instagram
+              </a>
+              <a
+                href={ZYRON_LINKS.facebook}
+                target="_blank"
+                rel="noreferrer"
+                className="swiss-btn rounded bg-[var(--panel-alt)] px-2.5 py-1"
+              >
+                Facebook
+              </a>
+              <a
+                href={ZYRON_LINKS.unstop}
+                target="_blank"
+                rel="noreferrer"
+                className="swiss-btn rounded bg-[var(--panel-alt)] px-2.5 py-1"
+              >
+                Unstop
               </a>
             </div>
           </div>

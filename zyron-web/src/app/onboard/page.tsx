@@ -256,7 +256,7 @@ export default function OnboardPage() {
           <p className="mt-2 text-sm font-medium text-[var(--muted)]">
             Your details have been saved and sent straight to ZYRON staff on Discord. Ms. Arc &amp; the team will reach out soon! For queries, contact{" "}
             <a href={ZYRON_LINKS.email} className="font-bold text-[var(--purple)] underline">
-              ahamviraj@gmail.com
+              zyroncommunity@gmail.com
             </a>
             .
           </p>
