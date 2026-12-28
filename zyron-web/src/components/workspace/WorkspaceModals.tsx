@@ -424,7 +424,7 @@ export function ProfileModal({
             </button>
           )}
           <div className="w-full text-[10px] font-bold text-[var(--muted)]">
-            PNG, JPG, WEBP or GIF (max 5 MB). Stored on Catbox &amp; shown on login.
+            PNG, JPG, WEBP or GIF (max 4 MB). Stored on Catbox &amp; shown on login.
           </div>
         </div>
 
