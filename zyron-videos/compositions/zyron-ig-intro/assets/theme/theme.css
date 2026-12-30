@@ -1,0 +1,189 @@
+/* ZYRON Video Brand Theme System (9:16, 16:9, 1:1) */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap");
+
+:root {
+  --z-bg-light: #faf9f6;
+  --z-panel-light: #ffffff;
+  --z-panel-light-alt: #f1efe9;
+  --z-ink: #0f172a;
+  --z-muted-light: #475569;
+
+  --z-bg-dark: #090b10;
+  --z-panel-dark: #111520;
+  --z-panel-dark-alt: #181e2e;
+  --z-ink-dark: #f4f4f5;
+  --z-border-dark: #334155;
+  --z-muted-dark: #94a3b8;
+
+  --z-purple: #6d28d9;
+  --z-purple-bright: #8b5cf6;
+  --z-emerald: #10b981;
+  --z-emerald-bright: #34d399;
+  --z-orange: #f97316;
+  --z-orange-bright: #fb923c;
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.z-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.z-light {
+  background-color: var(--z-bg-light);
+  color: var(--z-ink);
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.065) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.065) 1.5px, transparent 1.5px);
+  background-size: 64px 64px;
+}
+
+.z-dark {
+  background-color: var(--z-bg-dark);
+  color: var(--z-ink-dark);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+
+.z-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.z-card-light {
+  background: var(--z-panel-light);
+  color: var(--z-ink);
+  border: 3px solid var(--z-ink);
+  box-shadow: 7px 7px 0 var(--z-ink);
+  border-radius: 20px;
+}
+
+.z-card-dark {
+  background: var(--z-panel-dark);
+  color: var(--z-ink-dark);
+  border: 2.5px solid var(--z-border-dark);
+  box-shadow: 8px 8px 0 #000000;
+  border-radius: 20px;
+}
+
+.z-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2.5px solid var(--z-ink);
+  box-shadow: 4px 4px 0 var(--z-ink);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.z-pill-purple { background: var(--z-purple); color: #ffffff; }
+.z-pill-emerald { background: var(--z-emerald); color: #020617; }
+.z-pill-orange { background: var(--z-orange); color: #020617; }
+
+.z-hud {
+  position: absolute;
+  inset: 28px;
+  pointer-events: none;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.z-hud-top,
+.z-hud-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.z-hud-bracket {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: currentColor;
+  border-style: solid;
+  opacity: 0.75;
+}
+.z-hud-tl { top: 0; left: 0; border-width: 3px 0 0 3px; }
+.z-hud-tr { top: 0; right: 0; border-width: 3px 3px 0 0; }
+.z-hud-bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; }
+.z-hud-br { bottom: 0; right: 0; border-width: 0 3px 3px 0; }
+
+.z-hud-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.z-hud-dot {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.z-hud-dot.active {
+  background: var(--z-emerald-bright);
+  opacity: 1;
+  width: 32px;
+}
+
+.z-beat-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 18px;
+}
+.z-beat-bar {
+  width: 4px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--z-purple-bright);
+}
+
+.z-lower-third {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+}
+.z-lower-third img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.z-cursor {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  z-index: 50;
+  pointer-events: none;
+  filter: drop-shadow(3px 3px 0 rgba(15, 23, 42, 0.35));
+}

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>ZYRON Community — Instagram Intro Reel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/theme/theme.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="assets/theme/motion.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #090b10;
+      font-family: var(--font-body);
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #090b10;
+      color: #f4f4f5;
+    }
+
+    /* Scene wrapper inside Instagram Reels safe zones */
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 150px 64px 210px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scene-dark {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.22), transparent 50%),
+        radial-gradient(circle at 80% 78%, rgba(16, 185, 129, 0.16), transparent 48%),
+        #090b10;
+      color: #f4f4f5;
+    }
+
+    .scene-paper {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(124, 58, 237, 0.12), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(249, 115, 22, 0.10), transparent 45%),
+        #faf9f6;
+      color: #0f172a;
+    }
+
+    /* Subtle grid overlay */
+    .bg-grid-dark {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .bg-grid-paper {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* HUD override for visibility */
+    .z-hud {
+      position: absolute;
+      inset: 44px 48px;
+      pointer-events: none;
+      z-index: 80;
+      color: #f4f4f5;
+    }
+
+    /* Portal wipe circle */
+    #portal-wipe {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: #faf9f6;
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    /* Scene 1: Prompt Bar */
+    .prompt-shell {
+      width: 100%;
+      max-width: 900px;
+      background: #111520;
+      border: 3px solid #2e3448;
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: 0 24px 80px rgba(124, 58, 237, 0.25);
+    }
+    .prompt-meta {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      color: #a78bfa;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .prompt-box {
+      background: #090b10;
+      border: 2px solid #7c3aed;
+      border-radius: 18px;
+      padding: 28px 30px;
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 700;
+      color: #f4f4f5;
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .prompt-caret {
+      display: inline-block;
+      width: 4px;
+      height: 46px;
+      background: #10b981;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .launch-btn {
+      margin-top: 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: #7c3aed;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      padding: 18px 34px;
+      border-radius: 16px;
+      border: 3px solid #f4f4f5;
+      box-shadow: 6px 6px 0 #10b981;
+    }
+
+    /* Scene 2: Editorial Paper Intro */
+    .emblem-hero {
+      width: 200px;
+      height: 200px;
+      object-fit: contain;
+      margin-bottom: 32px;
+    }
+    .kicker-pill {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #0f172a;
+      color: #faf9f6;
+      padding: 12px 26px;
+      border-radius: 999px;
+      margin-bottom: 28px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 76px;
+      line-height: 1.04;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.03em;
+      color: #0f172a;
+      margin-bottom: 28px;
+    }
+    .hero-sub {
+      font-size: 32px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: #334155;
+      text-align: center;
+      max-width: 840px;
+      margin-bottom: 44px;
+    }
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      max-width: 860px;
+    }
+    .neo-tag {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      padding: 16px 28px;
+      border-radius: 16px;
+      border: 3px solid #0f172a;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 6px 6px 0 #0f172a;
+    }
+
+    /* Scene 3: 4 Squads Grid */
+    .section-head {
+      font-family: var(--font-display);
+      font-size: 58px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+    .squad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      width: 100%;
+    }
+    .squad-card {
+      background: #ffffff;
+      border: 4px solid #0f172a;
+      border-radius: 26px;
+      padding: 36px 28px;
+      box-shadow: 8px 8px 0 #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .squad-card img {
+      width: 128px;
+      height: 128px;
+      object-fit: contain;
+      margin-bottom: 20px;
+    }
+    .squad-name {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .squad-desc {
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    /* Scene 4: Interactive UI Widgets */
+    .widget-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      width: 100%;
+    }
+    .widget-card {
+      background: #111520;
+      border: 2px solid #262d40;
+      border-radius: 26px;
+      padding: 30px 34px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+    }
+    .widget-label {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .scrubber-track {
+      height: 12px;
+      background: #1e2436;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 18px 0 10px;
+    }
+    .scrubber-fill {
+      width: 15%;
+      height: 100%;
+      background: linear-gradient(90deg, #7c3aed, #10b981);
+      border-radius: 999px;
+    }
+    .toggle-row {
+      display: inline-flex;
+      background: #090b10;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid #262d40;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .toggle-pill {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      padding: 8px 20px;
+      border-radius: 10px;
+      color: #94a3b8;
+    }
+    .toggle-pill.active {
+      background: #7c3aed;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 26px;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-top: 14px;
+    }
+    .check-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #10b981;
+      color: #090b10;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Scene 5: Core Team */
+    .team-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+    .member-card {
+      background: #111520;
+      border: 2px solid #2e3448;
+      border-left: 8px solid #7c3aed;
+      border-radius: 22px;
+      padding: 24px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .member-name {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .member-meta {
+      font-size: 22px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+    .member-handle {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 10px 18px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    /* Scene 6: QR & Socials Outro */
+    .qr-card {
+      background: #ffffff;
+      border: 5px solid #0f172a;
+      border-radius: 32px;
+      padding: 34px;
+      box-shadow: 12px 12px 0 #7c3aed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 34px;
+    }
+    .qr-card img {
+      width: 360px;
+      height: 360px;
+      object-fit: contain;
+      border-radius: 16px;
+    }
+    .qr-url {
+      margin-top: 18px;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .socials-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .social-chip {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+      border: 3px solid #0f172a;
+      border-radius: 14px;
+      padding: 12px 22px;
+      box-shadow: 5px 5px 0 #0f172a;
+    }
+
+    /* Custom Animated Cursor */
+    #cursor {
+      position: absolute;
+      left: 540px;
+      top: 960px;
+      width: 56px;
+      height: 56px;
+      z-index: 95;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45));
+    }
+  </style>
+</head>
+<body>
+  <div id="root" class="clip" data-composition-id="root" data-composition="zyron-ig-intro" data-width="1080" data-height="1920" data-fps="60" data-duration="53">
+
+    <!-- Persistent ZYRON HUD -->
+    <div class="z-hud">
+      <div class="z-hud-top" style="display:flex; justify-content:space-between; align-items:center; width:100%; font-family:var(--font-mono); font-size:20px; font-weight:700;">
+        <span>[ ZYRON // 2026 ]</span>
+        <span class="z-hud-time">00:00:00:00</span>
+      </div>
+      <div class="z-hud-bottom" style="position:absolute; bottom:0; left:0; right:0; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:20px; font-weight:700;">
+        <span>60 FPS · 120 BPM</span>
+        <div class="z-beat-bars" style="display:flex; gap:6px; align-items:flex-end; height:24px;">
+          <span style="width:6px; height:12px; background:currentColor; border-radius:3px;"></span>
+          <span style="width:6px; height:22px; background:currentColor; border-radius:3px;"></span>
+          <span style="width:6px; height:16px; background:currentColor; border-radius:3px;"></span>
+          <span style="width:6px; height:24px; background:currentColor; border-radius:3px;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portal Transition Element -->
+    <div id="portal-wipe"></div>
+
+    <!-- SCENE 1: PROMPT-TO-PORTAL HOOK (0.0s - 5.5s) -->
+    <section id="scene-1" class="scene scene-dark">
+      <div class="bg-grid-dark"></div>
+      <div class="prompt-shell">
+        <div class="prompt-meta">
+          <span>MS.ARC // TERMINAL</span>
+          <span>@zyroncommunity</span>
+        </div>
+        <div class="prompt-box">
+          <div><span id="typed-hook"></span><span class="prompt-caret"></span></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div id="launch-btn" class="launch-btn">Launch ZYRON →</div>
+          <span style="font-family:var(--font-mono); font-size:22px; color:#94a3b8;">[ ENTER ]</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: WHAT IS ZYRON? (5.5s - 12.5s) -->
+    <section id="scene-2" class="scene scene-paper">
+      <div class="bg-grid-paper"></div>
+      <img class="emblem-hero" src="assets/logos/zyron.png" alt="ZYRON" />
+      <div class="kicker-pill">STUDENT-LED COMMUNITY</div>
+      <h1 class="hero-title">BUILD. SHIP.<br/>DESIGN. GAME.</h1>
+      <p class="hero-sub">India's space for students, builders, designers, and gamers to team up and create together.</p>
+      <div class="tag-cloud">
+        <div class="neo-tag" style="background:#ede9fe;">⚡ Hackathons &amp; Projects</div>
+        <div class="neo-tag" style="background:#d1fae5;">🎨 Design &amp; Tech</div>
+        <div class="neo-tag" style="background:#fee2e2;">🎮 Competitive Gaming</div>
+        <div class="neo-tag" style="background:#ffedd5;">🤖 Ms. Arc AI</div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: THE 4 SQUADS (12.5s - 24.0s) -->
+    <section id="scene-3" class="scene scene-paper">
+      <div class="bg-grid-paper"></div>
+      <div class="kicker-pill" style="background:#7c3aed;">CHOOSE YOUR VIBE</div>
+      <h2 class="section-head" style="color:#0f172a;">Pick Your Squad</h2>
+      <div class="squad-grid">
+        <div id="sq-arc" class="squad-card">
+          <img src="assets/logos/zyron-arc.png" alt="Zyron Arc" />
+          <div class="squad-name">Zyron Arc</div>
+          <div class="squad-desc">Core builders &amp; innovators</div>
+        </div>
+        <div id="sq-astra" class="squad-card">
+          <img src="assets/logos/zyron-astra.png" alt="Zyron Astra" />
+          <div class="squad-name">Zyron Astra</div>
+          <div class="squad-desc">Tech, design &amp; creatives</div>
+        </div>
+        <div id="sq-x" class="squad-card">
+          <img src="assets/logos/zyron-x.png" alt="Zyron X" />
+          <div class="squad-name">Zyron X</div>
+          <div class="squad-desc">Competitive gaming &amp; labs</div>
+        </div>
+        <div id="sq-nexus" class="squad-card">
+          <img src="assets/logos/zyron-nexus.png" alt="Zyron Nexus" />
+          <div class="squad-name">Zyron Nexus</div>
+          <div class="squad-desc">Events, collabs &amp; chill</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: COMMUNITY PULSE & WIDGETS (24.0s - 34.0s) -->
+    <section id="scene-4" class="scene scene-dark">
+      <div class="bg-grid-dark"></div>
+      <div class="kicker-pill" style="background:#10b981; color:#090b10;">INSIDE THE HUB</div>
+      <h2 class="section-head" style="color:#ffffff;">More Than Just Chat</h2>
+      <div class="widget-stack">
+        <!-- Widget 1: Music & Watch-Together -->
+        <div id="w-music" class="widget-card">
+          <div class="widget-label">
+            <span>🎧 MUSIC &amp; WATCH-TOGETHER</span>
+            <span style="color:#10b981;">LIVE ROOM</span>
+          </div>
+          <div style="font-family:var(--font-display); font-size:32px; font-weight:700;">Late-Night Lo-Fi &amp; Study Jam</div>
+          <div class="scrubber-track"><div id="scrubber-fill" class="scrubber-fill"></div></div>
+          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:18px; color:#94a3b8;">
+            <span>01:24</span><span>03:40</span>
+          </div>
+        </div>
+
+        <!-- Widget 2: Activity Toggle & Graph -->
+        <div id="w-chart" class="widget-card">
+          <div class="widget-label">
+            <span>📈 BUILDER MOMENTUM</span>
+            <span style="color:#a78bfa;">+142%</span>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-pill">Day</span>
+            <span class="toggle-pill active">Week</span>
+            <span class="toggle-pill">Month</span>
+          </div>
+          <svg viewBox="0 0 600 110" style="width:100%; height:110px; overflow:visible;">
+            <path d="M 10 95 Q 110 85, 180 65 T 340 50 T 480 28 T 590 10" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="590" cy="10" r="9" fill="#a78bfa" stroke="#ffffff" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <!-- Widget 3: Hackathons & Ms. Arc Checklist -->
+        <div id="w-check" class="widget-card">
+          <div class="widget-label"><span>🚀 ACTIVE PILLARS</span><span>MS. ARC READY</span></div>
+          <div class="check-row"><div class="check-badge">✓</div><span>Team up for hackathons &amp; real projects</span></div>
+          <div class="check-row"><div class="check-badge">✓</div><span>Hang out with AI companion Ms. Arc</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: CORE TEAM (34.0s - 44.5s) -->
+    <section id="scene-5" class="scene scene-dark">
+      <div class="bg-grid-dark"></div>
+      <div class="kicker-pill" style="background:#7c3aed;">CORE LEADERSHIP</div>
+      <h2 class="section-head" style="color:#ffffff; margin-bottom:32px;">Meet The Core Team</h2>
+      <div class="team-list">
+        <div class="member-card" style="border-left-color:#7c3aed;">
+          <div>
+            <div class="member-name">Adarsh Pratap Singh</div>
+            <div class="member-meta">CSE · 1st Year · Age 17</div>
+          </div>
+          <div class="member-handle">+91 9410829603</div>
+        </div>
+        <div class="member-card" style="border-left-color:#10b981;">
+          <div>
+            <div class="member-name">Divyansh Kapil</div>
+            <div class="member-meta">CSE · 1st Year · Age 18</div>
+          </div>
+          <div class="member-handle">@d_kapil8055</div>
+        </div>
+        <div class="member-card" style="border-left-color:#f97316;">
+          <div>
+            <div class="member-name">Gaurav Kaushik</div>
+            <div class="member-meta">CSE · 1st Year · Age 19</div>
+          </div>
+          <div class="member-handle">@itzz.chiku16</div>
+        </div>
+        <div class="member-card" style="border-left-color:#ef4444;">
+          <div>
+            <div class="member-name">Urvashi Dixit</div>
+            <div class="member-meta">CSE · 3rd Year · Age 18</div>
+          </div>
+          <div class="member-handle">@itsurvashi35</div>
+        </div>
+        <div class="member-card" style="border-left-color:#38bdf8;">
+          <div>
+            <div class="member-name">Viraj Dayal</div>
+            <div class="member-meta">11th Grader · Age 17</div>
+          </div>
+          <div class="member-handle">@ahamveeraj</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: SOCIALS & QR OUTRO (44.5s - 53.0s) -->
+    <section id="scene-6" class="scene scene-paper">
+      <div class="bg-grid-paper"></div>
+      <div class="kicker-pill" style="background:#7c3aed;">JOIN THE MOVEMENT</div>
+      <h2 class="section-head" style="color:#0f172a; margin-bottom:28px;">Scan or Tap Link in Bio</h2>
+      <div class="qr-card">
+        <img src="assets/zyron_qr.png" alt="ZYRON QR" />
+        <div class="qr-url">zyroncommunity.vercel.app</div>
+      </div>
+      <div class="socials-grid">
+        <div class="social-chip">IG @zyroncommunity</div>
+        <div class="social-chip">FB /zyron</div>
+        <div class="social-chip">Unstop</div>
+        <div class="social-chip">zyroncommunity@gmail.com</div>
+        <div class="social-chip">+91 9410829603</div>
+      </div>
+      <div style="font-family:var(--font-display); font-size:38px; font-weight:800; color:#7c3aed;">SEE YOU INSIDE ⚡</div>
+    </section>
+
+    <!-- Animated Cursor -->
+    <img id="cursor" src="assets/cursors/normal.svg" alt="" />
+
+    <!-- AUDIO TRACKS (all with unique IDs) -->
+    <audio id="bgm-main" src="audio/bgm_53s.mp3" data-start="0"></audio>
+
+    <audio id="vo-1" src="audio/vo_1.mp3" data-start="0.8"></audio>
+    <audio id="vo-2" src="audio/vo_2.mp3" data-start="6.0"></audio>
+    <audio id="vo-3" src="audio/vo_3.mp3" data-start="13.2"></audio>
+    <audio id="vo-4" src="audio/vo_4.mp3" data-start="24.8"></audio>
+    <audio id="vo-5" src="audio/vo_5.mp3" data-start="35.0"></audio>
+    <audio id="vo-6" src="audio/vo_6.mp3" data-start="45.2"></audio>
+
+    <audio id="sfx-click-1" src="assets/sfx/click.wav" data-start="3.7"></audio>
+    <audio id="sfx-whoosh-1" src="assets/sfx/whoosh.wav" data-start="5.0"></audio>
+    <audio id="sfx-pop-1" src="assets/sfx/beat-tick.wav" data-start="9.0"></audio>
+    <audio id="sfx-drop-1" src="assets/sfx/thud.wav" data-start="12.5"></audio>
+    <audio id="sfx-click-arc" src="assets/sfx/click.wav" data-start="14.2"></audio>
+    <audio id="sfx-click-astra" src="assets/sfx/click.wav" data-start="16.4"></audio>
+    <audio id="sfx-click-x" src="assets/sfx/click.wav" data-start="18.6"></audio>
+    <audio id="sfx-click-nexus" src="assets/sfx/click.wav" data-start="20.8"></audio>
+    <audio id="sfx-whoosh-2" src="assets/sfx/whoosh.wav" data-start="23.8"></audio>
+    <audio id="sfx-chime-1" src="assets/sfx/beat-tick.wav" data-start="29.0"></audio>
+    <audio id="sfx-whoosh-3" src="assets/sfx/whoosh.wav" data-start="33.8"></audio>
+    <audio id="sfx-rise-1" src="assets/sfx/whoosh.wav" data-start="43.8"></audio>
+    <audio id="sfx-chime-2" src="assets/sfx/thud.wav" data-start="45.0"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines = window.__timelines || {};
+    window.__timelines["root"] = tl;
+    if (window.ZyronMotion && typeof ZyronMotion.attachHUD === "function") {
+      ZyronMotion.attachHUD(tl, { fps: 60 });
+    }
+
+    const hookText = "Build. Ship. Game. Belong.";
+    const hookEl = document.getElementById("typed-hook");
+    const cursorEl = document.getElementById("cursor");
+
+    // Helper for typewriter progress
+    const typeState = { chars: 0 };
+
+    // === SCENE 1: Prompt-to-Portal Hook (0.0s - 5.5s) ===
+    gsap.set("#portal-wipe", { xPercent: -50, yPercent: -50, scale: 0 });
+    gsap.set("#scene-1", { opacity: 1 });
+    tl.set("#scene-1", { opacity: 1 }, 0);
+    tl.set(".z-hud", { color: "#f4f4f5" }, 0);
+    tl.from(".prompt-shell", { y: 40, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.1);
+    tl.to(typeState, {
+      chars: hookText.length,
+      duration: 2.2,
+      ease: "none",
+      onUpdate: () => { hookEl.textContent = hookText.slice(0, Math.round(typeState.chars)); }
+    }, 0.6);
+    tl.to(cursorEl, { x: -240, y: 120, duration: 0.7, ease: "power2.inOut" }, 2.9);
+    tl.to("#launch-btn", { scale: 0.94, duration: 0.12, yoyo: true, repeat: 1 }, 3.7);
+    tl.to("#portal-wipe", { scale: 52, duration: 0.9, ease: "power3.inOut" }, 4.5);
+    tl.to(".z-hud", { color: "#0f172a", duration: 0.4 }, 4.9);
+    tl.set("#scene-1", { opacity: 0 }, 5.4);
+
+    // === SCENE 2: What is ZYRON? (5.5s - 12.5s) ===
+    tl.set("#scene-2", { opacity: 1 }, 5.4);
+    tl.set("#portal-wipe", { scale: 0, background: "#090b10" }, 5.5);
+    tl.from("#scene-2 .emblem-hero", { scale: 0.5, opacity: 0, duration: 0.6, ease: "back.out(1.7)" }, 5.6);
+    tl.from("#scene-2 .kicker-pill", { y: 20, opacity: 0, duration: 0.45 }, 5.9);
+    tl.from("#scene-2 .hero-title", { y: 36, opacity: 0, duration: 0.6, ease: "power3.out" }, 6.1);
+    tl.from("#scene-2 .hero-sub", { y: 24, opacity: 0, duration: 0.55 }, 6.6);
+    tl.from("#scene-2 .neo-tag", { scale: 0.75, opacity: 0, stagger: 0.25, duration: 0.45, ease: "back.out(1.6)" }, 7.5);
+    tl.to("#scene-2", { opacity: 0, duration: 0.35 }, 12.15);
+
+    // === SCENE 3: The 4 Squads (12.5s - 24.0s) ===
+    tl.set("#scene-3", { opacity: 1 }, 12.5);
+    tl.from("#scene-3 .kicker-pill, #scene-3 .section-head", { y: 28, opacity: 0, duration: 0.5 }, 12.55);
+    tl.from(".squad-card", { scale: 0.85, opacity: 0, stagger: 0.14, duration: 0.45, ease: "back.out(1.5)" }, 12.9);
+
+    // Sequential Squad highlight clicks synced to vo_3
+    const squadFocus = [
+      { id: "#sq-arc", cx: -220, cy: -140, t: 14.1, shadow: "10px 10px 0 #7c3aed" },
+      { id: "#sq-astra", cx: 220, cy: -140, t: 16.3, shadow: "10px 10px 0 #10b981" },
+      { id: "#sq-x", cx: -220, cy: 260, t: 18.5, shadow: "10px 10px 0 #ef4444" },
+      { id: "#sq-nexus", cx: 220, cy: 260, t: 20.7, shadow: "10px 10px 0 #f97316" }
+    ];
+    squadFocus.forEach((s) => {
+      tl.to(cursorEl, { x: s.cx, y: s.cy, duration: 0.45, ease: "power2.inOut" }, s.t - 0.35);
+      tl.to(s.id, { scale: 1.06, boxShadow: s.shadow, duration: 0.25 }, s.t);
+      tl.to(s.id, { scale: 1.0, boxShadow: "8px 8px 0 #0f172a", duration: 0.35 }, s.t + 1.6);
+    });
+    tl.to("#portal-wipe", { scale: 52, duration: 0.7, ease: "power3.inOut" }, 23.4);
+    tl.to(".z-hud", { color: "#f4f4f5", duration: 0.35 }, 23.7);
+    tl.set("#scene-3", { opacity: 0 }, 24.0);
+
+    // === SCENE 4: Community Pulse & Widgets (24.0s - 34.0s) ===
+    tl.set("#scene-4", { opacity: 1 }, 24.0);
+    tl.set("#portal-wipe", { scale: 0, background: "#faf9f6" }, 24.1);
+    tl.from("#scene-4 .kicker-pill, #scene-4 .section-head", { y: 24, opacity: 0, duration: 0.5 }, 24.2);
+    tl.from("#scene-4 .widget-card", { y: 40, opacity: 0, stagger: 0.35, duration: 0.55, ease: "power3.out" }, 24.6);
+    tl.to("#scrubber-fill", { width: "78%", duration: 6.5, ease: "none" }, 25.4);
+    tl.from("#scene-4 .check-row", { x: -24, opacity: 0, stagger: 0.45, duration: 0.45 }, 28.5);
+    tl.to("#scene-4", { opacity: 0, duration: 0.4 }, 33.6);
+
+    // === SCENE 5: Core Team (34.0s - 44.5s) ===
+    tl.set("#scene-5", { opacity: 1 }, 34.0);
+    tl.from("#scene-5 .kicker-pill, #scene-5 .section-head", { y: 24, opacity: 0, duration: 0.5 }, 34.1);
+    tl.from("#scene-5 .member-card", { x: -48, opacity: 0, stagger: 0.7, duration: 0.5, ease: "power3.out" }, 34.7);
+    tl.to("#scene-5 .member-card", { borderColor: "#10b981", scale: 1.02, stagger: 0.85, duration: 0.35, yoyo: true, repeat: 1 }, 38.2);
+    tl.to("#portal-wipe", { scale: 52, duration: 0.7, ease: "power3.inOut" }, 43.8);
+    tl.to(".z-hud", { color: "#0f172a", duration: 0.35 }, 44.1);
+    tl.set("#scene-5", { opacity: 0 }, 44.5);
+
+    // === SCENE 6: Socials & QR Outro (44.5s - 53.0s) ===
+    tl.set("#scene-6", { opacity: 1 }, 44.5);
+    tl.set("#portal-wipe", { scale: 0 }, 44.6);
+    tl.from("#scene-6 .kicker-pill, #scene-6 .section-head", { y: 24, opacity: 0, duration: 0.5 }, 44.6);
+    tl.from("#scene-6 .qr-card", { scale: 0.8, opacity: 0, duration: 0.6, ease: "back.out(1.6)" }, 45.0);
+    tl.from("#scene-6 .social-chip", { y: 18, opacity: 0, stagger: 0.14, duration: 0.4 }, 46.2);
+    tl.to(cursorEl, { x: 0, y: 80, duration: 0.8, ease: "power2.inOut" }, 48.0);
+
+    // Deterministic HUD timecode + 120 BPM beat-bar updater
+    const hudTimeEl = document.querySelector(".z-hud-time");
+    const beatBars = Array.from(document.querySelectorAll(".z-beat-bars span"));
+    const updateHud = () => {
+      const t = tl.time();
+      const s = Math.floor(t);
+      const f = Math.floor((t - s) * 60);
+      if (hudTimeEl) {
+        hudTimeEl.textContent = `00:00:${String(s).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
+      }
+      beatBars.forEach((bar, idx) => {
+        const phase = (t * 2 * Math.PI * 2) + idx * 0.9; // 120 BPM = 2 beats/sec
+        const h = 8 + Math.abs(Math.sin(phase)) * 16;
+        bar.style.height = `${h.toFixed(1)}px`;
+      });
+    };
+    tl.eventCallback("onUpdate", updateHud);
+
+    // Expose deterministic seek for HyperFrames
+    window.__hfTimeline = tl;
+    window.__hfSeek = (t) => { tl.seek(t, false); updateHud(); };
+    if (!window.__HYPERFRAMES_RENDER__) {
+      tl.play();
+    }
+  </script>
+</body>
+</html>
